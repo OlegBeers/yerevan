@@ -1,6 +1,5 @@
 {
  "alerts": {
-  "source:beercity:beer-city": "023f6f3dae7f",
   "source:carrefour:carrefour": "36fa2a9faa9f"
  },
  "announced_manual": [
@@ -2364,6 +2363,19 @@
    "rating_at": null,
    "style": null
   },
+  "n:erdinger brauhaus lager light": {
+   "abv": null,
+   "brewery": null,
+   "country": null,
+   "first_seen_city": "2026-11-30T20:28:54+00:00",
+   "ibu": null,
+   "logo": null,
+   "n_key": null,
+   "name": null,
+   "rating": null,
+   "rating_at": null,
+   "style": null
+  },
   "n:erdinger brauhaus natur radler": {
    "abv": null,
    "brewery": null,
@@ -2377,11 +2389,50 @@
    "rating_at": null,
    "style": null
   },
+  "n:erdinger brauhaus natur radler light": {
+   "abv": null,
+   "brewery": null,
+   "country": null,
+   "first_seen_city": "2026-11-30T20:28:54+00:00",
+   "ibu": null,
+   "logo": null,
+   "n_key": null,
+   "name": null,
+   "rating": null,
+   "rating_at": null,
+   "style": null
+  },
   "n:erdinger dunkel": {
    "abv": null,
    "brewery": null,
    "country": null,
    "first_seen_city": "2026-09-24T10:17:40+00:00",
+   "ibu": null,
+   "logo": null,
+   "n_key": null,
+   "name": null,
+   "rating": null,
+   "rating_at": null,
+   "style": null
+  },
+  "n:erdinger legend pack light 1 5pcs": {
+   "abv": null,
+   "brewery": null,
+   "country": null,
+   "first_seen_city": "2026-11-30T20:28:54+00:00",
+   "ibu": null,
+   "logo": null,
+   "n_key": null,
+   "name": null,
+   "rating": null,
+   "rating_at": null,
+   "style": null
+  },
+  "n:erdinger wei brau light": {
+   "abv": null,
+   "brewery": null,
+   "country": null,
+   "first_seen_city": "2026-11-30T20:28:54+00:00",
    "ibu": null,
    "logo": null,
    "n_key": null,
@@ -18431,7 +18482,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18476,7 +18527,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18521,7 +18572,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18566,7 +18617,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18610,7 +18661,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18655,7 +18706,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18700,7 +18751,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18745,7 +18796,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-10-23T07:29:17+00:00",
     "star": false
    },
@@ -18822,7 +18873,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18867,7 +18918,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18912,7 +18963,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18945,7 +18996,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -18989,7 +19040,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-09-26T06:49:02+00:00",
     "star": true
    },
@@ -19034,7 +19085,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19066,7 +19117,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19119,7 +19170,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19152,7 +19203,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19197,7 +19248,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19242,7 +19293,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19287,7 +19338,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19332,7 +19383,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19422,7 +19473,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19475,7 +19526,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19508,7 +19559,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19572,7 +19623,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19605,7 +19656,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19638,7 +19689,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19702,7 +19753,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19734,7 +19785,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19798,7 +19849,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19843,7 +19894,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19888,7 +19939,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19933,7 +19984,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -19978,7 +20029,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20023,7 +20074,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20068,7 +20119,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-05T06:45:57+00:00",
     "star": true
    },
@@ -20113,7 +20164,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20158,7 +20209,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20232,7 +20283,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20295,7 +20346,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20329,7 +20380,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20362,7 +20413,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20426,7 +20477,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20490,7 +20541,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20543,7 +20594,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20578,7 +20629,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -20623,7 +20674,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20668,7 +20719,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20713,7 +20764,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20803,7 +20854,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20881,7 +20932,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20916,7 +20967,7 @@
      "volume_ml": 355
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -20961,7 +21012,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21006,7 +21057,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21096,7 +21147,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21141,7 +21192,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21185,7 +21236,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21229,7 +21280,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21274,7 +21325,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21319,7 +21370,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21364,7 +21415,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-10-07T07:01:59+00:00",
     "star": true
    },
@@ -21408,7 +21459,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21453,7 +21504,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21497,7 +21548,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21541,7 +21592,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21585,7 +21636,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21629,7 +21680,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21673,7 +21724,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21706,7 +21757,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21788,7 +21839,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21833,7 +21884,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21866,7 +21917,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21930,7 +21981,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21963,7 +22014,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -21997,7 +22048,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22125,7 +22176,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22199,7 +22250,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22250,7 +22301,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22313,7 +22364,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22358,7 +22409,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22403,7 +22454,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22447,7 +22498,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22492,7 +22543,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22537,7 +22588,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22582,7 +22633,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22627,7 +22678,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22660,7 +22711,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22705,7 +22756,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22749,7 +22800,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22794,7 +22845,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22839,7 +22890,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22872,7 +22923,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22917,7 +22968,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -22962,7 +23013,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23007,7 +23058,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23052,7 +23103,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23097,7 +23148,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23142,7 +23193,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23187,7 +23238,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23232,7 +23283,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23277,7 +23328,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23310,7 +23361,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23379,7 +23430,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23454,7 +23505,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23487,7 +23538,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23605,7 +23656,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23746,7 +23797,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23790,7 +23841,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23835,7 +23886,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-29T06:47:42+00:00",
     "star": false
    },
@@ -23886,7 +23937,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23931,7 +23982,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24032,7 +24083,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24077,7 +24128,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24122,7 +24173,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24167,7 +24218,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24212,7 +24263,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24315,7 +24366,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24348,7 +24399,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24393,7 +24444,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24438,7 +24489,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24483,7 +24534,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24528,7 +24579,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24573,7 +24624,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24618,7 +24669,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24764,7 +24815,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24797,7 +24848,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24830,7 +24881,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24937,7 +24988,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -24982,7 +25033,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25027,7 +25078,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-15T06:45:38+00:00",
     "star": false
    },
@@ -25068,7 +25119,7 @@
      "volume_ml": 460
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25121,7 +25172,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25154,7 +25205,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25199,7 +25250,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25244,7 +25295,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25289,7 +25340,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25401,7 +25452,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25446,7 +25497,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25509,7 +25560,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25542,7 +25593,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25605,7 +25656,7 @@
      "volume_ml": 300
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25650,7 +25701,7 @@
      "volume_ml": 300
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25695,7 +25746,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25748,7 +25799,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25801,7 +25852,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25834,7 +25885,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25919,7 +25970,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -25963,7 +26014,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26008,7 +26059,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26052,7 +26103,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26097,7 +26148,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26130,7 +26181,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26163,7 +26214,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26226,7 +26277,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26271,7 +26322,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26316,7 +26367,7 @@
      "volume_ml": 750
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26361,7 +26412,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26406,7 +26457,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26451,7 +26502,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26492,7 +26543,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26629,7 +26680,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26771,7 +26822,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26816,7 +26867,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26861,7 +26912,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26905,7 +26956,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26948,7 +26999,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -26991,7 +27042,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27054,7 +27105,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27099,7 +27150,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27163,7 +27214,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27216,7 +27267,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27250,7 +27301,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-10-31T14:23:14+00:00",
     "star": true
    },
@@ -27332,7 +27383,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27439,7 +27490,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27472,7 +27523,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27517,7 +27568,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27575,7 +27626,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27608,7 +27659,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27682,7 +27733,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27727,7 +27778,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27772,7 +27823,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27816,7 +27867,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27850,7 +27901,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27894,7 +27945,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27939,7 +27990,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28014,7 +28065,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28047,7 +28098,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28124,7 +28175,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28168,7 +28219,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28213,7 +28264,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28276,7 +28327,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28321,7 +28372,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28366,7 +28417,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28411,7 +28462,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28456,7 +28507,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28501,7 +28552,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28554,7 +28605,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28589,7 +28640,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -28622,7 +28673,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28657,7 +28708,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T06:40:46+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -28690,7 +28741,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28735,7 +28786,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28779,7 +28830,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28824,7 +28875,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28869,7 +28920,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -28914,7 +28965,7 @@
      "volume_ml": 900
     },
     "last_in_result": true,
-    "last_seen": "2026-11-29T21:50:25+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    }
@@ -28950,7 +29001,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29018,7 +29069,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29052,7 +29103,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29086,7 +29137,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29154,7 +29205,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29188,7 +29239,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29222,7 +29273,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-10-31T14:23:14+00:00",
     "star": true
    },
@@ -29256,7 +29307,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29290,7 +29341,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29359,7 +29410,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29393,7 +29444,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29427,7 +29478,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29461,7 +29512,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29495,7 +29546,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39015,7 +39066,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39059,7 +39110,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39103,7 +39154,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39153,7 +39204,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39203,7 +39254,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39253,7 +39304,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39297,7 +39348,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39341,7 +39392,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39385,7 +39436,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39446,7 +39497,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39466,7 +39517,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/13579/thumb_13579.jpg?v=11796021847",
+     "logo": "https://static.parma.am/cache/product/13579/thumb_13579.jpg?v=11796052964",
      "name": "Asahi Super Dry light",
      "price_amd": 690,
      "shop_item_id": "13579",
@@ -39477,7 +39528,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39527,7 +39578,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39548,7 +39599,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/07146(1)/thumb_07146(1).jpg?v=11796013962",
+     "logo": "https://static.parma.am/cache/product/07146(1)/thumb_07146(1).jpg?v=11796065323",
      "name": "Baltika №0 light",
      "price_amd": 650,
      "shop_item_id": "7146",
@@ -39559,7 +39610,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39580,7 +39631,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/28839/thumb_28839.jpg?v=11796001372",
+     "logo": "https://static.parma.am/cache/product/28839/thumb_28839.jpg?v=11796064663",
      "name": "Baltika №1 light",
      "price_amd": 620,
      "shop_item_id": "28839",
@@ -39591,7 +39642,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39624,7 +39675,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/07151(1)/thumb_07151(1).jpg?v=11796013962",
+     "logo": "https://static.parma.am/cache/product/07151(1)/thumb_07151(1).jpg?v=11796065322",
      "name": "Baltika №3",
      "price_amd": 590,
      "servings": [
@@ -39647,7 +39698,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39674,7 +39725,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/07149(1)/thumb_07149(1).jpg?v=11796013962",
+     "logo": "https://static.parma.am/cache/product/07149(1)/thumb_07149(1).jpg?v=11796065323",
      "name": "Baltika №7 light",
      "price_amd": 650,
      "servings": [
@@ -39697,7 +39748,7 @@
      "volume_ml": 470
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39729,7 +39780,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39761,7 +39812,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39792,7 +39843,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39823,7 +39874,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39855,7 +39906,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39886,7 +39937,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -39971,7 +40022,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40015,7 +40066,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40059,7 +40110,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40091,7 +40142,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40123,7 +40174,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40179,7 +40230,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40241,7 +40292,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40273,7 +40324,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40307,7 +40358,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40351,7 +40402,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40395,7 +40446,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40439,7 +40490,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40483,7 +40534,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40514,7 +40565,7 @@
      "volume_ml": 750
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40558,7 +40609,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40602,7 +40653,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40623,7 +40674,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/28721/thumb_28721.jpg?v=11796004849",
+     "logo": "https://static.parma.am/cache/product/28721/thumb_28721.jpg?v=11796058368",
      "name": "Corona Cero light",
      "price_amd": 890,
      "shop_item_id": "28721",
@@ -40634,7 +40685,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40672,7 +40723,7 @@
      "volume_ml": 355
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40716,7 +40767,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40760,7 +40811,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40804,7 +40855,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40848,7 +40899,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40892,7 +40943,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40936,7 +40987,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40980,7 +41031,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41024,7 +41075,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41068,7 +41119,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41112,7 +41163,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41156,7 +41207,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41200,7 +41251,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41244,7 +41295,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41288,7 +41339,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41321,7 +41372,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41352,7 +41403,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41384,7 +41435,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41415,7 +41466,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41459,7 +41510,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41503,8 +41554,158 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
+    "star": true
+   },
+   "n:erdinger brauhaus lager light": {
+    "event_at": "2026-11-30T20:28:54+00:00",
+    "first_seen": "2026-11-30T20:28:54+00:00",
+    "in_stock": true,
+    "info": {
+     "abv": 5.0,
+     "brewery": "Werner Brombach GmbH",
+     "country": "Germany",
+     "country_checked": true,
+     "items": {
+      "30448": {
+       "container": null,
+       "in_stock": true,
+       "price_amd": 870,
+       "volume_ml": 330
+      }
+     },
+     "kind": "shop",
+     "logo": "https://static.parma.am/cache/product/30448/thumb_30448.jpg?v=11796052842",
+     "name": "Erdinger Brauhaus Lager light",
+     "price_amd": 870,
+     "shop_item_id": "30448",
+     "shop_url": "https://parma.am/en/product/product?slug=beer-erdinger-brauhaus-lager-light-330ml_30448",
+     "source": "parma",
+     "title": "Beer \"Erdinger Brauhaus Lager\" light 330ml",
+     "url": "https://parma.am/en/product/product?slug=beer-erdinger-brauhaus-lager-light-330ml_30448",
+     "volume_ml": 330
+    },
+    "last_in_result": true,
+    "last_seen": "2026-11-30T20:28:54+00:00",
+    "notified_at": null,
+    "star": true
+   },
+   "n:erdinger brauhaus natur radler light": {
+    "event_at": "2026-11-30T20:28:54+00:00",
+    "first_seen": "2026-11-30T20:28:54+00:00",
+    "in_stock": true,
+    "info": {
+     "abv": 2.0,
+     "brewery": "Werner Brombach GmbH",
+     "country": "Germany",
+     "country_checked": true,
+     "items": {
+      "30449": {
+       "container": null,
+       "in_stock": true,
+       "price_amd": 1150,
+       "volume_ml": 500
+      }
+     },
+     "kind": "shop",
+     "logo": "https://static.parma.am/cache/product/30449/thumb_30449.jpg?v=11796053081",
+     "name": "Erdinger Brauhaus Natur Radler light",
+     "price_amd": 1150,
+     "shop_item_id": "30449",
+     "shop_url": "https://parma.am/en/product/product?slug=beer-erdinger-brauhaus-natur-radler-light-500ml_30449",
+     "source": "parma",
+     "title": "Beer \"Erdinger Brauhaus Natur Radler\" light 500ml",
+     "url": "https://parma.am/en/product/product?slug=beer-erdinger-brauhaus-natur-radler-light-500ml_30449",
+     "volume_ml": 500
+    },
+    "last_in_result": true,
+    "last_seen": "2026-11-30T20:28:54+00:00",
+    "notified_at": null,
+    "star": true
+   },
+   "n:erdinger legend pack light 1 5pcs": {
+    "event_at": "2026-11-30T20:28:54+00:00",
+    "first_seen": "2026-11-30T20:28:54+00:00",
+    "in_stock": true,
+    "info": {
+     "abv": 5.3,
+     "brewery": "Werner Brombach GmbH",
+     "country": "Germany",
+     "country_checked": true,
+     "items": {
+      "30451": {
+       "container": null,
+       "in_stock": true,
+       "price_amd": 11500,
+       "volume_ml": 500
+      }
+     },
+     "kind": "shop",
+     "logo": "https://static.parma.am/cache/product/30451/thumb_30451.jpg?v=11796053441",
+     "name": "Erdinger Legend Pack light +1 glass 5pcs",
+     "price_amd": 11500,
+     "shop_item_id": "30451",
+     "shop_url": "https://parma.am/en/product/product?slug=beer-erdinger-legend-pack-light-%2B1-glass-5pcs-500ml_30451",
+     "source": "parma",
+     "title": "Beer \"Erdinger Legend Pack\" light +1 glass 5pcs 500ml",
+     "url": "https://parma.am/en/product/product?slug=beer-erdinger-legend-pack-light-%2B1-glass-5pcs-500ml_30451",
+     "volume_ml": 500
+    },
+    "last_in_result": true,
+    "last_seen": "2026-11-30T20:28:54+00:00",
+    "notified_at": null,
+    "star": true
+   },
+   "n:erdinger wei brau light": {
+    "event_at": "2026-11-30T20:28:54+00:00",
+    "first_seen": "2026-11-30T20:28:54+00:00",
+    "in_stock": true,
+    "info": {
+     "abv": 5.3,
+     "brewery": "Werner Brombach GmbH",
+     "country": "Germany",
+     "country_checked": true,
+     "items": {
+      "30444": {
+       "container": null,
+       "in_stock": true,
+       "price_amd": 1450,
+       "volume_ml": 500
+      },
+      "30447": {
+       "container": null,
+       "in_stock": true,
+       "price_amd": 890,
+       "volume_ml": 330
+      }
+     },
+     "kind": "shop",
+     "logo": "https://static.parma.am/cache/product/30447/thumb_30447.jpg?v=11796052601",
+     "name": "Erdinger Weißbräu light",
+     "price_amd": 890,
+     "servings": [
+      {
+       "container": null,
+       "price_amd": 890,
+       "volume_ml": 330
+      },
+      {
+       "container": null,
+       "price_amd": 1450,
+       "volume_ml": 500
+      }
+     ],
+     "shop_item_id": "30447",
+     "shop_url": "https://parma.am/en/product/product?slug=beer-erdinger-wei%C3%9Fbr%C3%A4u-light-330ml_30447",
+     "source": "parma",
+     "title": "Beer \"Erdinger Weißbräu\" light 330ml",
+     "url": "https://parma.am/en/product/product?slug=beer-erdinger-wei%C3%9Fbr%C3%A4u-light-330ml_30447",
+     "volume_ml": 330
+    },
+    "last_in_result": true,
+    "last_seen": "2026-11-30T20:28:54+00:00",
+    "notified_at": null,
     "star": true
    },
    "n:erebuni light": {
@@ -41553,7 +41754,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41597,7 +41798,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41641,7 +41842,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41685,7 +41886,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41729,7 +41930,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41816,7 +42017,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41860,7 +42061,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41904,7 +42105,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41966,7 +42167,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42009,7 +42210,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42059,7 +42260,7 @@
      "volume_ml": 750
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42093,7 +42294,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42125,7 +42326,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42156,7 +42357,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42200,7 +42401,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42221,7 +42422,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/78112(2)/thumb_78112(2).jpg?v=11796016612",
+     "logo": "https://static.parma.am/cache/product/78112(2)/thumb_78112(2).jpg?v=11796068267",
      "name": "Gyumri Extra light",
      "price_amd": 610,
      "shop_item_id": "78112",
@@ -42232,7 +42433,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42304,7 +42505,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42325,7 +42526,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/15170/thumb_15170.jpg?v=11796009772",
+     "logo": "https://static.parma.am/cache/product/15170/thumb_15170.jpg?v=11796057288",
      "name": "Gyumri Premium light",
      "price_amd": 450,
      "shop_item_id": "15170",
@@ -42336,7 +42537,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42380,7 +42581,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42424,7 +42625,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42492,7 +42693,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42523,7 +42724,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42560,7 +42761,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42592,7 +42793,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42624,7 +42825,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42707,7 +42908,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42728,7 +42929,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/37216(2)/thumb_37216(2).jpg?v=11796016367",
+     "logo": "https://static.parma.am/cache/product/37216(2)/thumb_37216(2).jpg?v=11796050982",
      "name": "Kilikia Tonakan light",
      "price_amd": 540,
      "shop_item_id": "37216",
@@ -42739,7 +42940,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42772,7 +42973,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/58579(3)/thumb_58579(3).jpg?v=11796014928",
+     "logo": "https://static.parma.am/cache/product/58579(3)/thumb_58579(3).jpg?v=11796064663",
      "name": "Kotayk Gold light",
      "price_amd": 460,
      "servings": [
@@ -42800,7 +43001,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42861,7 +43062,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42882,7 +43083,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/99679/thumb_99679.jpg?v=11796004211",
+     "logo": "https://static.parma.am/cache/product/99679/thumb_99679.jpg?v=11796064663",
      "name": "Kotayk Moskovyan light",
      "price_amd": 350,
      "shop_item_id": "99679",
@@ -42893,7 +43094,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42924,7 +43125,7 @@
      "url": "https://parma.am/en/product/product?slug=beer-kozel-500m_1794"
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42956,7 +43157,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42987,7 +43188,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43031,7 +43232,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43104,7 +43305,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43166,7 +43367,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43186,7 +43387,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/23296/thumb_23296.jpg?v=11796004369",
+     "logo": "https://static.parma.am/cache/product/23296/thumb_23296.jpg?v=11796068031",
      "name": "Kronenbourg Blanc light",
      "price_amd": 790,
      "shop_item_id": "23296",
@@ -43197,7 +43398,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43217,7 +43418,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/23294/thumb_23294.png?v=11796017216",
+     "logo": "https://static.parma.am/cache/product/23294/thumb_23294.png?v=11796068640",
      "name": "Kronenbourg Lager light",
      "price_amd": 530,
      "shop_item_id": "23294",
@@ -43228,7 +43429,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43266,7 +43467,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43310,7 +43511,7 @@
      "volume_ml": 750
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43354,7 +43555,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43398,7 +43599,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43442,7 +43643,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43486,7 +43687,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43530,7 +43731,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43574,7 +43775,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43618,7 +43819,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43668,7 +43869,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43729,7 +43930,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43761,7 +43962,7 @@
      "volume_ml": 355
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43793,7 +43994,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43820,7 +44021,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/53147(1)/thumb_53147(1).jpg?v=11796013843",
+     "logo": "https://static.parma.am/cache/product/53147(1)/thumb_53147(1).jpg?v=11796057287",
      "name": "Natakhtari light",
      "price_amd": 1130,
      "shop_item_id": "53147",
@@ -43831,7 +44032,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43863,7 +44064,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43895,7 +44096,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43933,7 +44134,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43983,7 +44184,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44045,7 +44246,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44077,7 +44278,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44114,7 +44315,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44145,7 +44346,7 @@
      "volume_ml": 400
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44189,7 +44390,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44220,7 +44421,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44264,7 +44465,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44308,7 +44509,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44369,7 +44570,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44413,7 +44614,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44457,7 +44658,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44501,7 +44702,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44532,7 +44733,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44563,7 +44764,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44594,7 +44795,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44644,7 +44845,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44694,7 +44895,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44738,7 +44939,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44769,7 +44970,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44813,7 +45014,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44857,7 +45058,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44901,7 +45102,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44963,7 +45164,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45007,7 +45208,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45087,7 +45288,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45131,7 +45332,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45175,7 +45376,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45219,7 +45420,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45263,7 +45464,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45307,7 +45508,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45351,7 +45552,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45395,7 +45596,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45439,7 +45640,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45483,7 +45684,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45527,7 +45728,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45571,7 +45772,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45615,7 +45816,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45635,7 +45836,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/25867(1)/thumb_25867(1).jpg?v=11796015409",
+     "logo": "https://static.parma.am/cache/product/25867(1)/thumb_25867(1).jpg?v=11796065324",
      "name": "Zatecky Gus dark",
      "price_amd": 580,
      "shop_item_id": "25867",
@@ -45646,7 +45847,7 @@
      "volume_ml": 480
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45666,7 +45867,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/26131(1)/thumb_26131(1).jpg?v=11796015409",
+     "logo": "https://static.parma.am/cache/product/26131(1)/thumb_26131(1).jpg?v=11796065324",
      "name": "Zatecky Gus light",
      "price_amd": 580,
      "shop_item_id": "26131",
@@ -45677,7 +45878,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45715,7 +45916,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45736,7 +45937,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/58648(2)/thumb_58648(2).jpg?v=11796022376",
+     "logo": "https://static.parma.am/cache/product/58648(2)/thumb_58648(2).jpg?v=11796065383",
      "name": "Zhiguli Barnoe light",
      "price_amd": 650,
      "shop_item_id": "58648",
@@ -45747,7 +45948,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45791,7 +45992,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45835,7 +46036,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45879,7 +46080,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    }
@@ -46111,7 +46312,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46155,7 +46356,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -46199,7 +46400,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46243,7 +46444,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46287,7 +46488,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -46331,7 +46532,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46383,7 +46584,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46427,7 +46628,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46471,7 +46672,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46515,7 +46716,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46578,7 +46779,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46612,7 +46813,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -46656,7 +46857,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46700,7 +46901,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46744,7 +46945,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46777,7 +46978,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46839,7 +47040,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46873,7 +47074,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46907,7 +47108,7 @@
      "volume_ml": 470
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46951,7 +47152,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47067,7 +47268,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -47155,7 +47356,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -47199,7 +47400,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -47267,7 +47468,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47329,7 +47530,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47399,7 +47600,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47450,7 +47651,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47483,7 +47684,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -47551,7 +47752,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47595,7 +47796,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47639,7 +47840,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47672,7 +47873,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47712,7 +47913,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47756,7 +47957,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -47800,7 +48001,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -47844,7 +48045,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -47888,7 +48089,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -47932,7 +48133,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47976,7 +48177,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -48020,7 +48221,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -48064,7 +48265,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -48108,7 +48309,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-07T06:53:37+00:00",
     "star": false
    },
@@ -48152,7 +48353,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -48196,7 +48397,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -48240,7 +48441,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -48284,7 +48485,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -48328,7 +48529,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -48380,7 +48581,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -48431,7 +48632,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -48482,7 +48683,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -48516,7 +48717,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -48560,7 +48761,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -48604,7 +48805,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-10-09T07:03:20+00:00",
     "star": true
    },
@@ -48648,7 +48849,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-10-07T07:01:59+00:00",
     "star": true
    },
@@ -48789,7 +48990,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -48858,7 +49059,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -48897,7 +49098,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -48947,7 +49148,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -48990,7 +49191,7 @@
      "volume_ml": 200
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49034,7 +49235,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49096,7 +49297,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -49140,7 +49341,7 @@
      "volume_ml": 2000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49184,7 +49385,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49228,7 +49429,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -49272,7 +49473,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -49334,7 +49535,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49403,7 +49604,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49447,7 +49648,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49491,7 +49692,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49535,7 +49736,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49579,7 +49780,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -49623,7 +49824,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49711,7 +49912,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -49745,7 +49946,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49779,7 +49980,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49842,7 +50043,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49876,7 +50077,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49921,7 +50122,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49954,7 +50155,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -49987,7 +50188,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50031,7 +50232,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50081,7 +50282,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50125,7 +50326,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -50169,7 +50370,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50203,7 +50404,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50237,7 +50438,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50282,7 +50483,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -50315,7 +50516,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50401,7 +50602,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50435,7 +50636,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50469,7 +50670,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50503,7 +50704,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50566,7 +50767,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50600,7 +50801,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50658,7 +50859,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50710,7 +50911,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50794,7 +50995,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50838,7 +51039,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50882,7 +51083,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -50926,7 +51127,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -50988,7 +51189,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -51022,7 +51223,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -51072,7 +51273,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -51116,7 +51317,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-10-06T07:03:23+00:00",
     "star": true
    },
@@ -51178,7 +51379,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-10-06T07:03:23+00:00",
     "star": true
    },
@@ -51210,7 +51411,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-04T06:46:05+00:00",
     "star": true
    },
@@ -51273,7 +51474,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -51383,7 +51584,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -51427,7 +51628,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -51471,7 +51672,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -51515,7 +51716,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -51609,7 +51810,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -51653,7 +51854,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -51741,7 +51942,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -51785,7 +51986,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -51819,7 +52020,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -51853,7 +52054,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -51923,7 +52124,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -51985,7 +52186,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52025,7 +52226,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52088,7 +52289,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52121,7 +52322,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52155,7 +52356,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52201,7 +52402,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52263,7 +52464,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -52307,7 +52508,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52358,7 +52559,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52409,7 +52610,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52453,7 +52654,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52497,7 +52698,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52541,7 +52742,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -52585,7 +52786,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -52629,7 +52830,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52673,7 +52874,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52741,7 +52942,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -52785,7 +52986,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52829,7 +53030,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -52873,7 +53074,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-11T06:44:46+00:00",
     "star": true
    },
@@ -52917,7 +53118,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -52961,7 +53162,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53005,7 +53206,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53049,7 +53250,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53080,15 +53281,15 @@
      "logo": "https://www.sas.am/upload/Sh/imageCache/258/988/9882003871568311.webp",
      "name": "Zatecky Gus",
      "price_amd": 670,
-     "shop_item_id": "135747",
-     "shop_url": "https://www.sas.am/en/catalog/importnoe_pivo/135747/",
+     "shop_item_id": "135748",
+     "shop_url": "https://www.sas.am/en/catalog/importnoe_pivo/135748/",
      "source": "sas",
      "title": "Beer \"Zatecky Gus\" 0.5l",
-     "url": "https://www.sas.am/en/catalog/importnoe_pivo/135747/",
+     "url": "https://www.sas.am/en/catalog/importnoe_pivo/135748/",
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53122,7 +53323,7 @@
      "volume_ml": 310
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    }
@@ -53268,7 +53469,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53312,7 +53513,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53362,7 +53563,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53394,7 +53595,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53438,7 +53639,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53482,7 +53683,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53526,7 +53727,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53557,7 +53758,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53607,7 +53808,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53681,7 +53882,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53724,7 +53925,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53767,7 +53968,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53799,7 +54000,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -53843,7 +54044,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53886,7 +54087,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53918,7 +54119,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53950,7 +54151,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -53982,7 +54183,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -54045,7 +54246,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54077,7 +54278,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54120,7 +54321,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -54183,7 +54384,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54215,7 +54416,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54247,7 +54448,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54279,7 +54480,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54342,7 +54543,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54358,14 +54559,14 @@
       "166228": {
        "container": "bottle",
        "in_stock": true,
-       "price_amd": 650,
+       "price_amd": 580,
        "volume_ml": 500
       }
      },
      "kind": "shop",
      "logo": "https://media.yerevan-city.am/api/Image/Resize/ProductPhoto/1161921.png/160/160/false",
      "name": "Балтика 9",
-     "price_amd": 650,
+     "price_amd": 580,
      "shop_item_id": "166228",
      "shop_url": "https://yerevan-city.am/shop/product-details/166228",
      "source": "yerevan_city",
@@ -54374,7 +54575,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54406,7 +54607,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54438,7 +54639,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54514,7 +54715,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54558,7 +54759,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-09-25T10:20:56+00:00",
     "star": true
    },
@@ -54602,7 +54803,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54646,7 +54847,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-09-25T10:20:56+00:00",
     "star": true
    },
@@ -54690,7 +54891,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-09-25T10:20:56+00:00",
     "star": true
    },
@@ -54734,7 +54935,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54796,7 +54997,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54828,7 +55029,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54878,7 +55079,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54928,7 +55129,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -54978,7 +55179,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55010,7 +55211,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55042,7 +55243,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55086,7 +55287,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55129,7 +55330,7 @@
      "volume_ml": 1200
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55173,7 +55374,7 @@
      "volume_ml": 470
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55205,7 +55406,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55237,7 +55438,7 @@
      "volume_ml": 355
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55269,7 +55470,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55286,7 +55487,7 @@
       "180394": {
        "container": "bottle",
        "in_stock": true,
-       "price_amd": 670,
+       "price_amd": 580,
        "volume_ml": 330
       }
      },
@@ -55294,7 +55495,7 @@
      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-265165_7a4f0.jpeg",
      "match_weak": false,
      "name": "Dargett Ale, cherry",
-     "price_amd": 670,
+     "price_amd": 580,
      "rating": 3.09,
      "shop_item_id": "180394",
      "shop_url": "https://yerevan-city.am/shop/product-details/180394",
@@ -55313,7 +55514,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55357,7 +55558,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55401,7 +55602,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55445,7 +55646,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-10-01T10:09:37+00:00",
     "star": true
    },
@@ -55489,7 +55690,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55533,7 +55734,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55577,7 +55778,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55621,7 +55822,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55665,7 +55866,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -55715,7 +55916,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55747,7 +55948,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55779,7 +55980,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55840,7 +56041,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55889,7 +56090,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55921,7 +56122,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -55982,7 +56183,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -56026,7 +56227,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56120,7 +56321,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56170,7 +56371,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56214,7 +56415,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56276,7 +56477,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56320,7 +56521,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56364,7 +56565,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56408,7 +56609,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56452,7 +56653,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56496,7 +56697,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56546,7 +56747,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56578,7 +56779,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56628,7 +56829,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56660,7 +56861,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56692,7 +56893,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56754,7 +56955,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56798,7 +56999,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56848,7 +57049,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56898,7 +57099,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56930,7 +57131,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56974,7 +57175,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57018,7 +57219,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57091,7 +57292,7 @@
      "volume_ml": 310
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57134,7 +57335,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57178,7 +57379,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57222,7 +57423,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57266,7 +57467,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57297,7 +57498,7 @@
      "volume_ml": 2500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57358,7 +57559,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57390,7 +57591,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57422,7 +57623,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57483,7 +57684,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57515,7 +57716,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57546,7 +57747,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57596,7 +57797,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57646,7 +57847,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57696,7 +57897,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57746,7 +57947,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57778,7 +57979,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57828,7 +58029,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57860,7 +58061,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -57892,7 +58093,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57948,7 +58149,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58021,7 +58222,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58083,7 +58284,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58115,7 +58316,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58203,7 +58404,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58359,7 +58560,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58391,7 +58592,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58435,7 +58636,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58479,7 +58680,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58511,7 +58712,7 @@
      "volume_ml": 480
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58543,7 +58744,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58593,7 +58794,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58625,7 +58826,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58674,7 +58875,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58706,7 +58907,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58792,7 +58993,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58975,7 +59176,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59037,7 +59238,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59081,7 +59282,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59143,7 +59344,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59205,7 +59406,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59249,7 +59450,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59292,7 +59493,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59335,7 +59536,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59378,7 +59579,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59422,7 +59623,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59465,7 +59666,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59496,7 +59697,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -59527,7 +59728,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -59559,7 +59760,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59603,7 +59804,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59667,7 +59868,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59781,7 +59982,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59825,7 +60026,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59903,7 +60104,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-10-08T07:01:26+00:00",
     "star": true
    },
@@ -59935,7 +60136,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59979,7 +60180,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60041,7 +60242,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60073,7 +60274,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60122,7 +60323,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -60153,7 +60354,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -60197,7 +60398,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60241,7 +60442,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60285,7 +60486,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60329,7 +60530,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60373,7 +60574,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60417,7 +60618,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60461,7 +60662,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60493,7 +60694,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60555,7 +60756,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60617,7 +60818,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60661,7 +60862,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60705,7 +60906,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60749,7 +60950,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60793,7 +60994,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60837,7 +61038,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60869,7 +61070,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -60913,7 +61114,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60930,7 +61131,7 @@
       "11172": {
        "container": "bottle",
        "in_stock": true,
-       "price_amd": 640,
+       "price_amd": 560,
        "volume_ml": 330
       }
      },
@@ -60938,7 +61139,7 @@
      "logo": "https://labels.untappd.com/1554084",
      "match_weak": true,
      "name": "Dargett Weizen",
-     "price_amd": 640,
+     "price_amd": 560,
      "rating": 3.45846,
      "shop_item_id": "11172",
      "shop_url": "https://yerevan-city.am/shop/product-details/11172",
@@ -60957,7 +61158,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61007,7 +61208,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61039,7 +61240,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61071,7 +61272,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61103,7 +61304,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61135,7 +61336,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61167,7 +61368,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61199,7 +61400,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61231,7 +61432,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61263,7 +61464,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -61295,7 +61496,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -61326,7 +61527,7 @@
      "url": "https://yerevan-city.am/shop/product-details/94218"
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61357,7 +61558,7 @@
      "url": "https://yerevan-city.am/shop/product-details/94217"
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61388,7 +61589,7 @@
      "url": "https://yerevan-city.am/shop/product-details/96903"
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61432,7 +61633,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61476,7 +61677,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61520,7 +61721,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61564,7 +61765,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61608,7 +61809,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61640,7 +61841,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61671,7 +61872,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61703,7 +61904,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61735,7 +61936,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61767,7 +61968,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61799,7 +62000,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61831,7 +62032,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61863,7 +62064,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61895,7 +62096,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61927,7 +62128,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61959,7 +62160,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62015,7 +62216,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62047,7 +62248,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62079,7 +62280,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62111,7 +62312,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62143,7 +62344,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62207,7 +62408,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62239,7 +62440,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62303,7 +62504,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62335,7 +62536,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62367,7 +62568,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-11-30T14:20:59+00:00",
+    "last_seen": "2026-11-30T20:28:54+00:00",
     "notified_at": "baseline",
     "star": true
    }
@@ -62788,6 +62989,11 @@
    "29175": "n:estrella damm light",
    "29176": "n:estrella damm light",
    "29177": "n:warsteiner light",
+   "30444": "n:erdinger wei brau light",
+   "30447": "n:erdinger wei brau light",
+   "30448": "n:erdinger brauhaus lager light",
+   "30449": "n:erdinger brauhaus natur radler light",
+   "30451": "n:erdinger legend pack light 1 5pcs",
    "308": "n:bitburger light",
    "312": "n:bitburger light",
    "314": "n:bitburger light",
@@ -64736,7 +64942,7 @@
    "brewery": null,
    "checked_at": null,
    "logo": null,
-   "matched_at": "2026-11-30T14:20:59+00:00",
+   "matched_at": "2026-11-30T20:28:54+00:00",
    "name": null,
    "rating": null,
    "search_v": null,
@@ -64754,7 +64960,7 @@
    "brewery": null,
    "checked_at": null,
    "logo": null,
-   "matched_at": "2026-11-30T14:20:59+00:00",
+   "matched_at": "2026-11-30T20:28:54+00:00",
    "name": null,
    "rating": null,
    "search_v": null,
@@ -71270,12 +71476,12 @@
   "beercity:beer-city": {
    "baseline_done": true,
    "checkin_overflow": false,
-   "fail_streak": 1,
+   "fail_streak": 0,
    "last_checkin_id": null,
    "last_count": 206,
-   "last_error": "http",
-   "last_full": "2026-11-29T21:50:25+00:00",
-   "last_ok": "2026-11-30T06:40:46+00:00",
+   "last_error": null,
+   "last_full": "2026-11-30T20:28:54+00:00",
+   "last_ok": "2026-11-30T20:28:54+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -71290,8 +71496,8 @@
    "last_checkin_id": null,
    "last_count": 14,
    "last_error": null,
-   "last_full": "2026-11-30T14:20:59+00:00",
-   "last_ok": "2026-11-30T14:20:59+00:00",
+   "last_full": "2026-11-30T20:28:54+00:00",
+   "last_ok": "2026-11-30T20:28:54+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -71322,8 +71528,8 @@
    "last_checkin_id": null,
    "last_count": 0,
    "last_error": null,
-   "last_full": "2026-11-30T14:20:59+00:00",
-   "last_ok": "2026-11-30T14:20:59+00:00",
+   "last_full": "2026-11-30T20:28:54+00:00",
+   "last_ok": "2026-11-30T20:28:54+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -71336,10 +71542,10 @@
    "checkin_overflow": false,
    "fail_streak": 0,
    "last_checkin_id": null,
-   "last_count": 167,
+   "last_count": 171,
    "last_error": null,
-   "last_full": "2026-11-30T14:20:59+00:00",
-   "last_ok": "2026-11-30T14:20:59+00:00",
+   "last_full": "2026-11-30T20:28:54+00:00",
+   "last_ok": "2026-11-30T20:28:54+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -71354,8 +71560,8 @@
    "last_checkin_id": null,
    "last_count": 144,
    "last_error": null,
-   "last_full": "2026-11-30T14:20:59+00:00",
-   "last_ok": "2026-11-30T14:20:59+00:00",
+   "last_full": "2026-11-30T20:28:54+00:00",
+   "last_ok": "2026-11-30T20:28:54+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -71837,8 +72043,8 @@
    "last_checkin_id": null,
    "last_count": 204,
    "last_error": null,
-   "last_full": "2026-11-30T14:20:59+00:00",
-   "last_ok": "2026-11-30T14:20:59+00:00",
+   "last_full": "2026-11-30T20:28:54+00:00",
+   "last_ok": "2026-11-30T20:28:54+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -72604,10 +72810,6 @@
   "12020613": {
    "checkins": [
     {
-     "at": "2026-10-01T17:40:16+00:00",
-     "id": 1605257605
-    },
-    {
      "at": "2026-10-02T07:58:11+00:00",
      "id": 1605384671
     }
@@ -72799,10 +73001,6 @@
   },
   "12252462": {
    "checkins": [
-    {
-     "at": "2026-10-01T15:20:05+00:00",
-     "id": 1605228395
-    },
     {
      "at": "2026-10-02T20:56:36+00:00",
      "id": 1605592190
@@ -73629,22 +73827,6 @@
    "url": "https://untappd.com/v/tonelab-studio/12363952",
    "verified": false
   },
-  "12389909": {
-   "checkins": [
-    {
-     "at": "2026-10-01T19:05:07+00:00",
-     "id": 1605281934
-    }
-   ],
-   "city": null,
-   "country": null,
-   "has_meta": false,
-   "location_checked_at": null,
-   "logo": null,
-   "name": "−10",
-   "url": "https://untappd.com/v/10/12389909",
-   "verified": false
-  },
   "12455977": {
    "checkins": [],
    "city": null,
@@ -73746,30 +73928,6 @@
    "logo": null,
    "name": "Alpenberg",
    "url": "https://untappd.com/v/alpenberg/12574344",
-   "verified": false
-  },
-  "12576005": {
-   "checkins": [
-    {
-     "at": "2026-10-01T15:28:49+00:00",
-     "id": 1605229751
-    },
-    {
-     "at": "2026-10-01T15:49:24+00:00",
-     "id": 1605233098
-    },
-    {
-     "at": "2026-10-01T15:56:15+00:00",
-     "id": 1605234325
-    }
-   ],
-   "city": "Երևան",
-   "country": "Armenia",
-   "has_meta": false,
-   "location_checked_at": "2026-10-03T07:01:19+00:00",
-   "logo": null,
-   "name": "Ледовая арена учебно-спортивного комплекса «Газпром-Армения»",
-   "url": "https://untappd.com/v/ledovaya-arena-uchebno-sportivnogo-kompleksa-gazprom-armeniya/12576005",
    "verified": false
   },
   "12729761": {
@@ -74206,10 +74364,6 @@
   },
   "13510969": {
    "checkins": [
-    {
-     "at": "2026-10-01T17:43:31+00:00",
-     "id": 1605258467
-    },
     {
      "at": "2026-10-02T18:41:31+00:00",
      "id": 1605519389
@@ -76190,42 +76344,6 @@
   "4640403": {
    "checkins": [
     {
-     "at": "2026-10-01T17:38:17+00:00",
-     "id": 1605257070
-    },
-    {
-     "at": "2026-10-01T17:01:50+00:00",
-     "id": 1605248258
-    },
-    {
-     "at": "2026-10-01T17:00:42+00:00",
-     "id": 1605247991
-    },
-    {
-     "at": "2026-10-01T16:56:10+00:00",
-     "id": 1605246888
-    },
-    {
-     "at": "2026-10-01T15:41:16+00:00",
-     "id": 1605231689
-    },
-    {
-     "at": "2026-10-01T15:31:19+00:00",
-     "id": 1605230135
-    },
-    {
-     "at": "2026-10-01T15:24:15+00:00",
-     "id": 1605229018
-    },
-    {
-     "at": "2026-10-01T15:22:32+00:00",
-     "id": 1605228761
-    },
-    {
-     "at": "2026-10-01T15:21:04+00:00",
-     "id": 1605228539
-    },
-    {
      "at": "2026-10-02T17:12:52+00:00",
      "id": 1605473959
     },
@@ -77761,10 +77879,6 @@
   "8280742": {
    "checkins": [
     {
-     "at": "2026-10-01T15:25:00+00:00",
-     "id": 1605229141
-    },
-    {
      "at": "2026-10-01T21:32:39+00:00",
      "id": 1605320227
     },
@@ -77896,70 +78010,6 @@
   },
   "9312556": {
    "checkins": [
-    {
-     "at": "2026-10-01T18:12:55+00:00",
-     "id": 1605266517
-    },
-    {
-     "at": "2026-10-01T18:12:53+00:00",
-     "id": 1605266504
-    },
-    {
-     "at": "2026-10-01T18:11:53+00:00",
-     "id": 1605266207
-    },
-    {
-     "at": "2026-10-01T18:10:06+00:00",
-     "id": 1605265682
-    },
-    {
-     "at": "2026-10-01T18:06:00+00:00",
-     "id": 1605264531
-    },
-    {
-     "at": "2026-10-01T18:05:52+00:00",
-     "id": 1605264494
-    },
-    {
-     "at": "2026-10-01T18:04:00+00:00",
-     "id": 1605263993
-    },
-    {
-     "at": "2026-10-01T18:03:51+00:00",
-     "id": 1605263956
-    },
-    {
-     "at": "2026-10-01T18:02:12+00:00",
-     "id": 1605263516
-    },
-    {
-     "at": "2026-10-01T18:02:06+00:00",
-     "id": 1605263493
-    },
-    {
-     "at": "2026-10-01T18:00:35+00:00",
-     "id": 1605263087
-    },
-    {
-     "at": "2026-10-01T18:00:34+00:00",
-     "id": 1605263083
-    },
-    {
-     "at": "2026-10-01T17:59:00+00:00",
-     "id": 1605262634
-    },
-    {
-     "at": "2026-10-01T17:58:50+00:00",
-     "id": 1605262583
-    },
-    {
-     "at": "2026-10-01T17:56:54+00:00",
-     "id": 1605262045
-    },
-    {
-     "at": "2026-10-01T17:55:57+00:00",
-     "id": 1605261793
-    },
     {
      "at": "2026-10-07T14:07:34+00:00",
      "id": 1606651070
