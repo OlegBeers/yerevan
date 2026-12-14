@@ -1,7 +1,7 @@
 {
  "alerts": {
-  "source:buyam:dargett-brewpub": "0a512bb0b5ce",
-  "source:carrefour:carrefour": "36fa2a9faa9f"
+  "source:carrefour:carrefour": "36fa2a9faa9f",
+  "source:sas:sas": "74d7ad55f8ef"
  },
  "announced_manual": [
   "ferment|2026-09-24|Instagram бара",
@@ -7279,17 +7279,17 @@
    "style": "Lager - Světlé (Czech Pale)"
   },
   "u:18974": {
-   "abv": null,
-   "brewery": null,
-   "country": null,
+   "abv": 5.2,
+   "brewery": "Devils Backbone Brewing Company",
+   "country": "United States",
    "first_seen_city": "2026-12-14T05:08:40+00:00",
-   "ibu": null,
-   "logo": null,
+   "ibu": 18,
+   "logo": "https://assets.untappd.com/site/beer_logos/beer-18974_09f64_sm.jpeg",
    "n_key": "n:devils backbone company vienna lager",
-   "name": null,
-   "rating": null,
-   "rating_at": null,
-   "style": null
+   "name": "Vienna Lager",
+   "rating": 3.62571,
+   "rating_at": "2026-12-14T06:41:24+00:00",
+   "style": "Lager - Vienna"
   },
   "u:1928861": {
    "abv": null,
@@ -12141,17 +12141,17 @@
    "style": null
   },
   "u:6646598": {
-   "abv": null,
-   "brewery": null,
-   "country": null,
+   "abv": 5.0,
+   "brewery": "Ferment",
+   "country": "Armenia",
    "first_seen_city": "2026-12-14T05:08:40+00:00",
    "ibu": null,
-   "logo": null,
+   "logo": "https://assets.untappd.com/site/assets/images/temp/badge-beer-default.png",
    "n_key": "n:ferment dortmunder export",
-   "name": null,
+   "name": "Dortmunder Export",
    "rating": null,
-   "rating_at": null,
-   "style": null
+   "rating_at": "2026-12-14T06:41:24+00:00",
+   "style": "Lager - Dortmunder / Export"
   },
   "u:6648126": {
    "abv": null,
@@ -12753,16 +12753,16 @@
   },
   "u:6857983": {
    "abv": null,
-   "brewery": null,
-   "country": null,
+   "brewery": "Duvel Moortgat",
+   "country": "Belgium",
    "first_seen_city": "2026-12-14T05:08:40+00:00",
    "ibu": null,
-   "logo": null,
+   "logo": "https://assets.untappd.com/site/brewery_logos/brewery-167_d9ccf.jpeg",
    "n_key": "n:duvel moortgat duvel 6 66 with orange peel",
-   "name": null,
-   "rating": null,
-   "rating_at": null,
-   "style": null
+   "name": "Duvel 6,66% With Orange Peel",
+   "rating": 3.70435,
+   "rating_at": "2026-12-14T06:41:24+00:00",
+   "style": "Belgian Blonde"
   },
   "u:6859009": {
    "abv": 6.8,
@@ -13086,7 +13086,7 @@
    "n_key": "n:dors dunkel",
    "name": "Dunkel",
    "rating": null,
-   "rating_at": "2026-12-11T06:40:41+00:00",
+   "rating_at": "2026-12-14T06:41:24+00:00",
    "style": "Lager - Munich Dunkel"
   },
   "u:7754": {
@@ -18239,8 +18239,11 @@
      "checkin_at": "2026-12-13T21:01:26+00:00",
      "country": "Belgium",
      "kind": "checkin",
+     "logo": "https://assets.untappd.com/site/brewery_logos/brewery-167_d9ccf.jpeg",
      "name": "Duvel 6,66% With Orange Peel",
+     "rating": 3.70435,
      "source": "untappd_checkins",
+     "style": "Belgian Blonde",
      "title": "Duvel Moortgat Duvel 6,66% With Orange Peel",
      "url": "https://untappd.com/b/duvel-moortgat-duvel-6-66-with-orange-peel/6857983"
     },
@@ -19603,7 +19606,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -19638,7 +19641,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -21931,7 +21934,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-10-07T07:01:59+00:00",
     "star": true
    },
@@ -22970,7 +22973,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23194,7 +23197,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23574,7 +23577,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23664,7 +23667,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23754,7 +23757,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -23844,7 +23847,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -27172,7 +27175,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-08T06:46:11+00:00",
     "star": false
    },
@@ -27251,7 +27254,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-08T06:46:11+00:00",
     "star": true
    },
@@ -27296,7 +27299,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-08T06:46:11+00:00",
     "star": false
    },
@@ -27341,7 +27344,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-08T06:46:11+00:00",
     "star": false
    },
@@ -27386,7 +27389,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-08T06:46:11+00:00",
     "star": true
    },
@@ -27431,7 +27434,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-08T06:46:11+00:00",
     "star": false
    },
@@ -29458,7 +29461,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -29526,7 +29529,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -29819,7 +29822,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29887,7 +29890,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29921,7 +29924,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -29955,7 +29958,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -30023,7 +30026,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -30057,7 +30060,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -30091,7 +30094,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-10-31T14:23:14+00:00",
     "star": true
    },
@@ -30125,7 +30128,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -30159,7 +30162,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -30228,7 +30231,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -30262,7 +30265,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -30296,7 +30299,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -30330,7 +30333,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -30364,7 +30367,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T02:09:25+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -30733,7 +30736,7 @@
      "url": "https://untappd.com/b/dargett-brewery-apricot-ale-prunus-armeniaca/1674726"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": false
    },
@@ -30767,18 +30770,23 @@
     "first_seen": "2026-12-14T05:08:40+00:00",
     "in_stock": null,
     "info": {
+     "abv": 5.2,
      "brewery": "Devils Backbone Brewing Company",
      "checkin_at": "2026-12-13T18:48:58+00:00",
+     "country": "United States",
+     "ibu": 18,
      "kind": "checkin",
      "logo": "https://assets.untappd.com/site/beer_logos/beer-18974_09f64_sm.jpeg",
      "name": "Vienna Lager",
+     "rating": 3.62571,
      "serving": "Draft",
      "source": "untappd_checkins",
+     "style": "Lager - Vienna",
      "title": "Devils Backbone Brewing Company Vienna Lager",
      "url": "https://untappd.com/b/devils-backbone-brewing-company-vienna-lager/18974"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": null,
     "star": true
    },
@@ -30951,7 +30959,7 @@
      "url": "https://untappd.com/b/paulaner-brauerei-munchner-hell-munchner-lager-original-munich-lager/3235"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": null,
     "star": false
    },
@@ -30976,7 +30984,7 @@
      "url": "https://untappd.com/b/lagunitas-brewing-company-ipa/4509"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": null,
     "star": false
    },
@@ -31150,7 +31158,7 @@
      "url": "https://untappd.com/b/brouwerij-bosteels-tripel-karmeliet/6511"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": null,
     "star": false
    },
@@ -31447,7 +31455,7 @@
      "url": "https://untappd.com/b/dors-farmhouse-ale/3390727"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-09-26T06:49:02+00:00",
     "star": true
    },
@@ -31472,7 +31480,7 @@
      "url": "https://untappd.com/b/dors-cherry-ale/3390735"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-10-02T06:55:09+00:00",
     "star": true
    },
@@ -31497,7 +31505,7 @@
      "url": "https://untappd.com/b/dors-dark-lager/3391972"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -31522,7 +31530,7 @@
      "url": "https://untappd.com/b/dors-bavarian-weizen/3404979"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -31620,7 +31628,7 @@
      "url": "https://untappd.com/b/dors-pear-cider/5141646"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-07T06:45:40+00:00",
     "star": true
    },
@@ -34465,13 +34473,16 @@
     "first_seen": "2026-12-14T05:08:40+00:00",
     "in_stock": null,
     "info": {
+     "abv": 5.0,
      "brewery": "Ferment",
      "checkin_at": "2026-12-13T18:47:59+00:00",
+     "country": "Armenia",
      "kind": "checkin",
      "logo": "https://assets.untappd.com/site/assets/images/temp/badge-beer-default.png",
      "name": "Dortmunder Export",
      "serving": "Draft",
      "source": "untappd_checkins",
+     "style": "Lager - Dortmunder / Export",
      "title": "Ferment Dortmunder Export",
      "url": "https://untappd.com/b/ferment-dortmunder-export/6646598"
     },
@@ -40719,7 +40730,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40763,7 +40774,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40807,7 +40818,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40857,7 +40868,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40907,7 +40918,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -40934,7 +40945,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/23787(1)/thumb_23787(1).jpg?v=11797213917",
+     "logo": "https://static.parma.am/cache/product/23787(1)/thumb_23787(1).jpg?v=11797227283",
      "name": "Alexandrapol light",
      "price_amd": 550,
      "servings": [
@@ -40957,7 +40968,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41001,7 +41012,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41045,7 +41056,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41089,7 +41100,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41122,7 +41133,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/40176(2)/thumb_40176(2).jpg?v=11797213917",
+     "logo": "https://static.parma.am/cache/product/40176(2)/thumb_40176(2).jpg?v=11797227283",
      "name": "Ararat light",
      "price_amd": 460,
      "servings": [
@@ -41150,7 +41161,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41170,7 +41181,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/13579/thumb_13579.jpg?v=11797216848",
+     "logo": "https://static.parma.am/cache/product/13579/thumb_13579.jpg?v=11797229629",
      "name": "Asahi Super Dry light",
      "price_amd": 690,
      "shop_item_id": "13579",
@@ -41181,7 +41192,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41231,7 +41242,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41252,7 +41263,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/07146(1)/thumb_07146(1).jpg?v=11797213918",
+     "logo": "https://static.parma.am/cache/product/07146(1)/thumb_07146(1).jpg?v=11797230000",
      "name": "Baltika №0 light",
      "price_amd": 730,
      "shop_item_id": "7146",
@@ -41263,7 +41274,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41295,7 +41306,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41328,7 +41339,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/07151(1)/thumb_07151(1).jpg?v=11797213918",
+     "logo": "https://static.parma.am/cache/product/07151(1)/thumb_07151(1).jpg?v=11797229629",
      "name": "Baltika №3",
      "price_amd": 660,
      "servings": [
@@ -41351,7 +41362,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41378,7 +41389,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/07149(1)/thumb_07149(1).jpg?v=11797213918",
+     "logo": "https://static.parma.am/cache/product/07149(1)/thumb_07149(1).jpg?v=11797227164",
      "name": "Baltika №7 light",
      "price_amd": 730,
      "servings": [
@@ -41401,7 +41412,7 @@
      "volume_ml": 470
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41422,7 +41433,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/21063(1)/thumb_21063(1).jpg?v=11797213919",
+     "logo": "https://static.parma.am/cache/product/21063(1)/thumb_21063(1).jpg?v=11797227163",
      "name": "Baltika №9 light",
      "price_amd": 640,
      "shop_item_id": "21063",
@@ -41433,7 +41444,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41454,7 +41465,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/07150(1)/thumb_07150(1).jpg?v=11797213919",
+     "logo": "https://static.parma.am/cache/product/07150(1)/thumb_07150(1).jpg?v=11797227164",
      "name": "Baltika №9 strong",
      "price_amd": 640,
      "shop_item_id": "7150",
@@ -41465,7 +41476,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41496,7 +41507,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41527,7 +41538,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41559,7 +41570,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41590,7 +41601,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41675,7 +41686,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41719,7 +41730,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41763,7 +41774,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41795,7 +41806,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41827,7 +41838,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41860,7 +41871,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/67211(1)/thumb_67211(1).jpg?v=11797213919",
+     "logo": "https://static.parma.am/cache/product/67211(1)/thumb_67211(1).jpg?v=11797226565",
      "name": "Bud",
      "price_amd": 540,
      "servings": [
@@ -41883,7 +41894,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41945,7 +41956,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -41966,7 +41977,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/07140/thumb_07140.jpg?v=11797213983",
+     "logo": "https://static.parma.am/cache/product/07140/thumb_07140.jpg?v=11797228966",
      "name": "Carlsberg light",
      "price_amd": 640,
      "shop_item_id": "7140",
@@ -41977,7 +41988,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42011,7 +42022,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42055,7 +42066,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42099,7 +42110,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42143,7 +42154,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42187,7 +42198,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42207,7 +42218,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/98699/thumb_98699.jpg?v=11797213983",
+     "logo": "https://static.parma.am/cache/product/98699/thumb_98699.jpg?v=11797225849",
      "name": "Chimay Triple Cinq Cents Peres Trappistes light",
      "price_amd": 4750,
      "shop_item_id": "98699",
@@ -42218,7 +42229,7 @@
      "volume_ml": 750
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42262,7 +42273,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42306,7 +42317,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42338,7 +42349,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42365,7 +42376,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/17023(1)/thumb_17023(1).jpg?v=11797213919",
+     "logo": "https://static.parma.am/cache/product/17023(1)/thumb_17023(1).jpg?v=11797230043",
      "name": "Corona Extra light",
      "price_amd": 820,
      "shop_item_id": "17023",
@@ -42376,7 +42387,7 @@
      "volume_ml": 355
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42420,7 +42431,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42464,7 +42475,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42508,7 +42519,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42552,7 +42563,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42596,7 +42607,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42640,7 +42651,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42684,7 +42695,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42728,7 +42739,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42772,7 +42783,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42816,7 +42827,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42860,7 +42871,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42904,7 +42915,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42948,7 +42959,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -42992,7 +43003,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43014,7 +43025,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/98704/thumb_98704.jpg?v=11797213920",
+     "logo": "https://static.parma.am/cache/product/98704/thumb_98704.jpg?v=11797225972",
      "name": "Delirium Red dark",
      "price_amd": 2290,
      "shop_item_id": "98704",
@@ -43025,7 +43036,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43045,7 +43056,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/98703/thumb_98703.jpg?v=11797213920",
+     "logo": "https://static.parma.am/cache/product/98703/thumb_98703.jpg?v=11797225848",
      "name": "Delirium Tremens light",
      "price_amd": 2190,
      "shop_item_id": "98703",
@@ -43056,7 +43067,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43088,7 +43099,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43119,7 +43130,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43163,7 +43174,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43207,7 +43218,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43240,7 +43251,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-01T06:45:40+00:00",
     "star": true
    },
@@ -43273,7 +43284,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-01T06:45:40+00:00",
     "star": true
    },
@@ -43306,7 +43317,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-01T06:45:40+00:00",
     "star": true
    },
@@ -43357,7 +43368,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-12-01T06:45:40+00:00",
     "star": true
    },
@@ -43384,7 +43395,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/07887/thumb_07887.jpg?v=11797213917",
+     "logo": "https://static.parma.am/cache/product/07887/thumb_07887.jpg?v=11797227283",
      "name": "Erebuni light",
      "price_amd": 440,
      "servings": [
@@ -43407,7 +43418,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43451,7 +43462,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43495,7 +43506,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43539,7 +43550,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43583,7 +43594,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43670,7 +43681,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43714,7 +43725,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43758,7 +43769,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43820,7 +43831,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43863,7 +43874,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43913,7 +43924,7 @@
      "volume_ml": 750
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43947,7 +43958,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -43979,7 +43990,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44010,7 +44021,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44054,7 +44065,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44075,7 +44086,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/78112(2)/thumb_78112(2).jpg?v=11797213917",
+     "logo": "https://static.parma.am/cache/product/78112(2)/thumb_78112(2).jpg?v=11797229207",
      "name": "Gyumri Extra light",
      "price_amd": 610,
      "shop_item_id": "78112",
@@ -44086,7 +44097,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44125,7 +44136,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/13342(1)/thumb_13342(1).jpg?v=11797220692",
+     "logo": "https://static.parma.am/cache/product/13342(1)/thumb_13342(1).jpg?v=11797229629",
      "name": "Gyumri Gold light",
      "price_amd": 330,
      "servings": [
@@ -44158,7 +44169,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44190,7 +44201,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44234,7 +44245,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44278,7 +44289,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44323,7 +44334,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/84839/thumb_84839.jpg?v=11797213871",
+     "logo": "https://static.parma.am/cache/product/84839/thumb_84839.jpg?v=11797229334",
      "name": "Heineken light",
      "price_amd": 570,
      "servings": [
@@ -44346,7 +44357,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44377,7 +44388,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44426,7 +44437,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44447,7 +44458,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/24751(1)/thumb_24751(1).jpg?v=11797213917",
+     "logo": "https://static.parma.am/cache/product/24751(1)/thumb_24751(1).jpg?v=11797228966",
      "name": "Kilikia 1952 light",
      "price_amd": 570,
      "shop_item_id": "24751",
@@ -44458,7 +44469,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44479,7 +44490,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/37217(2)/thumb_37217(2).jpg?v=11797213917",
+     "logo": "https://static.parma.am/cache/product/37217(2)/thumb_37217(2).jpg?v=11797227167",
      "name": "Kilikia Anniversary light",
      "price_amd": 540,
      "shop_item_id": "37217",
@@ -44490,7 +44501,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44535,7 +44546,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/77711/thumb_77711.jpg?v=11797213917",
+     "logo": "https://static.parma.am/cache/product/77711/thumb_77711.jpg?v=11797230163",
      "name": "Kilikia light",
      "price_amd": 350,
      "servings": [
@@ -44573,7 +44584,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44594,7 +44605,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/37216(2)/thumb_37216(2).jpg?v=11797213955",
+     "logo": "https://static.parma.am/cache/product/37216(2)/thumb_37216(2).jpg?v=11797228966",
      "name": "Kilikia Tonakan light",
      "price_amd": 540,
      "shop_item_id": "37216",
@@ -44605,7 +44616,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44666,7 +44677,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44699,7 +44710,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/07884(1)/thumb_07884(1).jpg?v=11797213917",
+     "logo": "https://static.parma.am/cache/product/07884(1)/thumb_07884(1).jpg?v=11797228966",
      "name": "Kotayk light",
      "price_amd": 460,
      "servings": [
@@ -44727,7 +44738,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44759,7 +44770,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44780,7 +44791,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/01794(1)/thumb_01794(1).jpg?v=11797213918",
+     "logo": "https://static.parma.am/cache/product/01794(1)/thumb_01794(1).jpg?v=11797228966",
      "name": "Kozel 500m",
      "price_amd": 580,
      "shop_item_id": "1794",
@@ -44790,7 +44801,7 @@
      "url": "https://parma.am/en/product/product?slug=beer-kozel-500m_1794"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44811,7 +44822,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/01793(1)/thumb_01793(1).jpg?v=11797213956",
+     "logo": "https://static.parma.am/cache/product/01793(1)/thumb_01793(1).jpg?v=11797228965",
      "name": "Kozel light",
      "price_amd": 580,
      "shop_item_id": "1793",
@@ -44822,7 +44833,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44853,7 +44864,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44897,7 +44908,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -44970,7 +44981,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45032,7 +45043,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45063,7 +45074,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45094,7 +45105,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45121,7 +45132,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/03481(1)/thumb_03481(1).jpg?v=11797134401",
+     "logo": "https://static.parma.am/cache/product/03481(1)/thumb_03481(1).jpg?v=11797230042",
      "name": "Krusovice light",
      "price_amd": 680,
      "shop_item_id": "3481",
@@ -45132,7 +45143,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45176,7 +45187,7 @@
      "volume_ml": 750
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45220,7 +45231,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45264,7 +45275,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45308,7 +45319,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45352,7 +45363,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45396,7 +45407,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45440,7 +45451,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45484,7 +45495,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45534,7 +45545,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45567,7 +45578,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/01797/thumb_01797.png?v=11797213918",
+     "logo": "https://static.parma.am/cache/product/01797/thumb_01797.png?v=11797228967",
      "name": "Miller Genuine Draft Lager light",
      "price_amd": 650,
      "servings": [
@@ -45595,7 +45606,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45627,7 +45638,7 @@
      "volume_ml": 355
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45659,7 +45670,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45686,7 +45697,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/53147(1)/thumb_53147(1).jpg?v=11797213983",
+     "logo": "https://static.parma.am/cache/product/53147(1)/thumb_53147(1).jpg?v=11797230003",
      "name": "Natakhtari light",
      "price_amd": 1100,
      "shop_item_id": "53147",
@@ -45697,7 +45708,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45729,7 +45740,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45761,7 +45772,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45799,7 +45810,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45849,7 +45860,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45911,7 +45922,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45932,7 +45943,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/01801/thumb_01801.jpg?v=11797213956",
+     "logo": "https://static.parma.am/cache/product/01801/thumb_01801.jpg?v=11797230013",
      "name": "Peroni Nastro Azzurro light",
      "price_amd": 540,
      "shop_item_id": "1801",
@@ -45943,7 +45954,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -45980,7 +45991,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46011,7 +46022,7 @@
      "volume_ml": 400
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46055,7 +46066,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46086,7 +46097,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46130,7 +46141,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46174,7 +46185,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46207,7 +46218,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/27938(1)/thumb_27938(1).jpg?v=11797213919",
+     "logo": "https://static.parma.am/cache/product/27938(1)/thumb_27938(1).jpg?v=11797225485",
      "name": "Stella Artois light",
      "price_amd": 720,
      "servings": [
@@ -46235,7 +46246,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46279,7 +46290,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46323,7 +46334,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46367,7 +46378,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46398,7 +46409,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46429,7 +46440,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46460,7 +46471,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46487,7 +46498,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/21593/thumb_21593.jpg?v=11797214808",
+     "logo": "https://static.parma.am/cache/product/21593/thumb_21593.jpg?v=11797230020",
      "name": "Vimpel Lager light",
      "price_amd": 520,
      "servings": [
@@ -46510,7 +46521,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46537,7 +46548,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/21596/thumb_21596.jpg?v=11797214807",
+     "logo": "https://static.parma.am/cache/product/21596/thumb_21596.jpg?v=11797230020",
      "name": "Vimpel Pilsner light",
      "price_amd": 520,
      "servings": [
@@ -46560,7 +46571,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46604,7 +46615,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46635,7 +46646,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46679,7 +46690,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46723,7 +46734,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46767,7 +46778,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46829,7 +46840,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46873,7 +46884,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46953,7 +46964,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -46997,7 +47008,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47041,7 +47052,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47085,7 +47096,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47129,7 +47140,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47173,7 +47184,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47217,7 +47228,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47261,7 +47272,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47305,7 +47316,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47349,7 +47360,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47393,7 +47404,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47437,7 +47448,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47481,7 +47492,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47501,7 +47512,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/25867(1)/thumb_25867(1).jpg?v=11797136565",
+     "logo": "https://static.parma.am/cache/product/25867(1)/thumb_25867(1).jpg?v=11797226927",
      "name": "Zatecky Gus dark",
      "price_amd": 670,
      "shop_item_id": "25867",
@@ -47512,7 +47523,7 @@
      "volume_ml": 480
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47532,7 +47543,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/26131(1)/thumb_26131(1).jpg?v=11797136565",
+     "logo": "https://static.parma.am/cache/product/26131(1)/thumb_26131(1).jpg?v=11797226927",
      "name": "Zatecky Gus light",
      "price_amd": 670,
      "shop_item_id": "26131",
@@ -47543,7 +47554,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47581,7 +47592,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47602,7 +47613,7 @@
       }
      },
      "kind": "shop",
-     "logo": "https://static.parma.am/cache/product/58648(2)/thumb_58648(2).jpg?v=11797213885",
+     "logo": "https://static.parma.am/cache/product/58648(2)/thumb_58648(2).jpg?v=11797230004",
      "name": "Zhiguli Barnoe light",
      "price_amd": 650,
      "shop_item_id": "58648",
@@ -47613,7 +47624,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47657,7 +47668,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47701,7 +47712,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -47745,7 +47756,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    }
@@ -55200,7 +55211,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55244,7 +55255,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55294,7 +55305,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55326,7 +55337,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55370,7 +55381,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55396,7 +55407,7 @@
      "match_weak": false,
      "name": "Alpirsbacher Pils",
      "price_amd": 1290,
-     "rating": 3.32,
+     "rating": 3.31968,
      "shop_item_id": "181316",
      "shop_url": "https://yerevan-city.am/shop/product-details/181316",
      "source": "yerevan_city",
@@ -55407,14 +55418,14 @@
      "u_overlay": {
       "abv": 4.9,
       "logo": "https://assets.untappd.com/site/beer_logos/beer-512_c0ffa_sm.jpeg",
-      "rating": 3.32,
+      "rating": 3.31968,
       "style": "Pilsner - German"
      },
      "url": "https://untappd.com/b/alpirsbacher-klosterbrau-pils/512",
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55440,7 +55451,7 @@
      "match_weak": false,
      "name": "Alpirsbacher Weizen",
      "price_amd": 1290,
-     "rating": 3.61,
+     "rating": 3.60728,
      "shop_item_id": "181315",
      "shop_url": "https://yerevan-city.am/shop/product-details/181315",
      "source": "yerevan_city",
@@ -55451,14 +55462,14 @@
      "u_overlay": {
       "abv": 5.5,
       "logo": "https://assets.untappd.com/site/beer_logos/beer-85217_364f3_sm.jpeg",
-      "rating": 3.61,
+      "rating": 3.60728,
       "style": "Wheat Beer - Hefeweizen"
      },
      "url": "https://untappd.com/b/alpirsbacher-klosterbrau-weizen-hefe-hell/85217",
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55489,7 +55500,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55539,7 +55550,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55595,7 +55606,7 @@
      "match_weak": false,
      "name": "Афанасий Марочное темное",
      "price_amd": 990,
-     "rating": 3.11,
+     "rating": 3.11167,
      "shop_item_id": "105022",
      "shop_url": "https://yerevan-city.am/shop/product-details/105022",
      "source": "yerevan_city",
@@ -55606,14 +55617,14 @@
      "u_overlay": {
       "abv": 4.5,
       "logo": "https://assets.untappd.com/site/beer_logos/beer-1032183_5e81c_sm.jpeg",
-      "rating": 3.11,
+      "rating": 3.11167,
       "style": "Lager - Munich Dunkel"
      },
      "url": "https://untappd.com/b/afanasy-afanasij-marochnoe-temnoe-marochnoe-temnoe/1032183",
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55656,7 +55667,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55699,7 +55710,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55731,7 +55742,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -55775,7 +55786,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55818,7 +55829,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55850,7 +55861,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55882,7 +55893,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -55914,7 +55925,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -55977,7 +55988,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56009,7 +56020,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56052,7 +56063,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -56115,7 +56126,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56147,7 +56158,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56179,7 +56190,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56211,7 +56222,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56274,7 +56285,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56306,7 +56317,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56338,7 +56349,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56370,7 +56381,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56446,7 +56457,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56490,7 +56501,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-09-25T10:20:56+00:00",
     "star": true
    },
@@ -56534,7 +56545,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56578,7 +56589,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-09-25T10:20:56+00:00",
     "star": true
    },
@@ -56622,7 +56633,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-09-25T10:20:56+00:00",
     "star": true
    },
@@ -56666,7 +56677,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56728,7 +56739,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56760,7 +56771,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56810,7 +56821,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56860,7 +56871,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56910,7 +56921,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56942,7 +56953,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -56974,7 +56985,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57018,7 +57029,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57061,7 +57072,7 @@
      "volume_ml": 1200
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57105,7 +57116,7 @@
      "volume_ml": 470
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57137,7 +57148,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57169,7 +57180,7 @@
      "volume_ml": 355
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57201,7 +57212,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57245,7 +57256,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57289,7 +57300,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57333,7 +57344,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57377,7 +57388,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-10-01T10:09:37+00:00",
     "star": true
    },
@@ -57421,7 +57432,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57465,7 +57476,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57509,7 +57520,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57553,7 +57564,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57597,7 +57608,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -57647,7 +57658,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57679,7 +57690,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57711,7 +57722,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57772,7 +57783,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57821,7 +57832,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -57853,7 +57864,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -57914,7 +57925,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -57958,7 +57969,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58052,7 +58063,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58102,7 +58113,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58146,7 +58157,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58208,7 +58219,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58252,7 +58263,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58296,7 +58307,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58340,7 +58351,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58384,7 +58395,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58428,7 +58439,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58478,7 +58489,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58510,7 +58521,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58560,7 +58571,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58592,7 +58603,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58624,7 +58635,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58686,7 +58697,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58730,7 +58741,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58780,7 +58791,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58830,7 +58841,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58862,7 +58873,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58906,7 +58917,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -58950,7 +58961,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59023,7 +59034,7 @@
      "volume_ml": 310
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59066,7 +59077,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59110,7 +59121,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59154,7 +59165,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59198,7 +59209,7 @@
      "volume_ml": 440
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59229,7 +59240,7 @@
      "volume_ml": 2500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59290,7 +59301,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59322,7 +59333,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59354,7 +59365,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59415,7 +59426,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59447,7 +59458,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59478,7 +59489,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59528,7 +59539,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59578,7 +59589,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59628,7 +59639,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59678,7 +59689,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59710,7 +59721,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59760,7 +59771,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59792,7 +59803,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -59824,7 +59835,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59856,7 +59867,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -59888,7 +59899,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -59961,7 +59972,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60023,7 +60034,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60055,7 +60066,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60143,7 +60154,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60299,7 +60310,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60331,7 +60342,7 @@
      "volume_ml": 250
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60375,7 +60386,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60419,7 +60430,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60451,7 +60462,7 @@
      "volume_ml": 480
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60483,7 +60494,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60533,7 +60544,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60565,7 +60576,7 @@
      "volume_ml": 430
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60614,7 +60625,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60646,7 +60657,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60732,7 +60743,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60915,7 +60926,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -60977,7 +60988,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61021,7 +61032,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61083,7 +61094,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61127,7 +61138,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61171,7 +61182,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61214,7 +61225,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61257,7 +61268,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61300,7 +61311,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61344,7 +61355,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61387,7 +61398,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61418,7 +61429,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -61449,7 +61460,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -61481,7 +61492,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61525,7 +61536,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61589,7 +61600,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61703,7 +61714,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61747,7 +61758,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61857,7 +61868,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61901,7 +61912,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61963,7 +61974,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -61995,7 +62006,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62044,7 +62055,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -62075,7 +62086,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "2026-11-24T14:25:53+00:00",
     "star": true
    },
@@ -62119,7 +62130,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62163,7 +62174,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62207,7 +62218,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62251,7 +62262,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62295,7 +62306,7 @@
      "volume_ml": 568
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62339,7 +62350,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62383,7 +62394,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62415,7 +62426,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62477,7 +62488,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62539,7 +62550,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62583,7 +62594,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62627,7 +62638,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62671,7 +62682,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62715,7 +62726,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62759,7 +62770,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62791,7 +62802,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -62835,7 +62846,7 @@
      "volume_ml": 1000
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62879,7 +62890,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62929,7 +62940,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62961,7 +62972,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -62993,7 +63004,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63025,7 +63036,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63057,7 +63068,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63089,7 +63100,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63121,7 +63132,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63153,7 +63164,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63185,7 +63196,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -63217,7 +63228,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "suppressed",
     "star": true
    },
@@ -63248,7 +63259,7 @@
      "url": "https://yerevan-city.am/shop/product-details/94218"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63279,7 +63290,7 @@
      "url": "https://yerevan-city.am/shop/product-details/94217"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63310,7 +63321,7 @@
      "url": "https://yerevan-city.am/shop/product-details/96903"
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63354,7 +63365,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63398,7 +63409,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63442,7 +63453,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63486,7 +63497,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63530,7 +63541,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63562,7 +63573,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63593,7 +63604,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63625,7 +63636,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63657,7 +63668,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63689,7 +63700,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63721,7 +63732,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63753,7 +63764,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63785,7 +63796,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63817,7 +63828,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63849,7 +63860,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63881,7 +63892,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63937,7 +63948,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -63969,7 +63980,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -64001,7 +64012,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -64033,7 +64044,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -64065,7 +64076,7 @@
      "volume_ml": 450
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -64129,7 +64140,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -64161,7 +64172,7 @@
      "volume_ml": 330
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -64225,7 +64236,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -64257,7 +64268,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    },
@@ -64289,7 +64300,7 @@
      "volume_ml": 500
     },
     "last_in_result": true,
-    "last_seen": "2026-12-14T05:08:40+00:00",
+    "last_seen": "2026-12-14T06:41:24+00:00",
     "notified_at": "baseline",
     "star": true
    }
@@ -65789,11 +65800,11 @@
   "n:alpirsbacher pils g b": {
    "abv": 4.9,
    "brewery": "Alpirsbacher Klosterbräu",
-   "checked_at": "2026-09-27T06:49:52+00:00",
+   "checked_at": "2026-12-14T06:41:24+00:00",
    "logo": "https://assets.untappd.com/site/beer_logos/beer-512_c0ffa_sm.jpeg",
    "matched_at": "2026-09-27T06:49:52+00:00",
    "name": "Pils",
-   "rating": 3.32,
+   "rating": 3.31968,
    "search_v": null,
    "style": "Pilsner - German",
    "suggest_brewery": null,
@@ -65843,11 +65854,11 @@
   "n:alpirsbacher weizen g b": {
    "abv": 5.5,
    "brewery": "Alpirsbacher Klosterbräu",
-   "checked_at": "2026-09-27T06:49:52+00:00",
+   "checked_at": "2026-12-14T06:41:24+00:00",
    "logo": "https://assets.untappd.com/site/beer_logos/beer-85217_364f3_sm.jpeg",
    "matched_at": "2026-09-27T06:49:52+00:00",
    "name": "Weizen Hefe Hell",
-   "rating": 3.61,
+   "rating": 3.60728,
    "search_v": null,
    "style": "Wheat Beer - Hefeweizen",
    "suggest_brewery": null,
@@ -65915,11 +65926,11 @@
   "n:athanasius marochnoe dark g b": {
    "abv": 4.5,
    "brewery": "Afanasy | Афанасий",
-   "checked_at": "2026-09-27T06:49:52+00:00",
+   "checked_at": "2026-12-14T06:41:24+00:00",
    "logo": "https://assets.untappd.com/site/beer_logos/beer-1032183_5e81c_sm.jpeg",
    "matched_at": "2026-09-27T06:49:52+00:00",
    "name": "Marochnoe Temnoe | Марочное Темное",
-   "rating": 3.11,
+   "rating": 3.11167,
    "search_v": null,
    "style": "Lager - Munich Dunkel",
    "suggest_brewery": null,
@@ -66673,7 +66684,7 @@
    "brewery": null,
    "checked_at": null,
    "logo": null,
-   "matched_at": "2026-12-14T05:08:40+00:00",
+   "matched_at": "2026-12-14T06:41:24+00:00",
    "name": null,
    "rating": null,
    "search_v": null,
@@ -66691,7 +66702,7 @@
    "brewery": null,
    "checked_at": null,
    "logo": null,
-   "matched_at": "2026-12-14T05:08:40+00:00",
+   "matched_at": "2026-12-14T06:41:24+00:00",
    "name": null,
    "rating": null,
    "search_v": null,
@@ -73410,7 +73421,7 @@
    "last_count": 214,
    "last_error": null,
    "last_full": "2026-12-13T22:09:08+00:00",
-   "last_ok": "2026-12-14T05:08:40+00:00",
+   "last_ok": "2026-12-14T06:41:24+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -73421,12 +73432,12 @@
   "buyam:dargett-brewpub": {
    "baseline_done": true,
    "checkin_overflow": false,
-   "fail_streak": 1,
+   "fail_streak": 0,
    "last_checkin_id": null,
    "last_count": 14,
-   "last_error": "http",
-   "last_full": "2026-12-14T02:09:25+00:00",
-   "last_ok": "2026-12-14T02:09:25+00:00",
+   "last_error": null,
+   "last_full": "2026-12-14T06:41:24+00:00",
+   "last_ok": "2026-12-14T06:41:24+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -73457,8 +73468,8 @@
    "last_checkin_id": null,
    "last_count": 0,
    "last_error": null,
-   "last_full": "2026-12-14T05:08:40+00:00",
-   "last_ok": "2026-12-14T05:08:40+00:00",
+   "last_full": "2026-12-14T06:41:24+00:00",
+   "last_ok": "2026-12-14T06:41:24+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -73473,8 +73484,8 @@
    "last_checkin_id": null,
    "last_count": 171,
    "last_error": null,
-   "last_full": "2026-12-14T05:08:40+00:00",
-   "last_ok": "2026-12-14T05:08:40+00:00",
+   "last_full": "2026-12-14T06:41:24+00:00",
+   "last_ok": "2026-12-14T06:41:24+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -73485,10 +73496,10 @@
   "sas:sas": {
    "baseline_done": true,
    "checkin_overflow": false,
-   "fail_streak": 0,
+   "fail_streak": 1,
    "last_checkin_id": null,
    "last_count": 147,
-   "last_error": null,
+   "last_error": "network",
    "last_full": "2026-12-14T05:08:40+00:00",
    "last_ok": "2026-12-14T05:08:40+00:00",
    "last_trip_keys": [],
@@ -73724,33 +73735,33 @@
   },
   "untappd_checkins:dargett-brewpub": {
    "baseline_done": true,
-   "checkin_overflow": true,
+   "checkin_overflow": false,
    "fail_streak": 0,
    "last_checkin_id": 1621555384,
    "last_count": 5,
    "last_error": null,
-   "last_full": "2026-12-14T05:08:40+00:00",
-   "last_ok": "2026-12-14T05:08:40+00:00",
+   "last_full": "2026-12-14T06:41:24+00:00",
+   "last_ok": "2026-12-14T06:41:24+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
-   "quiet_since": null,
+   "quiet_since": "2026-12-14T06:41:24+00:00",
    "seen_menu_ids": [],
    "trip_streak": 0
   },
   "untappd_checkins:dors": {
    "baseline_done": true,
-   "checkin_overflow": true,
+   "checkin_overflow": false,
    "fail_streak": 0,
    "last_checkin_id": 1621476687,
    "last_count": 5,
    "last_error": null,
-   "last_full": "2026-12-14T05:08:40+00:00",
-   "last_ok": "2026-12-14T05:08:40+00:00",
+   "last_full": "2026-12-14T06:41:24+00:00",
+   "last_ok": "2026-12-14T06:41:24+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
-   "quiet_since": null,
+   "quiet_since": "2026-12-14T06:41:24+00:00",
    "seen_menu_ids": [],
    "trip_streak": 0
   },
@@ -73772,17 +73783,17 @@
   },
   "untappd_checkins:gargoyle": {
    "baseline_done": true,
-   "checkin_overflow": true,
+   "checkin_overflow": false,
    "fail_streak": 0,
    "last_checkin_id": 1621564041,
    "last_count": 5,
    "last_error": null,
-   "last_full": "2026-12-14T05:08:40+00:00",
-   "last_ok": "2026-12-14T05:08:40+00:00",
+   "last_full": "2026-12-14T06:41:24+00:00",
+   "last_ok": "2026-12-14T06:41:24+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
-   "quiet_since": null,
+   "quiet_since": "2026-12-14T06:41:24+00:00",
    "seen_menu_ids": [],
    "trip_streak": 0
   },
@@ -73972,8 +73983,8 @@
    "last_checkin_id": null,
    "last_count": 204,
    "last_error": null,
-   "last_full": "2026-12-14T05:08:40+00:00",
-   "last_ok": "2026-12-14T05:08:40+00:00",
+   "last_full": "2026-12-14T06:41:24+00:00",
+   "last_ok": "2026-12-14T06:41:24+00:00",
    "last_trip_keys": [],
    "max_beer_id": 0,
    "menu_updated_at": null,
@@ -73988,8 +73999,8 @@
   "brewery_list_cursor": 0,
   "last_attempt": "2026-12-14T05:08:40+00:00",
   "pages_date": "2026-12-14",
-  "pages_today": 24,
-  "topup_date": "2026-12-13"
+  "pages_today": 34,
+  "topup_date": "2026-12-14"
  },
  "venues": {
   "10274653": {
