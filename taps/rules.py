@@ -9,7 +9,7 @@ from taps.corrections import Corrections
 from taps.model import SOURCE_KINDS, Serving, Sighting, SourceResult, strip_color, u_key, untappd_n_key, with_servings
 from taps.shop_filter import classify
 from taps.state import BeerRec, BreweryNewRec, PairRec, SourceRec, State, resolve_alias
-from taps.timeutil import age_days, iso, parse_iso, to_yerevan
+from taps.timeutil import age_days, iso, parse_iso, to_local
 
 CHECKIN_EVENT_DAYS = 7     # older check-ins are stored silently
 CHECKIN_KEEP_DAYS = 21     # older check-ins are ignored
@@ -347,9 +347,9 @@ class _Merger:
     def _suppressed(self, s: Sighting, place: Place, nk: str | None) -> bool:
         if s.kind == "manual":
             manual_date = date.fromisoformat(s.manual_date)
-            if manual_date < to_yerevan(parse_iso(self.state.started_at)).date():
+            if manual_date < to_local(parse_iso(self.state.started_at), self.config.city.tz).date():
                 return True   # predates this state generation: likely already announced before it was lost
-            days = (to_yerevan(self.now).date() - manual_date).days
+            days = (to_local(self.now, self.config.city.tz).date() - manual_date).days
             announced = any(m in self.state.announced_manual for m in s.manual_ids or (s.manual_id,))
             if announced or days > MANUAL_EVENT_DAYS:
                 return True

@@ -5,13 +5,14 @@ record_checkins) and from the pairs in state.json for the "new beers" number."""
 import html
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from taps.checkin_log import CheckinLogEntry
 from taps.config import Config
 from taps.digest import DAY_END, DAY_START, _shorten_brewery, _shorten_name
 from taps.state import MARKERS, State
 from taps.stats_data import _beer_lookup
-from taps.timeutil import YEREVAN, parse_iso, to_yerevan
+from taps.timeutil import YEREVAN, parse_iso, to_local
 
 MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня",
               "июля", "августа", "сентября", "октября", "ноября", "декабря"]
@@ -24,30 +25,30 @@ NBSP = " "
 esc = html.escape
 
 
-def previous_month(now: datetime) -> str:
-    """"YYYY-MM" of the calendar month before the Yerevan date of `now`."""
-    last_day = to_yerevan(now).date().replace(day=1) - timedelta(days=1)
+def previous_month(now: datetime, tz: ZoneInfo = YEREVAN) -> str:
+    """"YYYY-MM" of the calendar month before the local date of `now`."""
+    last_day = to_local(now, tz).date().replace(day=1) - timedelta(days=1)
     return f"{last_day.year}-{last_day.month:02d}"
 
 
-def month_pending(state: State, now: datetime) -> str | None:
+def month_pending(state: State, now: datetime, tz: ZoneInfo = YEREVAN) -> str | None:
     """The month to summarize, unless it (or a later one) already was. Not time-of-day gated."""
-    month = previous_month(now)
+    month = previous_month(now, tz)
     return month if (state.monthly_last or "") < month else None
 
 
-def monthly_due(state: State, now: datetime) -> str | None:
+def monthly_due(state: State, now: datetime, tz: ZoneInfo = YEREVAN) -> str | None:
     """month_pending, but never at night (same day window as the daily digest)."""
-    if not DAY_START <= to_yerevan(now).time() < DAY_END:
+    if not DAY_START <= to_local(now, tz).time() < DAY_END:
         return None
-    return month_pending(state, now)
+    return month_pending(state, now, tz)
 
 
-def _bounds(month: str) -> tuple[datetime, datetime]:
+def _bounds(month: str, tz: ZoneInfo = YEREVAN) -> tuple[datetime, datetime]:
     year, mon = map(int, month.split("-"))
-    start = datetime(year, mon, 1, tzinfo=YEREVAN)
+    start = datetime(year, mon, 1, tzinfo=tz)
     nxt = date(year + (mon == 12), mon % 12 + 1, 1)
-    return start, datetime(nxt.year, nxt.month, 1, tzinfo=YEREVAN)
+    return start, datetime(nxt.year, nxt.month, 1, tzinfo=tz)
 
 
 def _place_key_name(venue_id: int, config: Config, state: State) -> tuple[tuple, str]:
@@ -93,7 +94,7 @@ def _new_beers(state: State, config: Config, start: datetime, end: datetime) -> 
 
 def build_monthly(state: State, config: Config, log: list[CheckinLogEntry], month: str) -> str | None:
     """The message HTML for "YYYY-MM", or None when the log has no check-in in that month."""
-    start, end = _bounds(month)
+    start, end = _bounds(month, config.city.tz)
     entries = [e for e in log if start <= parse_iso(e.time) < end]
     if not entries:
         return None

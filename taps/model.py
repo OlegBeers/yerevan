@@ -22,7 +22,7 @@ SOURCE_KINDS: dict[str, str] = {
 class Serving:
     """One way a beer is poured at a place: a draft pour, a bottle, a can."""
     container: str | None = None  # "can" | "bottle" | "keg" | "draft"
-    price_amd: int | None = None
+    price_amd: int | float | None = None
     volume_ml: int | None = None
 
 
@@ -42,7 +42,7 @@ class Sighting:
     abv: float | None = None
     ibu: int | None = None
     rating: float | None = None  # Untappd average rating, never a personal check-in rating
-    price_amd: int | None = None
+    price_amd: int | float | None = None
     volume_ml: int | None = None
     container: str | None = None  # "can" | "bottle" | "keg" | "draft"
     serving: str | None = None    # check-ins: "Draft" | "Bottle" | "Can" | "Taster" | ...

@@ -6,13 +6,13 @@ from datetime import datetime
 
 from bs4 import BeautifulSoup, Tag
 
-from taps.config import Place
+from taps.config import CurrencyConfig, Place
 from taps.fetch import FetchError, UntappdClient
 from taps.model import Serving, Sighting, SourceResult, u_key, with_servings
 from taps.sources.untappd_checkins import parse_rating, parse_venue_meta
 from taps.timeutil import parse_iso
 
-SKIP_TAB_RE = re.compile(r"(food|wine|cocktail|spirit|kitchen|кухн|вино)", re.I)
+SKIP_TAB_RE = re.compile(r"(food|wine|cocktail|spirit|kitchen|кухн|вино|comida|carta|snack|vinos)", re.I)
 BEER_HREF_RE = re.compile(r"^/b/[^/]+/(\d+)/?$")
 BREWERY_HREF_RE = re.compile(r"^/w/[^/]+/(\d+)/?$")
 ABV_RE = re.compile(r"(\d+(?:\.\d+)?)\s*%\s*ABV", re.I)
@@ -20,10 +20,21 @@ IBU_RE = re.compile(r"(\d+(?:\.\d+)?)\s*IBU", re.I)
 NUMBERING_RE = re.compile(r"^\d+\.\s+")   # "1. Hell" in numbered sections
 SECTION_COUNT_RE = re.compile(r"\s*\(\s*\d+\s*items?\s*\)$", re.I)
 AMD_RE = re.compile(r"AMD|֏|դր", re.I)
-PRICE_RE = re.compile(r"\d[\d\s,]*(?:\.\d+)?")
+PRICE_RE = re.compile(r"\d[\d\s,.]*")
 VOLUME_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ml|cl|l)\b")
-CONTAINER_RE = re.compile(r"\b(draft|can|bottle|keg)\b")
+CONTAINER_RE = re.compile(r"\b(draft|draught|tap|barril|grifo|pinta|pint|teku|tulip|caña|cana|can|lata|latas|bottle|botella|botellin|keg)\b")
+CONTAINER_MAP = {
+    "draft": "draft", "draught": "draft", "tap": "draft", "barril": "draft", "grifo": "draft",
+    "pinta": "draft", "pint": "draft", "teku": "draft", "tulip": "draft", "caña": "draft", "cana": "draft",
+    "keg": "keg",
+    "can": "can", "lata": "can", "latas": "can",
+    "bottle": "bottle", "botella": "bottle", "botellin": "bottle",
+}
+SECTION_DRAFT_RE = re.compile(r"\b(?:barril|grifo|grifos|pizarra|pinchad\w*|on\s*tap)\b", re.I)
+SECTION_CAN_RE = re.compile(r"\b(?:can|cans|lata|latas)\b", re.I)
+SECTION_BOTTLE_RE = re.compile(r"\b(?:bottle|bottles|botella|botellas|botellin)\b", re.I)
 ML_PER_UNIT = {"ml": 1, "cl": 10, "l": 1000}
+DEFAULT_CURRENCY = CurrencyConfig()
 
 
 @dataclass(frozen=True)
@@ -36,12 +47,13 @@ class MenuItem:
     abv: float | None
     ibu: int | None
     rating: float | None
-    price_amd: int | None
+    price_amd: int | float | None
     volume_ml: int | None
     container: str | None
     section: str
     url: str = ""                 # canonical /b/<slug>/<id>, from the row's own beer link
     logo: str | None = None       # beer label image (div.beer-label img)
+    servings: tuple[Serving, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -76,23 +88,58 @@ def _tabs(soup: BeautifulSoup) -> tuple[list[tuple[str, str]], str | None]:
     return tabs, matches[0] if len(matches) == 1 else None
 
 
-def _price(li: Tag) -> tuple[int | None, int | None, str | None]:
-    """(price_amd, volume_ml, container) from the first AMD price row, else from the first row."""
-    rows = li.select("div.beer-prices p")
-    if not rows:
-        return None, None, None
-    row = next((p for p in rows if AMD_RE.search(_text(p.select_one("span.price")))), rows[0])
+def _section_container(section: str) -> str | None:
+    if not section:
+        return None
+    if SECTION_DRAFT_RE.search(section):
+        return "draft"
+    has_can = bool(SECTION_CAN_RE.search(section))
+    has_bottle = bool(SECTION_BOTTLE_RE.search(section))
+    if has_can and not has_bottle:
+        return "can"
+    if has_bottle and not has_can:
+        return "bottle"
+    return None
+
+
+def _parse_price_number(raw: str, decimals: int) -> int | float:
+    cleaned = re.sub(r"\s+", "", raw).rstrip(".,")
+    if decimals == 0:
+        return round(float(cleaned.replace(",", "")))
+    if "," in cleaned and "." in cleaned:
+        if cleaned.rfind(",") > cleaned.rfind("."):
+            cleaned = cleaned.replace(".", "").replace(",", ".")
+        else:
+            cleaned = cleaned.replace(",", "")
+    elif "," in cleaned:
+        cleaned = cleaned.replace(",", ".")
+    return round(float(cleaned), decimals)
+
+
+def _serving_from_row(row: Tag, currency_re: re.Pattern[str], decimals: int, section: str) -> Serving:
     price_text = _text(row.select_one("span.price"))
-    m = PRICE_RE.search(price_text) if AMD_RE.search(price_text) else None
-    price = round(float(re.sub(r"[\s,]", "", m.group()))) if m else None
+    m = PRICE_RE.search(price_text) if currency_re.search(price_text) else None
+    price = _parse_price_number(m.group(), decimals) if m else None
     size = _text(row.select_one("span.size")).lower()
     v = VOLUME_RE.search(size)
     volume = round(float(v.group(1).replace(",", ".")) * ML_PER_UNIT[v.group(2)]) if v else None
     c = CONTAINER_RE.search(size)
-    return price, volume, c.group(1) if c else None
+    container = CONTAINER_MAP[c.group(1)] if c else _section_container(section)
+    return Serving(container=container, price_amd=price, volume_ml=volume)
 
 
-def _item(li: Tag, section: str) -> MenuItem | None:
+def _servings(li: Tag, currency: CurrencyConfig, section: str) -> tuple[Serving, ...]:
+    """Every price row matching the city currency, else the first price row without a price."""
+    rows = li.select("div.beer-prices p")
+    if not rows:
+        return ()
+    currency_re = re.compile(currency.pattern, re.I)
+    matched = [p for p in rows if currency_re.search(_text(p.select_one("span.price")))]
+    chosen = matched if matched else rows[:1]
+    return tuple(_serving_from_row(p, currency_re, currency.decimals, section) for p in chosen)
+
+
+def _item(li: Tag, section: str, currency: CurrencyConfig = DEFAULT_CURRENCY) -> MenuItem | None:
     link = li.select_one("h5 a[href]")
     m = BEER_HREF_RE.match(link["href"]) if link else None
     if m is None:
@@ -107,7 +154,8 @@ def _item(li: Tag, section: str) -> MenuItem | None:
         brewery = next((p for p in reversed(parts) if p and "ABV" not in p and "IBU" not in p), "")
     bm = BREWERY_HREF_RE.match(brewery_link["href"]) if brewery_link else None
     abv, ibu = ABV_RE.search(stats_text), IBU_RE.search(stats_text)
-    price, volume, container = _price(li)
+    servings = _servings(li, currency, section)
+    first = servings[0] if servings else Serving()
     logo = li.select_one("div.beer-label img[src]")
     return MenuItem(
         beer_id=int(m.group(1)),
@@ -118,27 +166,28 @@ def _item(li: Tag, section: str) -> MenuItem | None:
         abv=float(abv.group(1)) if abv else None,
         ibu=round(float(ibu.group(1))) if ibu else None,
         rating=parse_rating(li),
-        price_amd=price,
-        volume_ml=volume,
-        container=container,
+        price_amd=first.price_amd,
+        volume_ml=first.volume_ml,
+        container=first.container,
         section=section,
         url=f"https://untappd.com{link['href'].rstrip('/')}",   # canonical /b/<slug>/<id>: opens in the app
         logo=logo["src"] if logo else None,
+        servings=servings,
     )
 
 
-def parse_menu_page(html: str) -> MenuPage:
+def parse_menu_page(html: str, currency: CurrencyConfig = DEFAULT_CURRENCY) -> MenuPage:
     soup = BeautifulSoup(html, "html.parser")
     tabs, active = _tabs(soup)
     items = []
     for sec in soup.select("div.menu-section"):
         section = SECTION_COUNT_RE.sub("", _text(sec.select_one(".menu-section-header h4")))
-        items += [item for li in sec.select("li.menu-item") if (item := _item(li, section))]
+        items += [item for li in sec.select("li.menu-item") if (item := _item(li, section, currency))]
     return MenuPage(tabs=tabs, active_menu_id=active, updated_at=_updated_at(soup), items=items)
 
 
 def fetch_menu(client: UntappdClient, place: Place, now: datetime,
-               brewery_aliases: Mapping[str, str]) -> SourceResult:
+               brewery_aliases: Mapping[str, str], currency: CurrencyConfig = DEFAULT_CURRENCY) -> SourceResult:
     """Venue page plus every other beer tab via ?menu_id=. One failed page fails the whole menu.
 
     brewery_aliases is unused: menu keys are u:<beer_id>.
@@ -148,7 +197,7 @@ def fetch_menu(client: UntappdClient, place: Place, now: datetime,
     url = f"https://untappd.com/v/{params['slug']}/{params['venue_id']}"
     try:
         first_html = client.get(url)
-        first = parse_menu_page(first_html)
+        first = parse_menu_page(first_html, currency)
         # A single-menu venue page is the menu. Otherwise read every beer tab in selector order;
         # the venue page stands for the tab it shows and is not used when that tab is unknown.
         pages = [] if first.tabs else [(first.active_menu_id, first)]
@@ -158,7 +207,7 @@ def fetch_menu(client: UntappdClient, place: Place, now: datetime,
             if menu_id == first.active_menu_id:
                 pages.append((menu_id, first))
             else:
-                pages.append((menu_id, parse_menu_page(client.get(f"{url}?menu_id={menu_id}"))))
+                pages.append((menu_id, parse_menu_page(client.get(f"{url}?menu_id={menu_id}"), currency)))
     except FetchError as e:
         return SourceResult(key=key, source="untappd_menu", ok=False, error=e.kind, place_id=place.id)
 
@@ -172,13 +221,17 @@ def fetch_menu(client: UntappdClient, place: Place, now: datetime,
     for beer_rows in rows.values():
         # listed twice (on tap and in bottles, or in two sections): the first row gives the beer, every row a serving
         menu_id, it = beer_rows[0]
+        all_servings = [
+            s for _, row in beer_rows
+            for s in (row.servings if row.servings else (Serving(row.container, row.price_amd, row.volume_ml),))
+        ]
         sightings.append(with_servings(Sighting(
             place_id=place.id, source="untappd_menu", beer_key=u_key(it.beer_id),
             title=f"{it.brewery} {it.name}".strip(), name=it.name, seen_at=now,
             brewery=it.brewery or None, brewery_id=it.brewery_id, untappd_beer_id=it.beer_id,
             style=it.style, abv=it.abv, ibu=it.ibu, rating=it.rating, menu_id=menu_id,
             url=it.url, logo=it.logo,
-        ), (Serving(row.container, row.price_amd, row.volume_ml) for _, row in beer_rows)))
+        ), all_servings))
     return SourceResult(
         key=key, source="untappd_menu", ok=bool(sightings), sightings=sightings,
         error=None if sightings else "empty", place_id=place.id,

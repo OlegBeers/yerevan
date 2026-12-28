@@ -3749,6 +3749,34 @@ def test_main_parses_args_and_env(monkeypatch, tmp_path):
         main([])
 
 
+def test_telegram_disabled_city_runs_without_telegram_env(world):
+    (world.repo / "corrections.yaml").write_text("{}")
+    places_yaml = world.repo / "places.yaml"
+    places_yaml.write_text(
+        "city:\n"
+        "  id: valencia\n"
+        "  timezone: Europe/Madrid\n"
+        "  country: Spain\n"
+        "  country_codes: [spain, es]\n"
+        "  city_markers: [valencia, valència]\n"
+        "  currency: {code: EUR, symbol: '€', decimals: 2, pattern: 'EUR|€'}\n"
+        "  maps_provider: google\n"
+        "  maps_query_prefix: 'Valencia, Spain'\n"
+        "  languages: [ru, en, es]\n"
+        "  telegram_enabled: false\n"
+        "places:\n"
+        "  - id: olhops\n"
+        "    name: Olhöps\n"
+        "    kind: bar\n"
+        "    sources:\n"
+        "      untappd_menu: {slug: olhops-craft-beer-house, venue_id: 2486494}\n",
+        encoding="utf-8",
+    )
+    assert run(world.repo, NOW, {}, world.deps()) == 0
+    assert world.sends == []
+    assert send_digest(world.repo, NOW, {}, world.deps()) == 0
+
+
 def test_shop_match_candidates_skip_beers_not_shown_on_the_site():
     """Mass brands (filtered -> info hidden), out-of-stock items and items gone from the last listing
     are not on the site, so searching Untappd for them only burns the page budget."""

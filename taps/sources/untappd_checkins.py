@@ -1,6 +1,7 @@
 """Source 4.3 (👀): recent check-ins on an Untappd venue page; the parser also serves brewery pages (4.2)."""
 import json
 import re
+import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -8,7 +9,7 @@ from email.utils import parsedate_to_datetime
 
 from bs4 import BeautifulSoup, Tag
 
-from taps.config import Config, Place
+from taps.config import CityConfig, Config, Place
 from taps.fetch import FetchError, UntappdClient
 from taps.model import Sighting, SourceResult, VenueCheckin, u_key
 
@@ -189,16 +190,24 @@ ARMENIA_LOCALITY_MARKERS = ("yerevan", "ереван", "երևան")
 COUNTRY_SUFFIX_MARKERS = ("armenia", "հայաստան")
 
 
-def _split_locality(locality: str) -> tuple[str, str | None]:
-    """Split a trailing Armenia spelling off addressLocality (M-1), e.g. "Gyumri Հայաստան" -> ("Gyumri",
+def _fold(text: str) -> str:
+    """Lower-case without combining accents, so 'València' matches 'Valencia'."""
+    decomposed = unicodedata.normalize("NFKD", text.strip().lower())
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def _split_locality(locality: str, city: CityConfig | None = None) -> tuple[str, str | None]:
+    """Split a trailing country spelling off addressLocality (M-1), e.g. "Gyumri Հայաստան" -> ("Gyumri",
     "Armenia"). Left alone (no split) when the trailing word isn't a recognized country spelling."""
-    city, _, suffix = locality.rpartition(" ")
-    if city and suffix.lower() in COUNTRY_SUFFIX_MARKERS:
-        return city, "Armenia"
+    suffixes = {_fold(s) for s in city.country_suffixes} if city else COUNTRY_SUFFIX_MARKERS
+    country_name = city.country if city else "Armenia"
+    city_part, _, suffix = locality.rpartition(" ")
+    if city_part and _fold(suffix) in suffixes:
+        return city_part, country_name
     return locality, None
 
 
-def parse_venue_location(html: str) -> dict | None:
+def parse_venue_location(html: str, city: CityConfig | None = None) -> dict | None:
     """City/country from the venue's own JSON-LD "Location" block (v1.1 city check, §4); None if the
     page carries no such block. A JSON-LD script may hold a single object or a list of them (I-1); any
     entry that isn't a dict, or whose "address" isn't a dict, is skipped rather than raising."""
@@ -215,32 +224,53 @@ def parse_venue_location(html: str) -> dict | None:
             if not isinstance(address, dict):
                 continue
             locality, country = address.get("addressLocality"), address.get("addressCountry")
-            if isinstance(locality, str) and not country:
-                locality, country = _split_locality(locality)
+            if isinstance(country, dict):
+                country = country.get("name")
+            if not isinstance(country, str):
+                country = None
+            if not isinstance(locality, str):
+                locality = None
+            if locality and not country:
+                locality, country = _split_locality(locality, city)
             if locality or country:
                 return {"locality": locality, "country": country}
     return None
 
 
+def is_target_country(loc: dict | None, city: CityConfig) -> bool:
+    """True when parse_venue_location() found an address in the configured city's country."""
+    if loc is None:
+        return False
+    country = _fold(loc.get("country") or "")
+    if country:
+        return country in {_fold(c) for c in city.country_codes}
+    locality = _fold(loc.get("locality") or "")
+    return any(_fold(marker) in locality for marker in city.city_markers)
+
+
+def is_target_city(city_name: str | None, city: CityConfig, country: str | None = None) -> bool:
+    """True when city_name matches the configured target city (ignoring case and accents)."""
+    if not city_name:
+        return False
+    if country and not is_target_country({"country": country}, city):
+        return False
+    folded = _fold(city_name)
+    if city.id != "yerevan":
+        return folded.split(",")[0].strip() in {_fold(m) for m in city.city_markers}
+    return any(_fold(marker) in folded for marker in city.city_markers)
+
+
 def is_armenia_location(loc: dict | None) -> bool:
     """True when parse_venue_location() found an Armenian address: addressCountry if present (a foreign
     venue is expected to carry one), else a Yerevan spelling in addressLocality."""
-    if loc is None:
-        return False
-    country = (loc.get("country") or "").strip().lower()
-    if country:
-        return country in ("armenia", "am")
-    locality = (loc.get("locality") or "").lower()
-    return any(marker in locality for marker in ARMENIA_LOCALITY_MARKERS)
+    return is_target_country(loc, CityConfig())
 
 
 def is_yerevan_city(city: str | None) -> bool:
     """True when city (rec.city, already split from addressLocality) is a Yerevan spelling (I-3): other
     Armenian cities (Gyumri, ...) are hidden from "Все места" and the weekly report just like foreign
     venues -- the project's scope is Yerevan, not Armenia."""
-    if not city:
-        return False
-    return any(marker in city.lower() for marker in ARMENIA_LOCALITY_MARKERS)
+    return is_target_city(city, CityConfig())
 
 
 def checkins_to_sightings(checkins: list[Checkin], config: Config, source: str, now: datetime,

@@ -4,7 +4,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from taps.config import Config, Place, Settings
 from taps.site_data import build_site_data, write_site_data
-from taps.state import PairRec, ShopMatchRec, SourceRec, State, VenueRec
+from taps.state import PairRec, ShopMatchRec, SourceRec, State, VenueRec, empty_state
 from taps.timeutil import iso
 
 NOW = datetime(2026, 10, 10, 12, 0, tzinfo=timezone.utc)  # 16:00 in Yerevan
@@ -680,3 +680,31 @@ def test_a_match_recorded_before_via_existed_counts_as_a_search_match():
                                                            "url": "https://untappd.com/beer/7"})}})
     st.shop_matches["n:x"] = ShopMatchRec(untappd_beer_id=7, url="https://untappd.com/beer/7", matched_at=st.started_at)
     assert build(st)["rows"][0]["match_via"] == "search"
+
+
+def test_valencia_city_emits_google_maps_and_city_metadata():
+    from taps.config import CityConfig, CurrencyConfig
+    city = CityConfig(
+        id="valencia",
+        timezone="Europe/Madrid",
+        country="Spain",
+        country_codes=("spain", "es"),
+        country_suffixes=("spain", "españa"),
+        city_markers=("valencia", "valència"),
+        currency=CurrencyConfig(code="EUR", symbol="€", decimals=2, pattern=r"EUR|€"),
+        maps_provider="google",
+        maps_query_prefix="Valencia, Spain",
+        languages=("ru", "en", "es"),
+        telegram_enabled=False,
+        i18n={"es": {"title": "Valencia de grifo"}},
+    )
+    bar = Place(id="olhops", name="Olhöps", kind="bar", address="Carrer de Sueca 21",
+                sources={"untappd_menu": {"slug": "olhops-craft-beer-house", "venue_id": 2486494}})
+    cfg = Config(places={"olhops": bar}, breweries=(), settings=Settings(), city=city)
+    data = build_site_data(empty_state(NOW), cfg, NOW)
+    assert data["city"]["id"] == "valencia"
+    assert data["city"]["currency"] == {"code": "EUR", "symbol": "€", "decimals": 2}
+    assert data["city"]["languages"] == ["ru", "en", "es"]
+    assert data["city"]["i18n"] == {"es": {"title": "Valencia de grifo"}}
+    assert data["places"][0]["map_url"].startswith("https://www.google.com/maps/search/?api=1&query=")
+    assert "Valencia" in data["places"][0]["map_url"]

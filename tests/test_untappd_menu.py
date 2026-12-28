@@ -319,3 +319,51 @@ def test_fetch_second_row_gives_the_serving_the_first_row_lacks():
                          GARGOYLE_URL + "?menu_id=203568": with_prices(price_row("0.33L Bottle", "1,200.00 AMD"))})
     hell = fetch_menu(client, GARGOYLE, NOW, {}).sightings[0]
     assert (hell.container, hell.price_amd, hell.volume_ml, hell.servings) == ("bottle", 1200, 330, ())
+
+
+def test_eur_menu_parses_cents_multiple_servings_and_spanish_sections():
+    from taps.config import CurrencyConfig
+    from taps.sources.untappd_menu import SKIP_TAB_RE, parse_menu_page
+    eur = CurrencyConfig(code="EUR", symbol="€", decimals=2, pattern=r"EUR|€")
+    html = """
+    <select class="menu-selector">
+      <option value="1" selected>Cervezas</option>
+      <option value="2">Comida</option>
+      <option value="3">Carta de vinos</option>
+    </select>
+    <div class="menu-section">
+      <div class="menu-section-header"><h4>Barril / Grifos (2 Items)</h4></div>
+      <ul>
+        <li class="menu-item">
+          <h5><a href="/b/zeta-hell/111">1. Zeta Hell</a> <em>Lager - Helles</em></h5>
+          <h6><span>5.0% ABV • 20 IBU • <a href="/w/zeta/10">Zeta Beer</a></span></h6>
+          <div class="beer-prices">
+            <p><span class="size">280ml Teku</span><span class="price">3.50 EUR</span></p>
+            <p><span class="size">470ml Pint</span><span class="price">5,50 €</span></p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="menu-section">
+      <div class="menu-section-header"><h4>Latas (1 Item)</h4></div>
+      <ul>
+        <li class="menu-item">
+          <h5><a href="/b/cosa-ipa/222">Cosa IPA</a> <em>IPA</em></h5>
+          <h6><span>6.5% ABV • <a href="/w/cosa/20">Cosa Nostra</a></span></h6>
+          <div class="beer-prices">
+            <p><span class="size">440ml</span><span class="price">6.25 EUR</span></p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    """
+    page = parse_menu_page(html, eur)
+    assert SKIP_TAB_RE.search("Comida") and SKIP_TAB_RE.search("Carta de vinos")
+    assert len(page.items) == 2
+    hell, ipa = page.items
+    assert (hell.container, hell.volume_ml, hell.price_amd) == ("draft", 280, 3.5)
+    assert [(s.container, s.volume_ml, s.price_amd) for s in hell.servings] == [
+        ("draft", 280, 3.5),
+        ("draft", 470, 5.5),
+    ]
+    assert (ipa.container, ipa.volume_ml, ipa.price_amd) == ("can", 440, 6.25)

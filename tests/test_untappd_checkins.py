@@ -491,3 +491,25 @@ def test_fetch_verified_venue_falls_back_to_compact_list_in_one_page():
     assert len(result.sightings) == 5 and {s.place_id for s in result.sightings} == {"gargoyle"}
     assert len(result.checkins) == 5
     assert result.venue_meta["verified"] is True             # the header of the same page
+
+
+def test_target_country_and_city_match_valencia_ignoring_accents():
+    from taps.config import CityConfig
+    from taps.sources.untappd_checkins import is_target_city, is_target_country
+    vlc = CityConfig(
+        id="valencia",
+        timezone="Europe/Madrid",
+        country="Spain",
+        country_codes=("spain", "es"),
+        country_suffixes=("spain", "españa"),
+        city_markers=("valencia", "valència"),
+    )
+    assert is_target_country({"locality": "València", "country": "Spain"}, vlc)
+    assert is_target_country({"locality": "Valencia", "country": "ES"}, vlc)
+    assert not is_target_country({"locality": "Madrid", "country": "Armenia"}, vlc)
+    assert is_target_city("València", vlc)
+    assert is_target_city("Valencia", vlc)
+    assert not is_target_city("Valencia", vlc, "Venezuela")
+    assert not is_target_city("Valenciana", vlc)
+    assert not is_target_city("Alicante", vlc)
+    assert not is_target_city("Yerevan", vlc)

@@ -3,11 +3,12 @@ import html
 import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from taps.config import Config, Settings
 from taps.model import SOURCE_KINDS, style_family
 from taps.state import DigestRec, PairRec, State
-from taps.timeutil import YEREVAN, age_days, iso, parse_iso, to_yerevan, yerevan_date
+from taps.timeutil import YEREVAN, age_days, iso, local_date, parse_iso, to_local
 
 STALE_EVENT_DAYS = 3
 WEEKDAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
@@ -35,19 +36,19 @@ def pending_brewery(state: State) -> list[str]:
     return [k for k, r in state.brewery_new.items() if r.notified_at is None]
 
 
-def _is_stale(rec: PairRec, now: datetime) -> bool:
+def _is_stale(rec: PairRec, now: datetime, tz: ZoneInfo = YEREVAN) -> bool:
     manual_date = rec.info.get("manual_date")
     if manual_date:   # the calendar-day rule that records a manual entry as an event (rules.MANUAL_EVENT_DAYS)
-        return (to_yerevan(now).date() - date.fromisoformat(manual_date)).days > STALE_EVENT_DAYS
+        return (to_local(now, tz).date() - date.fromisoformat(manual_date)).days > STALE_EVENT_DAYS
     return age_days(parse_iso(rec.event_at), now) > STALE_EVENT_DAYS
 
 
-def drop_stale_events(state: State, now: datetime) -> int:
+def drop_stale_events(state: State, now: datetime, tz: ZoneInfo = YEREVAN) -> int:
     """Pending events older than STALE_EVENT_DAYS are marked notified without sending."""
     count = 0
     for p, k in pending_pairs(state):
         rec = state.pairs[p][k]
-        if _is_stale(rec, now):
+        if _is_stale(rec, now, tz):
             rec.notified_at = iso(now)
             count += 1
     for k in pending_brewery(state):
@@ -62,12 +63,12 @@ MORNING_WINDOW = timedelta(hours=2, minutes=30)   # the morning run's own finds 
 LATE_RUN_MARGIN = timedelta(minutes=30)            # a late morning run: its finds are stamped while it runs
 
 
-def is_due(state: State, settings: Settings, now: datetime) -> bool:
-    local = to_yerevan(now)
+def is_due(state: State, settings: Settings, now: datetime, tz: ZoneInfo = YEREVAN) -> bool:
+    local = to_local(now, tz)
     if not DAY_START <= local.time() < DAY_END:
         return False
     d = state.digest
-    if d.last_sent_date == yerevan_date(now):
+    if d.last_sent_date == local_date(now, tz):
         return False
     if d.last_sent_at is not None and now - parse_iso(d.last_sent_at) < timedelta(hours=MIN_GAP_HOURS):
         return False
@@ -79,13 +80,13 @@ def is_due(state: State, settings: Settings, now: datetime) -> bool:
         return False
     if local.time() >= settings.digest_time:
         # only what was waiting by the morning run: a later find waits for the next morning's digest
-        cutoff = datetime.combine(local.date(), settings.digest_time, tzinfo=YEREVAN) + MORNING_WINDOW
+        cutoff = datetime.combine(local.date(), settings.digest_time, tzinfo=tz) + MORNING_WINDOW
         # GitHub can start the morning run hours late: that run's own finds still make today's digest
         last = state.untappd.last_attempt
-        if last is not None and yerevan_date(parse_iso(last)) == yerevan_date(now):
+        if last is not None and local_date(parse_iso(last), tz) == local_date(now, tz):
             cutoff = max(cutoff, parse_iso(last) + LATE_RUN_MARGIN)
         return min(times) < cutoff
-    yesterday_cutoff = datetime.combine(local.date() - timedelta(days=1), settings.digest_time, tzinfo=YEREVAN)
+    yesterday_cutoff = datetime.combine(local.date() - timedelta(days=1), settings.digest_time, tzinfo=tz)
     return min(times) < yesterday_cutoff
 
 
@@ -159,7 +160,8 @@ def _cap_lines(lines: list[str]) -> list[str]:
     return lines[:MAX_PER_PLACE] + [f"…и ещё {hidden} — на сайте"]
 
 
-def build_digest(state: State, config: Config, settings: Settings, now: datetime) -> Digest | None:
+def build_digest(state: State, config: Config, settings: Settings, now: datetime,
+                 tz: ZoneInfo = YEREVAN) -> Digest | None:
     pairs, brewery_keys = pending_pairs(state), pending_brewery(state)
     order = {pid: i for i, pid in enumerate(config.places)}
     # section -> beer_key -> [(place, rec)] in config order; unknown places are marked sent but not shown
@@ -253,7 +255,7 @@ def build_digest(state: State, config: Config, settings: Settings, now: datetime
         block_chunks[block].append(f"{header}\n" + "\n".join(lines) if header is not None else lines[0])
     body = f"\n\n{BLOCK_RULE}\n\n".join("\n\n".join(block_chunks[b]) for b in block_order)   # a rule between bars and shops
 
-    local = to_yerevan(now)
+    local = to_local(now, tz)
     header = f"🍺 <b>Новое в Ереване</b> · {WEEKDAYS[local.weekday()]}, {local.day} {MONTHS[local.month - 1]}"
     tail = f"…и ещё {hidden} — на сайте" if hidden else None
     text = "\n\n".join(filter(None, [header, body, tail]))
@@ -277,7 +279,7 @@ class SentMark:
     manual_before: list[str]
 
 
-def mark_sent(state: State, digest: Digest, now: datetime) -> SentMark:
+def mark_sent(state: State, digest: Digest, now: datetime, tz: ZoneInfo = YEREVAN) -> SentMark:
     mark = SentMark(
         digest=replace(state.digest),
         pairs={(p, k): state.pairs[p][k].notified_at for p, k in digest.pairs},
@@ -285,7 +287,7 @@ def mark_sent(state: State, digest: Digest, now: datetime) -> SentMark:
         manual_before=list(state.announced_manual),
     )
     stamp = iso(now)
-    state.digest.last_sent_date = yerevan_date(now)
+    state.digest.last_sent_date = local_date(now, tz)
     state.digest.last_sent_at = stamp
     state.digest.sent_count += 1
     for p, k in digest.pairs:
