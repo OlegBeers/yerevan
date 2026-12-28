@@ -57,22 +57,29 @@ def _check(resp: HttpResponse, url: str) -> None:
 
 class Http:
     def __init__(self, delay: tuple[float, float] = (1.5, 2.0), session: Any = None,
-                 sleep: Callable[[float], None] = time.sleep):
+                 sleep: Callable[[float], None] = time.sleep,
+                 retries: int = 1, retry_sleep: float = RETRY_SLEEP):
         self.delay = delay
         self.session = session if session is not None else requests.Session()
         self.sleep = sleep
+        self.retries = retries
+        self.retry_sleep = retry_sleep
         self._first = True
 
     def _request(self, method: str, url: str, headers: Mapping[str, str] | None, **kw) -> tuple[Any, HttpResponse]:
         if not self._first:
             self.sleep(random.uniform(*self.delay))
         self._first = False
-        try:
-            raw = getattr(self.session, method)(url, headers={"User-Agent": UA, **(headers or {})},
-                                                timeout=TIMEOUT, **kw)
-            resp = HttpResponse(raw.status_code, {k.lower(): v for k, v in raw.headers.items()}, raw.text)
-        except requests.RequestException as e:
-            raise FetchError("network", f"{url}: {e}") from e
+        for attempt in range(self.retries + 1):
+            try:
+                raw = getattr(self.session, method)(url, headers={"User-Agent": UA, **(headers or {})},
+                                                    timeout=TIMEOUT, **kw)
+                resp = HttpResponse(raw.status_code, {k.lower(): v for k, v in raw.headers.items()}, raw.text)
+                break
+            except requests.RequestException as e:
+                if attempt >= self.retries:
+                    raise FetchError("network", f"{url}: {e}") from e
+                self.sleep(self.retry_sleep)
         _check(resp, url)
         return raw, resp
 

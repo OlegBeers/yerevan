@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 import requests
 
-from taps.fetch import (UA, FetchError, Http, HttpResponse, UntappdClient,
+from taps.fetch import (RETRY_SLEEP, UA, FetchError, Http, HttpResponse, UntappdClient,
                         dump_debug_html, is_cloudflare_challenge, shop_photo, untappd_due)
 from taps.state import UntappdRec
 from taps.timeutil import iso
@@ -105,10 +105,30 @@ def test_http_get_sends_ua_and_delays_only_between_requests():
 
 
 def test_http_request_exception_is_network_error():
-    http, _, _ = make_http(requests.ConnectionError("dns failed"))
+    http, session, sleeps = make_http(requests.ConnectionError("dns failed"),
+                                      requests.ConnectionError("dns failed again"))
     with pytest.raises(FetchError) as e:
         http.get("https://shop.example/")
     assert e.value.kind == "network"
+    assert len(session.calls) == 2 and sleeps == [RETRY_SLEEP]
+
+
+def test_http_retries_once_on_network_error_and_succeeds():
+    http, session, sleeps = make_http(requests.ConnectionError("reset"), FakeRaw(text="ok"))
+    assert http.get("https://shop.example/").text == "ok"
+    assert len(session.calls) == 2 and sleeps == [RETRY_SLEEP]
+
+
+def test_http_does_not_retry_http_or_cloudflare_errors():
+    http, session, sleeps = make_http(FakeRaw(404, "not found"))
+    with pytest.raises(FetchError) as e:
+        http.get("https://shop.example/missing")
+    assert e.value.kind == "http" and len(session.calls) == 1 and sleeps == []
+
+    http, session, sleeps = make_http(FakeRaw(403, CF_HTML, {"Cf-Mitigated": "challenge", "Server": "cloudflare"}))
+    with pytest.raises(FetchError) as e:
+        http.get("https://shop.example/cf")
+    assert e.value.kind == "cloudflare" and len(session.calls) == 1 and sleeps == []
 
 
 def test_http_challenge_is_cloudflare_error():
@@ -142,11 +162,11 @@ def test_post_json_invalid_json_is_fetch_error():
 
 
 def test_http_delay_also_follows_a_failed_request():
-    http, _, sleeps = make_http(requests.Timeout("slow"), FakeRaw())
+    http, _, sleeps = make_http(requests.Timeout("slow"), requests.Timeout("still slow"), FakeRaw())
     with pytest.raises(FetchError):
         http.get("https://shop.example/1")
     http.get("https://shop.example/2")
-    assert len(sleeps) == 1
+    assert len(sleeps) == 2 and sleeps[0] == RETRY_SLEEP and 1.5 <= sleeps[1] <= 2.0
 
 
 # --- shop_photo -----------------------------------------------------------------

@@ -2838,7 +2838,10 @@ def test_third_digest_goes_to_the_chat(world):
 
 def test_group_chat_digest_excludes_alert_text_even_with_a_failing_source(world, monkeypatch):
     first_run(world)
-    world.edit_state(lambda s: setattr(s.digest, "sent_count", 2))
+    def prepare(s):
+        s.digest.sent_count = 2
+        s.source("parma:parma").fail_streak = 2
+    world.edit_state(prepare)
 
     def failing_parma(http, place, known, now, ba):
         return SourceResult(key=f"parma:{place.id}", source="parma", ok=False, error="network", place_id=place.id)
@@ -3664,6 +3667,7 @@ def test_missing_env_stops_before_anything(world):
 def test_alert_series_dedupes_failures_by_key_and_resolves_on_success():
     """A failing source's error text may change (network -> http -> empty) without starting a new alert."""
     state = empty_state(NOW)
+    state.source("parma:parma").fail_streak = 3
     a1 = Alerter(state)
     update_alerts(a1, state, MergeOutcome(failed=[("parma:parma", "network")]), None, [])
     assert a1.pending_text() is not None and "network" in a1.pending_text()
@@ -3680,9 +3684,36 @@ def test_alert_series_dedupes_failures_by_key_and_resolves_on_success():
     update_alerts(a4, state, MergeOutcome(ok=["parma:parma"]), None, [])
     assert "source:parma:parma" not in state.alerts
 
+    state.source("parma:parma").fail_streak = 3
     a5 = Alerter(state)   # a fresh failure after recovery alerts again
     update_alerts(a5, state, MergeOutcome(failed=[("parma:parma", "network")]), None, [])
     assert a5.pending_text() is not None
+
+
+def test_transient_source_failures_alert_only_at_streak_three_while_other_errors_alert_at_once():
+    state = empty_state(NOW)
+    for error in ("network", "http"):
+        for streak in (1, 2):
+            state.source("sas:sas").fail_streak = streak
+            a = Alerter(state)
+            update_alerts(a, state, MergeOutcome(failed=[("sas:sas", error)]), None, [])
+            assert a.pending_text() is None
+            assert "source:sas:sas" not in state.alerts
+        state.source("sas:sas").fail_streak = 3
+        a = Alerter(state)
+        update_alerts(a, state, MergeOutcome(failed=[("sas:sas", error)]), None, [])
+        assert a.pending_text() is not None and error in a.pending_text()
+        assert "source:sas:sas" in state.alerts
+        update_alerts(Alerter(state), state, MergeOutcome(ok=["sas:sas"]), None, [])
+        assert "source:sas:sas" not in state.alerts
+
+    for error in ("empty", "cloudflare"):
+        key = f"src:{error}"
+        state.source(key).fail_streak = 1
+        a = Alerter(state)
+        update_alerts(a, state, MergeOutcome(failed=[(key, error)]), None, [])
+        assert a.pending_text() is not None and error in a.pending_text()
+        assert f"source:{key}" in state.alerts
 
 
 def test_trip_alerts_once_then_accept_alerts_once():

@@ -969,6 +969,10 @@ def apply_known_beer_info(state: State) -> None:
 
 # --- alerts ------------------------------------------------------------------
 
+TRANSIENT_ERRORS = frozenset({"network", "http"})
+TRANSIENT_ALERT_STREAK = 3   # ~1 day of consecutive failures before paging the admin
+
+
 def update_alerts(alerter: Alerter, state: State, outcome: MergeOutcome, client: UntappdClient | None,
                   corrections_errors: Sequence[str]) -> None:
     """One admin alert per series: queued on the first failure, resolved when the source is ok again."""
@@ -978,6 +982,8 @@ def update_alerts(alerter: Alerter, state: State, outcome: MergeOutcome, client:
     for key, error in outcome.failed:
         if blocked and key.startswith("untappd") and error in ("cloudflare", "blocked"):
             continue   # covered by the single Cloudflare alert
+        if error in TRANSIENT_ERRORS and state.source(key).fail_streak < TRANSIENT_ALERT_STREAK:
+            continue
         alerter.alert(f"source:{key}", f"{key}: не удалось получить данные ({error})", dedupe_by_key=True)
     for key, reason in outcome.tripped:
         alerter.alert(f"source:{key}", f"{key}: сработал предохранитель ({TRIP_RU.get(reason, reason)}), "
