@@ -346,13 +346,16 @@ const LANGS = Object.keys(I18N);
 const ui = { data: null, lang: "ru", section: "bars", period: "30d", failed: false };
 const $ = (id) => document.getElementById(id);
 
+const initialCity = JSON.parse(document.body.dataset.city || "null");
 const t = (key, vars) => {
-  const over = ui.data && ui.data.city && ui.data.city.i18n && ui.data.city.i18n[ui.lang];
+  const city = ui.data?.city || initialCity;
+  const over = city?.i18n?.[ui.lang];
   const text = (over && Object.prototype.hasOwnProperty.call(over, key)) ? over[key] : I18N[ui.lang][key];
   return vars ? text.replace(/\{(\w+)\}/g, (_, name) => vars[name]) : text;
 };
 function langKey() {
-  return ui.data && ui.data.city && ui.data.city.id ? `${ui.data.city.id}.lang` : location.pathname.startsWith("/valencia/") ? "valencia.lang" : LANG_KEY;
+  const city = ui.data?.city || initialCity;
+  return city?.id ? `${city.id}.lang` : LANG_KEY;
 }
 function saveLang(lang) {
   try { localStorage.setItem(langKey(), lang); } catch (err) { /* storage blocked: lasts until reload */ }

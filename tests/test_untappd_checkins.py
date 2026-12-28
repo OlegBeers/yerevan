@@ -507,6 +507,8 @@ def test_target_country_and_city_match_valencia_ignoring_accents():
     assert is_target_country({"locality": "València", "country": "Spain"}, vlc)
     assert is_target_country({"locality": "Valencia", "country": "ES"}, vlc)
     assert not is_target_country({"locality": "Madrid", "country": "Armenia"}, vlc)
+    from taps.sources.untappd_checkins import _split_locality
+    assert _split_locality("Valencia, Spain", vlc) == ("Valencia", "Spain")
     assert is_target_city("València", vlc)
     assert is_target_city("Valencia", vlc)
     assert not is_target_city("Valencia", vlc, "Venezuela")

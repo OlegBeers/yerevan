@@ -203,7 +203,7 @@ def _split_locality(locality: str, city: CityConfig | None = None) -> tuple[str,
     country_name = city.country if city else "Armenia"
     city_part, _, suffix = locality.rpartition(" ")
     if city_part and _fold(suffix) in suffixes:
-        return city_part, country_name
+        return city_part.rstrip(", "), country_name
     return locality, None
 
 
