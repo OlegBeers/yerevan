@@ -135,9 +135,11 @@ def _visible(place: Place, rec: PairRec, kind: str, state: State, now: datetime,
     return False
 
 
-def _is_new(rec: PairRec, now: datetime) -> bool:
-    n = rec.notified_at
-    return n is not None and n not in MARKERS and age_days(parse_iso(n), now) <= NEW_DAYS
+def _is_new(rec: PairRec, now: datetime, telegram_enabled: bool) -> bool:
+    n = rec.notified_at if telegram_enabled else rec.event_at
+    if rec.notified_at in MARKERS:
+        return False
+    return n is not None and age_days(parse_iso(n), now) <= NEW_DAYS
 
 
 def _active_match(state: State, key: str, kind: str) -> ShopMatchRec | None:
@@ -172,9 +174,10 @@ def _shop_name(info: dict, key: str) -> str:
 
 
 def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: ShopMatchRec | None,
-         blocked: bool, state: State, tz: ZoneInfo = YEREVAN) -> dict:
+         blocked: bool, state: State, city: CityConfig) -> dict:
+    tz = city.tz
     info = rec.info
-    new = _is_new(rec, now)
+    new = _is_new(rec, now, city.telegram_enabled)
     # v1.2 beer identity: a shop/menu/manual pair matched to Untappd carries the canonical name/
     # brewery separately (info["u_name"]/["u_brewery"], set by run.py's apply_shop_matches) -- only
     # the site display prefers them; the digest and rules.py keep using the shop's own text.
@@ -245,7 +248,7 @@ def build_site_data(state: State, config: Config, now: datetime) -> dict:
             kind = _kind(rec)
             if kind and _visible(place, rec, kind, state, now, tz):
                 match = _active_match(state, key, kind)
-                rows.append(_row(place, key, rec, kind, now, match, _is_blocked(state, key), state, tz))
+                rows.append(_row(place, key, rec, kind, now, match, _is_blocked(state, key), state, city))
                 if match:
                     matches.append(_match_entry(place, key, rec, match))
     data = {

@@ -511,5 +511,6 @@ def test_target_country_and_city_match_valencia_ignoring_accents():
     assert is_target_city("Valencia", vlc)
     assert not is_target_city("Valencia", vlc, "Venezuela")
     assert not is_target_city("Valenciana", vlc)
+    assert not is_target_country({"locality": "Valencia, Venezuela"}, vlc)
     assert not is_target_city("Alicante", vlc)
     assert not is_target_city("Yerevan", vlc)

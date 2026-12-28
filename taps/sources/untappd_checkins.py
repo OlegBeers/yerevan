@@ -245,7 +245,7 @@ def is_target_country(loc: dict | None, city: CityConfig) -> bool:
     if country:
         return country in {_fold(c) for c in city.country_codes}
     locality = _fold(loc.get("locality") or "")
-    return any(_fold(marker) in locality for marker in city.city_markers)
+    return is_target_city(locality, city)
 
 
 def is_target_city(city_name: str | None, city: CityConfig, country: str | None = None) -> bool:
@@ -256,7 +256,7 @@ def is_target_city(city_name: str | None, city: CityConfig, country: str | None 
         return False
     folded = _fold(city_name)
     if city.id != "yerevan":
-        return folded.split(",")[0].strip() in {_fold(m) for m in city.city_markers}
+        return folded in {_fold(m) for m in city.city_markers}
     return any(_fold(marker) in folded for marker in city.city_markers)
 
 

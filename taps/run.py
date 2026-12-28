@@ -192,6 +192,9 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
         today = local_date(now, tz)
         daily_pages = config.settings.effective_daily_pages(today)   # owner's temporary boost, if active
         client = UntappdClient(state.untappd, daily_pages, now, fetch_page, sleep=deps.sleep, tz=tz)
+        if not config.city.telegram_enabled:
+            # Menu and compact check-ins share a venue page. Reuse only within this collection.
+            client.venue_cache = {}
         # once blocked, the sources themselves return error "blocked" without spending pages
         results = []
         for key, place_id, job in jobs:
@@ -1234,6 +1237,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
             return fatal(str(e), 2)
         except GitError as e:
             return fatal(f"git pull не прошёл: {e}", 1)
+        telegram_enabled = telegram_enabled and _telegram_enabled(repo)
     try:   # first: a broken places.yaml or corrections.yaml then dedups its alert through state.alerts
         state = load_state(repo / STATE_FILE, now)
     except ValueError as e:
@@ -1242,7 +1246,8 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         config = load_config(repo / "places.yaml")
     except ConfigError as e:
         return fatal(str(e), 2, state)
-    load = load_corrections(repo / "corrections.yaml", state.corrections_snapshot, set(config.places))
+    load = load_corrections(repo / "corrections.yaml", state.corrections_snapshot, set(config.places),
+                            config.city.currency.decimals)
     if load.corrections is None:
         return fatal(load.errors[0], 2, state)
     corrections = load.corrections
@@ -1257,7 +1262,9 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
     apply_same_as(state, corrections, now)   # v1.2 beer identity: manual override, wins over local/search
     match_shop_beers_locally(state, now)     # v1.2 beer identity: zero-page match, before search
     tz = config.city.tz
-    if not UNTAPPD_HOURS[0] <= to_local(now, tz).time() < UNTAPPD_HOURS[1]:
+    # Allow the initial site-only baseline before the first daytime schedule.
+    first_site_run = not config.city.telegram_enabled and state.untappd.last_attempt is None
+    if not first_site_run and not UNTAPPD_HOURS[0] <= to_local(now, tz).time() < UNTAPPD_HOURS[1]:
         # a GitHub cron that fires hours late lands at night: it must not spend the day's Untappd budget
         untappd_results, client = [], None
     elif untappd_due(state.untappd, now, tz):
@@ -1439,6 +1446,9 @@ def send_digest(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps) -
         print(str(e), file=sys.stderr)
         return 2
 
+    if not config.city.telegram_enabled:
+        return 0
+
     def to_admin(text: str) -> SendOutcome:
         return deps.send(env["TELEGRAM_BOT_TOKEN"], env["TELEGRAM_ADMIN_CHAT_ID"], text)
 
@@ -1497,6 +1507,8 @@ def edit_last_digest(repo: Path, message_id: int | None, env: Mapping[str, str],
     """CLI: edit today's already-sent digest message in place to the current text format -- no new
     message, no notification. Read-only: never writes state.json, never commits.
     0 done (edit accepted); 1 the edit was rejected or its outcome is unknown; 2 cannot run."""
+    if not _telegram_enabled(repo):
+        return 2
     missing = [k for k in ENV_KEYS if not env.get(k)]
     if missing:
         print(f"не заданы переменные окружения: {', '.join(missing)}", file=sys.stderr)

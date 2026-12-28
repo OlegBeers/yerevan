@@ -4103,3 +4103,16 @@ def test_items_of_a_multi_item_beer_without_a_stored_item_table_get_their_pages_
     state.pairs = {"beer-city": {"n:bitburger": PairRec(first_seen="x", last_seen="x"), "n:solo": PairRec(first_seen="x", last_seen="x"),
                                  "n:pair": PairRec(first_seen="x", last_seen="x", info={"items": {"4": {}, "5": {}}})}}
     assert run_mod._items_to_reread(state, "beer-city") == {"1", "2"}
+
+
+def test_city_disables_telegram_during_pull(world):
+    def disable(repo):
+        path = repo / "places.yaml"
+        path.write_text("city: {telegram_enabled: false}\n" + PLACES_YAML)
+    from dataclasses import replace
+    deps = replace(world.deps(), pull=disable)
+    assert run(world.repo, NOW, ENV, deps) == 0
+    (world.repo / "places.yaml").write_text(PLACES_YAML)
+    assert send_digest(world.repo, NOW, ENV, deps) == 0
+    assert run_mod.edit_last_digest(world.repo, 1, ENV, edit=world.send) == 2
+    assert not world.sends and not world.get_updates_calls

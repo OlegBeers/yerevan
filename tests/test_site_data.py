@@ -708,3 +708,14 @@ def test_valencia_city_emits_google_maps_and_city_metadata():
     assert data["city"]["i18n"] == {"es": {"title": "Valencia de grifo"}}
     assert data["places"][0]["map_url"].startswith("https://www.google.com/maps/search/?api=1&query=")
     assert "Valencia" in data["places"][0]["map_url"]
+
+
+def test_website_only_marks_new_from_event_not_digest():
+    from dataclasses import replace
+    cfg = replace(CONFIG, city=replace(CONFIG.city, telegram_enabled=False))
+    rec = pair("untappd_menu", event_at=ago(1), star=True, last_in_result=True)
+    st = state({"gargoyle": {"u:1": rec}})
+    assert build_site_data(st, cfg, NOW)["rows"][0]["star"]
+    assert not build(st)["rows"][0]["new"]
+    rec.event_at, rec.notified_at = ago(9), ago(5)
+    assert not build_site_data(st, cfg, NOW)["rows"][0]["new"]

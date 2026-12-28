@@ -120,6 +120,7 @@ class UntappdClient:
         self.fetch_page = fetch_page
         self.delay = delay
         self.sleep = sleep
+        self.venue_cache: dict[str, str] | None = None
         self.blocked = False
         self.responded = False
         self.last_html: str | None = None   # last page fetched, for TAPS_DEBUG_DIR (dump_debug_html)
@@ -139,6 +140,9 @@ class UntappdClient:
     def get(self, url: str) -> str:
         if self.blocked:
             raise FetchError("blocked", url)
+        if self.venue_cache is not None and url in self.venue_cache:
+            self.last_html, self.last_url = self.venue_cache[url], url
+            return self.last_html
         if not self._first:
             self.sleep(random.uniform(*self.delay))
         self._first = False
@@ -154,6 +158,8 @@ class UntappdClient:
             self.blocked = True
         _check(resp, url)
         self.last_html, self.last_url = resp.text, f"{url} -> {resp.headers['x-final-url']}" if resp.headers.get("x-final-url") else url
+        if self.venue_cache is not None and url.startswith("https://untappd.com/v/") and "?" not in url:
+            self.venue_cache[url] = resp.text
         return resp.text
 
 

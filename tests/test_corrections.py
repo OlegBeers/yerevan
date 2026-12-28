@@ -364,3 +364,10 @@ def test_sighting_details_are_optional():
     [e] = corrections.sightings
     assert (e.container, e.style, e.abv, e.ibu, e.price_amd) == ("can", "Wheat Beer", 5.0, 11, 1500)
     assert HAZY.container is None and HAZY.price_amd is None
+
+
+def test_manual_price_precision_is_city_specific():
+    from taps.corrections import parse_corrections
+    data = {"sightings": [{"place": "bar", "beer": "IPA", "by": "test", "date": "2026-12-28", "price": 4.55}]}
+    assert parse_corrections(data, {"bar"}, 2)[0].sightings[0].price_amd == 4.55
+    assert parse_corrections(data, {"bar"})[1]

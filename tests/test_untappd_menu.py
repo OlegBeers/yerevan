@@ -367,3 +367,10 @@ def test_eur_menu_parses_cents_multiple_servings_and_spanish_sections():
         ("draft", 470, 5.5),
     ]
     assert (ipa.container, ipa.volume_ml, ipa.price_amd) == ("can", 440, 6.25)
+
+
+def test_valencia_drinks_tabs():
+    assert not SKIP_TAB_RE.search("Carta de cervezas")
+    assert not SKIP_TAB_RE.search("Carta de grifos")
+    for name in ["Copas y chupitos", "Refrescos", "MERCHANDISING"]:
+        assert SKIP_TAB_RE.search(name)

@@ -12,7 +12,7 @@ from taps.model import Serving, Sighting, SourceResult, u_key, with_servings
 from taps.sources.untappd_checkins import parse_rating, parse_venue_meta
 from taps.timeutil import parse_iso
 
-SKIP_TAB_RE = re.compile(r"(food|wine|cocktail|spirit|kitchen|кухн|вино|comida|carta|snack|vinos)", re.I)
+SKIP_TAB_RE = re.compile(r"(food|wine|cocktail|spirit|kitchen|кухн|вино|comida|snack|vinos|refrescos|chupitos|merchandising)", re.I)
 BEER_HREF_RE = re.compile(r"^/b/[^/]+/(\d+)/?$")
 BREWERY_HREF_RE = re.compile(r"^/w/[^/]+/(\d+)/?$")
 ABV_RE = re.compile(r"(\d+(?:\.\d+)?)\s*%\s*ABV", re.I)
@@ -155,7 +155,7 @@ def _item(li: Tag, section: str, currency: CurrencyConfig = DEFAULT_CURRENCY) ->
     bm = BREWERY_HREF_RE.match(brewery_link["href"]) if brewery_link else None
     abv, ibu = ABV_RE.search(stats_text), IBU_RE.search(stats_text)
     servings = _servings(li, currency, section)
-    first = servings[0] if servings else Serving()
+    first = servings[0] if servings else Serving(container=_section_container(section) if currency.code == "EUR" else None)
     logo = li.select_one("div.beer-label img[src]")
     return MenuItem(
         beer_id=int(m.group(1)),
