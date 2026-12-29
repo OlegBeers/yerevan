@@ -29,7 +29,9 @@ from taps.fetch import (
 )
 from taps.gitsync import CheckoutError, GitError, commit_and_push, pull_ff
 from taps.model import SourceResult
-from taps.monthly import BUTTON_TEXT as MONTHLY_BUTTON, build_monthly, month_pending, monthly_due, previous_month
+from taps.monthly import (
+    BUTTON_TEXT as MONTHLY_BUTTON, build_monthly, build_yearly, month_pending, monthly_due, previous_month,
+)
 from taps.rules import CHECKIN_KEEP_DAYS, MergeOutcome, merge_results
 from taps.site_data import UNTAPPD_BEER_RE, build_site_data, write_site_data
 from taps.stats_data import build_stats_data, write_stats_data
@@ -1562,6 +1564,22 @@ def monthly_preview(repo: Path, month: str | None) -> int:
     return 0
 
 
+def yearly_preview(repo: Path, year: int | None) -> int:
+    """CLI: print the «итоги года» HTML for `year` (default: current year, or previous year in January). Read-only."""
+    try:
+        now = utcnow()
+        config = load_config(repo / "places.yaml")
+        state = load_state(repo / STATE_FILE, now)
+        local_now = to_local(now, config.city.tz)
+        target_year = year if year is not None else (local_now.year - 1 if local_now.month == 1 else local_now.year)
+        text = build_yearly(state, config, load_checkin_log(repo / CHECKINS_FILE), target_year)
+    except (ValueError, ConfigError) as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    print(text or f"нет чекинов за {target_year}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m taps")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -1578,6 +1596,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     preview_cmd = commands.add_parser("monthly-preview", help="показать итоги месяца, ничего не отправляя")
     preview_cmd.add_argument("--month", default=None, help="месяц YYYY-MM (иначе прошлый)")
     preview_cmd.add_argument("--repo", type=Path, default=Path("."), help="папка репозитория")
+    year_cmd = commands.add_parser("yearly-preview", help="показать итоги года, ничего не отправляя")
+    year_cmd.add_argument("--year", type=int, default=None, help="год YYYY (иначе текущий, в январе прошлый)")
+    year_cmd.add_argument("--repo", type=Path, default=Path("."), help="папка репозитория")
     args = parser.parse_args(argv)
     if args.command == "run":
         return run(args.repo, utcnow(), os.environ, Deps(), dry_run=args.dry_run, no_digest=args.no_digest)
@@ -1585,4 +1606,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return send_digest(args.repo, utcnow(), os.environ, Deps())
     if args.command == "monthly-preview":
         return monthly_preview(args.repo, args.month)
+    if args.command == "yearly-preview":
+        return yearly_preview(args.repo, args.year)
     return edit_last_digest(args.repo, args.message_id, os.environ)

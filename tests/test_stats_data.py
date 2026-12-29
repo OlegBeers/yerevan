@@ -178,3 +178,47 @@ def test_leaderboard_ranks_by_checkins_then_username_and_caps_at_100():
     people = all_period(empty_state(NOW), CONFIG, log)["people"]
     assert len(people) == 100
     assert [p["rank"] for p in people] == list(range(1, 101))
+
+
+# --- year in review -------------------------------------------------------------------------------
+
+def test_year_review_uses_previous_year_in_january_and_current_year_otherwise():
+    dec_now = datetime(2026, 12, 29, 10, 0, tzinfo=timezone.utc)
+    jan_now = datetime(2027, 1, 5, 10, 0, tzinfo=timezone.utc)
+    log = [CheckinLogEntry(id=1, time="2026-11-15T12:00:00+00:00", venue_id=1, username="ann",
+                           beer_id=100, brewery="Dargett", rating=4.0)]
+    assert build_stats_data(empty_state(dec_now), CONFIG, log, dec_now)["year"]["year"] == 2026
+    assert build_stats_data(empty_state(jan_now), CONFIG, log, jan_now)["year"]["year"] == 2026
+    feb_now = datetime(2027, 2, 1, 10, 0, tzinfo=timezone.utc)
+    assert build_stats_data(empty_state(feb_now), CONFIG, log, feb_now)["year"] is None
+
+
+def test_year_review_computes_awards_weekdays_and_privacy_safe_personal_cards():
+    state = empty_state(NOW)
+    state.beers["u:100"] = BeerRec(first_seen_city=NOW.isoformat(timespec="seconds"),
+                                   name="Apricot Ale", style="Fruit Beer", country="Armenia")
+    state.beers["u:200"] = BeerRec(first_seen_city=NOW.isoformat(timespec="seconds"),
+                                   name="Hop Bomb", style="IPA - Imperial / Double", country="Belgium")
+    state.pairs["dors"] = {"u:100": PairRec(first_seen="2026-09-01T10:00:00+00:00",
+                                            last_seen="2026-09-20T10:00:00+00:00", info={"name": "Apricot Ale"})}
+    # Saturday 2026-09-19 in Asia/Yerevan -> weekday 5
+    log = [
+        CheckinLogEntry(id=1, time="2026-09-19T15:00:00+00:00", venue_id=1, username="ann",
+                        beer_id=200, brewery="Brussels Brew", rating=4.5),
+        CheckinLogEntry(id=2, time="2026-09-19T16:00:00+00:00", venue_id=1, username="ann",
+                        beer_id=200, brewery="Brussels Brew", rating=4.0),
+        CheckinLogEntry(id=3, time="2026-09-18T16:00:00+00:00", venue_id=2, username="ann",
+                        beer_id=100, brewery="Dargett", rating=4.25),
+        CheckinLogEntry(id=4, time="2026-09-19T17:00:00+00:00", venue_id=1, username="bob",
+                        beer_id=100, brewery="Dargett", rating=3.75),
+    ]
+    year = build_stats_data(state, CONFIG, log, NOW)["year"]
+    assert year["summary"]["catalog_beers"] == 1
+    assert year["top_local_brewery"] == {"brewery": "Dargett", "checkins": 2}
+    assert year["top_imported_brewery"] == {"brewery": "Brussels Brew", "checkins": 2}
+    assert year["top_style"] == {"style": "DIPA", "checkins": 2}
+    assert year["weekdays"]["busiest"] == 5 and year["weekdays"]["checkins"] == 3
+    assert [p["username"] for p in year["people"]] == ["ann"]
+    ann = year["people"][0]
+    assert ann["top_style"] == "DIPA" and ann["top_brewery"] == "Brussels Brew"
+    assert ann["venues"] == 2 and "venue_id" not in ann and "top_venue" not in ann

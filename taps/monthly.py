@@ -10,12 +10,14 @@ from zoneinfo import ZoneInfo
 from taps.checkin_log import CheckinLogEntry
 from taps.config import Config
 from taps.digest import DAY_END, DAY_START, _shorten_brewery, _shorten_name
+from taps.model import style_family
 from taps.state import MARKERS, State
-from taps.stats_data import _beer_lookup
+from taps.stats_data import _beer_lookup, _catalog_beers_in_year, _year_brewery_split
 from taps.timeutil import YEREVAN, parse_iso, to_local
 
 MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня",
               "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+WEEKDAYS_RU = ("понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье")
 TOP_N = 3
 BEER_MIN_CHECKINS = 3            # rated check-ins in the month for a beer to enter "best beer" ...
 BEER_MIN_CHECKINS_FALLBACK = 2   # ... lowered to this when fewer than TOP_N beers qualify
@@ -121,4 +123,63 @@ def build_monthly(state: State, config: Config, log: list[CheckinLogEntry], mont
             lines.append(f"{i}. {name} — {tail}")
         blocks.append(f"<b>Лучшее пиво</b> · от {minimum} оценок\n" + "\n".join(lines))
     blocks.append(f"Новых сортов: в барах {new_bars} · в магазинах {new_shops}")
+    return "\n\n".join(blocks)
+
+
+def build_yearly(state: State, config: Config, log: list[CheckinLogEntry], year: int) -> str | None:
+    """The festive «итоги года» Telegram HTML for `year`, or None when the log has no check-ins in `year`."""
+    tz = config.city.tz
+    entries = [e for e in log if to_local(parse_iso(e.time), tz).year == year]
+    if not entries:
+        return None
+    lookup = _beer_lookup(state)
+    by_place: Counter = Counter()
+    names: dict[tuple, str] = {}
+    for e in entries:
+        key, name = _place_key_name(e.venue_id, config, state)
+        by_place[key] += 1
+        names[key] = name
+    top_places = sorted(by_place, key=lambda k: (-by_place[k], names[k]))[:TOP_N]
+    best, minimum = _best_beers(entries, lookup)
+    top_local, top_imp = _year_brewery_split(entries, lookup, config)
+    styles = Counter(
+        style_family(lookup.get(e.beer_id, {}).get("style"))
+        for e in entries if lookup.get(e.beer_id, {}).get("style")
+    )
+    styles.pop(None, None)
+    top_style = min(styles, key=lambda s: (-styles[s], s)) if styles else None
+    weekday_counts = [0] * 7
+    for e in entries:
+        weekday_counts[to_local(parse_iso(e.time), tz).weekday()] += 1
+    busiest = max(range(7), key=lambda d: (weekday_counts[d], -d))
+    catalog_beers = _catalog_beers_in_year(state, config, year)
+    checkin_beers = len({e.beer_id for e in entries})
+    beers_line = f"Сортов в чекинах: {checkin_beers}"
+    if catalog_beers:
+        beers_line += f" · в каталоге за год: {catalog_beers}"
+
+    blocks = [
+        f"🎄 <b>Пивные итоги {year} года</b>",
+        f"Чекинов: {len(entries)} · людей: {len({e.username for e in entries})} · мест: {len(by_place)}\n{beers_line}",
+        "<b>Главные места года</b>\n" + "\n".join(
+            f"{i}. {esc(names[k])} · {by_place[k]}" for i, k in enumerate(top_places, 1)
+        ),
+    ]
+    if best:
+        lines = []
+        for i, (beer_id, brewery, avg) in enumerate(best, 1):
+            name = esc(_shorten_name(lookup[beer_id]["name"]))
+            tail = f"{esc(_shorten_brewery(brewery))} · {avg:.2f}".replace(" ", NBSP)
+            lines.append(f"{i}. {name} · {tail}")
+        blocks.append(f"<b>Лучшее пиво года</b> · от {minimum} оценок\n" + "\n".join(lines))
+    fav_lines = []
+    if top_local:
+        fav_lines.append(f"Местная пивоварня: {esc(_shorten_brewery(top_local['brewery']))} ({top_local['checkins']})")
+    if top_imp:
+        fav_lines.append(f"Импорт года: {esc(_shorten_brewery(top_imp['brewery']))} ({top_imp['checkins']})")
+    if top_style:
+        fav_lines.append(f"Стиль года: {esc(top_style)} ({styles[top_style]})")
+    fav_lines.append(f"Самый активный день: {WEEKDAYS_RU[busiest]}")
+    blocks.append("<b>Фавориты сцены</b>\n" + "\n".join(fav_lines))
+    blocks.append("Личная карточка по вашему нику Untappd доступна во вкладке «2026» на странице статистики.")
     return "\n\n".join(blocks)

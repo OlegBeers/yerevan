@@ -223,3 +223,71 @@ def test_city_switch_links_to_stats_pages_and_respects_language(open_page):
     assert problems == []
 
 
+def make_year_stats():
+    data = make_stats()
+    data["year"] = {
+        "year": 2026,
+        "summary": {"checkins": 120, "people": 25, "venues": 8, "beers": 60, "breweries": 18,
+                    "avg_rating": 4.05, "catalog_beers": 410},
+        "top_venues": [{"venue_id": 1, "name": "Dors Bar", "checkins": 45, "unique_visitors": 15,
+                        "avg_rating": 4.10, "top_beer": {"beer_id": 100, "name": "Cherry Ale"}}],
+        "best_beers": [{"beer_id": 100, "name": "Cherry Ale", "brewery": "Dargett", "avg_rating": 4.40, "ratings": 5}],
+        "best_beers_min": 3,
+        "top_local_brewery": {"brewery": "Dargett", "checkins": 50},
+        "top_imported_brewery": {"brewery": "Brewlok", "checkins": 20},
+        "top_style": {"style": "IPA", "checkins": 35},
+        "weekdays": {"busiest": 5, "checkins": 32, "counts": [10, 12, 14, 18, 22, 32, 12]},
+        "people": [
+            {"rank": 1, "username": "annadrinks", "profile_url": "https://untappd.com/user/annadrinks",
+             "checkins": 18, "unique_beers": 14, "venues": 5, "avg_rating": 4.15,
+             "top_style": "IPA", "top_brewery": "Dargett"},
+        ],
+    }
+    return data
+
+
+def test_year_tab_renders_awards_personal_card_deep_link_and_translations(open_page):
+    page, problems = open_page(make_year_stats(), locale="ru-RU", width=320)
+    assert page.is_visible("#tab-year")
+    assert "2026" in text(page, "#tab-year")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+    page.click("#tab-year")
+    assert page.get_attribute("#tab-year", "aria-pressed") == "true"
+    assert page.is_hidden("#summary") and page.is_visible("#year-section")
+    assert "Пивные итоги 2026 года" in text(page, "#year-title")
+    assert "410" in text(page, "#year-summary")
+    assert "суббота" in text(page, "#year-weekdays")
+
+    # Personal lookup accepts Untappd profile URL or @handle
+    page.fill("#year-user", "https://untappd.com/user/AnnaDrinks")
+    assert "@annadrinks" in text(page, "#my-year-result")
+    assert "#1 в городе" in text(page, "#my-year-result")
+    assert "Любимый стиль: IPA" in text(page, "#my-year-result")
+    assert "Любимая пивоварня: Dargett" in text(page, "#my-year-result")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+    # Copy failure keeps focus on Share card button without dirtying page URL
+    page.evaluate("""() => {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+      document.execCommand = () => false;
+    }""")
+    share_btn = page.locator("[data-share-card]")
+    share_btn.focus()
+    page.keyboard.press("Space")
+    assert "Не удалось скопировать ссылку" in text(page, "#my-year-result")
+    assert page.evaluate("Boolean(document.activeElement && document.activeElement.dataset.shareCard)")
+
+    # English translation has zero Cyrillic on the Year tab too
+    page.click(".lang [data-lang=en]")
+    left = [s for s in strings(page) if CYRILLIC.search(s)]
+    assert left == [], left
+
+    # Deep link ?tab=year&user=annadrinks opens the Year tab and preloads the personal card
+    page.goto(f"{ORIGIN}/stats.html?tab=year&user=annadrinks&lang=en")
+    page.wait_for_selector("#my-year-result .my-year-card")
+    assert page.get_attribute("#tab-year", "aria-pressed") == "true"
+    assert "#1 in the city" in text(page, "#my-year-result")
+    assert problems == []
+
+

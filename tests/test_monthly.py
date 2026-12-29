@@ -194,3 +194,25 @@ def test_message_stays_short():
     s = state()
     s.pairs = {"gargoyle": {"u:1": pair(yv(10, 2))}}
     assert len([ln for ln in build_monthly(s, CONFIG, log, "2026-10").split("\n") if ln]) <= 12
+
+
+def test_build_yearly_summarizes_places_best_beers_and_scene_highlights():
+    from taps.monthly import build_yearly
+    s = state()
+    s.beers["u:10"] = BeerRec(first_seen_city="Yerevan", name="Alpha IPA", style="IPA - American", country="Armenia")
+    s.beers["u:11"] = BeerRec(first_seen_city="Yerevan", name="Beta Stout", style="Stout", country="Belgium")
+    s.pairs = {"gargoyle": {"u:10": PairRec(first_seen=iso(yv(10, 2)), last_seen=iso(yv(10, 5)), info={})}}
+    log = (
+        [ck(yv(10, 3), venue=1, user="u1", beer_id=10, rating=4.5, brewery="Dargett")] * 3
+        + [ck(yv(11, 7), venue=2, user="u2", beer_id=11, rating=4.2, brewery="Zagovor Brewery")] * 2
+    )
+    text = build_yearly(s, CONFIG, log, 2026)
+    assert text.startswith("🎄 <b>Пивные итоги 2026 года</b>")
+    assert "Чекинов: 5 · людей: 2 · мест: 2" in text
+    assert "в каталоге за год: 1" in text
+    assert "1. Gargoyle · 3" in text
+    assert "Местная пивоварня: Dargett (3)" in text
+    assert "Импорт года: Zagovor (2)" in text
+    assert "Стиль года: IPA (3)" in text
+    assert "—" not in text and "–" not in text
+    assert build_yearly(s, CONFIG, log, 2025) is None

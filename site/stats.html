@@ -129,6 +129,37 @@
   }
   .lb-name { flex: 1 1 auto; min-width: 0; font-weight: 700; }
   .origin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-bottom: var(--s3); }
+  .my-year-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: var(--s3); margin-bottom: var(--s4); display: grid; gap: var(--s3);
+  }
+  .my-year-box h2 { margin: 0; }
+  #year-user {
+    width: 100%; font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius); min-height: var(--hit); padding: var(--s2) var(--s3);
+  }
+  .my-year-card {
+    background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius);
+    padding: var(--s3); display: grid; gap: var(--s3);
+  }
+  .my-year-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+  .my-year-user { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 800; font-size: 1.05rem; }
+  .share-btn {
+    min-height: var(--hit); padding: var(--s1) var(--s3); border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface-2); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
+  }
+  .share-btn:hover { border-color: var(--accent); }
+  .taste-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .weekdays-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: var(--s3); display: grid; gap: var(--s2);
+  }
+  .weekdays-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--s1); align-items: end; height: 88px; padding-top: var(--s2); }
+  .wd-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--s1); height: 100%; }
+  .wd-bar { width: 100%; max-width: 32px; border-radius: 6px 6px 2px 2px; background: var(--border); min-height: 4px; }
+  .wd-bar-top { background: var(--accent); }
+  .wd-label { font-size: .72rem; color: var(--muted); font-weight: 700; }
+  .wd-num { font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   footer { margin-top: 32px; padding-top: var(--s3); border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
   footer p { margin: var(--s1) 0; }
 </style>
@@ -167,6 +198,7 @@
       <button type="button" class="tab" id="tab-bars" data-section="bars" aria-pressed="true"><span aria-hidden="true">🍻</span> <span data-i18n="tab.bars">Бары</span></button>
       <button type="button" class="tab" id="tab-beer" data-section="beer" aria-pressed="false"><span aria-hidden="true">🍺</span> <span data-i18n="tab.beer">Пиво</span></button>
       <button type="button" class="tab" id="tab-people" data-section="people" aria-pressed="false"><span aria-hidden="true">👥</span> <span data-i18n="tab.people">Люди</span></button>
+      <button type="button" class="tab" id="tab-year" data-section="year" aria-pressed="false" hidden><span aria-hidden="true">🎄</span> <span id="tab-year-label" data-i18n="tab.year">Итоги</span></button>
     </div>
 
     <section id="bars-section">
@@ -193,6 +225,27 @@
       <h2 data-i18n="people.title">Рейтинг по чекинам</h2>
       <ol id="people-list" class="cards"></ol>
       <p class="intro" id="people-note" data-i18n="people.note">Не хотите быть в рейтинге? Скройте профиль в Untappd или напишите @oleg_sorokin — уберём.</p>
+    </section>
+
+    <section id="year-section" hidden>
+      <h2 id="year-title"></h2>
+      <div id="year-summary" class="summary-grid"></div>
+      <div class="my-year-box" id="my-year-box">
+        <h2 id="my-year-title"></h2>
+        <div>
+          <label for="year-user" class="sr-only" data-i18n="year.my.label">Ник в Untappd</label>
+          <input type="search" id="year-user" placeholder="Ваш ник или ссылка Untappd" data-i18n-placeholder="year.my.placeholder" autocomplete="off">
+        </div>
+        <div id="my-year-result"></div>
+      </div>
+      <h2 data-i18n="year.venues_title">Главные места года</h2>
+      <ul id="year-venues" class="cards"></ul>
+      <h2 id="year-best-title"></h2>
+      <ul id="year-best-beers" class="cards"></ul>
+      <h2 data-i18n="year.highlights_title">Фавориты сцены</h2>
+      <ul id="year-highlights" class="cards"></ul>
+      <h2 data-i18n="year.weekdays_title">По дням недели</h2>
+      <div id="year-weekdays" class="weekdays-box"></div>
     </section>
   </main>
   <footer>
@@ -258,6 +311,44 @@ const I18N = {
     "cities.label": "Города",
     "city.yerevan": "Ереван",
     "city.valencia": "Валенсия",
+    "tab.year": "Итоги",
+    "year.title": "Пивные итоги {year} года",
+    "summary.catalog": "в каталоге",
+    "year.my.title": "Мой {year} по нику Untappd",
+    "year.my.label": "Ник в Untappd",
+    "year.my.placeholder": "Ваш ник или ссылка Untappd",
+    "year.my.hint": "Введите свой ник Untappd (нужно от 3 открытых чекинов в городе за {year} год).",
+    "year.my.none": "Ник не найден: нужно минимум 3 открытых чекина в заведениях города за {year} год.",
+    "year.my.rank": "#{rank} в городе",
+    "year.my.style": "Любимый стиль: {style}",
+    "year.my.brewery": "Любимая пивоварня: {brewery}",
+    "year.my.share": "Поделиться карточкой",
+    "year.my.copied": "Ссылка скопирована",
+    "year.my.copy_failed": "Не удалось скопировать ссылку",
+    "year.venues_title": "Главные места года",
+    "year.best_title": "Лучшее пиво года (от {min} оценок)",
+    "year.best_empty": "Пока недостаточно оценок для рейтинга сортов.",
+    "year.ratings_count": "оценок: {n}",
+    "year.highlights_title": "Фавориты сцены",
+    "year.local_brewery": "Местная пивоварня года",
+    "year.imported_brewery": "Импорт года",
+    "year.top_style": "Стиль года",
+    "year.weekdays_title": "По дням недели",
+    "year.busiest_day": "Самый активный день: {day} ({n})",
+    "wd.0": "Пн",
+    "wd.1": "Вт",
+    "wd.2": "Ср",
+    "wd.3": "Чт",
+    "wd.4": "Пт",
+    "wd.5": "Сб",
+    "wd.6": "Вс",
+    "wd_full.0": "понедельник",
+    "wd_full.1": "вторник",
+    "wd_full.2": "среда",
+    "wd_full.3": "четверг",
+    "wd_full.4": "пятница",
+    "wd_full.5": "суббота",
+    "wd_full.6": "воскресенье",
   },
   en: {
     "title": "Stats — Yerevan on Tap",
@@ -312,6 +403,44 @@ const I18N = {
     "cities.label": "Cities",
     "city.yerevan": "Yerevan",
     "city.valencia": "Valencia",
+    "tab.year": "Review",
+    "year.title": "{year} Beer Year in Review",
+    "summary.catalog": "in catalog",
+    "year.my.title": "My {year} by Untappd username",
+    "year.my.label": "Untappd username",
+    "year.my.placeholder": "Your Untappd username or URL",
+    "year.my.hint": "Enter your Untappd username (at least 3 public check-ins in {year}).",
+    "year.my.none": "Username not found: requires at least 3 public check-ins at city venues in {year}.",
+    "year.my.rank": "#{rank} in the city",
+    "year.my.style": "Top style: {style}",
+    "year.my.brewery": "Top brewery: {brewery}",
+    "year.my.share": "Share card",
+    "year.my.copied": "Link copied",
+    "year.my.copy_failed": "Could not copy link",
+    "year.venues_title": "Top venues of the year",
+    "year.best_title": "Best rated beers ({min}+ ratings)",
+    "year.best_empty": "Not enough rated check-ins yet.",
+    "year.ratings_count": "{n} ratings",
+    "year.highlights_title": "Scene highlights",
+    "year.local_brewery": "Local brewery of the year",
+    "year.imported_brewery": "Imported brewery of the year",
+    "year.top_style": "Style of the year",
+    "year.weekdays_title": "By day of the week",
+    "year.busiest_day": "Busiest day: {day} ({n})",
+    "wd.0": "Mon",
+    "wd.1": "Tue",
+    "wd.2": "Wed",
+    "wd.3": "Thu",
+    "wd.4": "Fri",
+    "wd.5": "Sat",
+    "wd.6": "Sun",
+    "wd_full.0": "Monday",
+    "wd_full.1": "Tuesday",
+    "wd_full.2": "Wednesday",
+    "wd_full.3": "Thursday",
+    "wd_full.4": "Friday",
+    "wd_full.5": "Saturday",
+    "wd_full.6": "Sunday",
   },
   es: {
     "title": "Estadísticas — Ereván de grifo",
@@ -366,6 +495,44 @@ const I18N = {
     "cities.label": "Ciudades",
     "city.yerevan": "Ereván",
     "city.valencia": "Valencia",
+    "tab.year": "Resumen",
+    "year.title": "Resumen cervecero de {year}",
+    "summary.catalog": "en catálogo",
+    "year.my.title": "Mi {year} por usuario de Untappd",
+    "year.my.label": "Usuario de Untappd",
+    "year.my.placeholder": "Tu usuario o enlace de Untappd",
+    "year.my.hint": "Escribe tu usuario de Untappd (mínimo 3 check-ins públicos en {year}).",
+    "year.my.none": "Usuario no encontrado: hacen falta al menos 3 check-ins públicos en locales de la ciudad en {year}.",
+    "year.my.rank": "#{rank} en la ciudad",
+    "year.my.style": "Estilo favorito: {style}",
+    "year.my.brewery": "Cervecera favorita: {brewery}",
+    "year.my.share": "Compartir tarjeta",
+    "year.my.copied": "Enlace copiado",
+    "year.my.copy_failed": "No se pudo copiar el enlace",
+    "year.venues_title": "Locales del año",
+    "year.best_title": "Mejores cervezas ({min}+ valoraciones)",
+    "year.best_empty": "Aún no hay suficientes valoraciones.",
+    "year.ratings_count": "{n} valoraciones",
+    "year.highlights_title": "Favoritos de la escena",
+    "year.local_brewery": "Cervecera local del año",
+    "year.imported_brewery": "Cervecera importada del año",
+    "year.top_style": "Estilo del año",
+    "year.weekdays_title": "Por día de la semana",
+    "year.busiest_day": "Día más activo: {day} ({n})",
+    "wd.0": "Lun",
+    "wd.1": "Mar",
+    "wd.2": "Mié",
+    "wd.3": "Jue",
+    "wd.4": "Vie",
+    "wd.5": "Sáb",
+    "wd.6": "Dom",
+    "wd_full.0": "lunes",
+    "wd_full.1": "martes",
+    "wd_full.2": "miércoles",
+    "wd_full.3": "jueves",
+    "wd_full.4": "viernes",
+    "wd_full.5": "sábado",
+    "wd_full.6": "domingo",
   },
 };
 const CITIES = {
@@ -373,7 +540,7 @@ const CITIES = {
   valencia: { url: "https://olegbeers.github.io/valencia/stats.html", langs: ["ru", "en", "es"] },
 };
 const LANGS = Object.keys(I18N);
-const ui = { data: null, lang: "ru", section: "bars", period: "30d", failed: false };
+const ui = { data: null, lang: "ru", section: "bars", period: "30d", failed: false, shareStatus: null, shareTimer: null };
 const $ = (id) => document.getElementById(id);
 
 const initialCity = JSON.parse(document.body.dataset.city || "null");
@@ -415,9 +582,10 @@ function applyLang() {
   }
   document.documentElement.lang = ui.lang;
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
-  for (const attr of ["aria-label", "content"]) {
+  for (const attr of ["aria-label", "content", "placeholder"]) {
     for (const node of document.querySelectorAll(`[data-i18n-${attr}]`)) node.setAttribute(attr, t(node.getAttribute(`data-i18n-${attr}`)));
   }
+  if (ui.data && ui.data.year) $("tab-year-label").textContent = String(ui.data.year.year);
   for (const b of document.querySelectorAll(".lang button")) b.setAttribute("aria-pressed", String(b.dataset.lang === ui.lang));
   const active = ui.data?.city?.id || initialCity?.id || "yerevan";
   for (const link of document.querySelectorAll("[data-city-link]")) {
@@ -543,6 +711,174 @@ function renderPeople() {
   $("people-list").replaceChildren(...(people.length ? people.map(personRow) : [el("li", { class: "empty" }, t("people.empty"))]));
 }
 
+function normalizeHandle(raw) {
+  let text = String(raw || "").trim();
+  const m = /^https?:\/\/(?:www\.)?untappd\.com\/user\/([^/?#]+)/i.exec(text);
+  if (m) text = m[1];
+  return text.replace(/^@+/, "").trim().toLowerCase();
+}
+function legacyCopy(text) {
+  const prevFocus = document.activeElement;
+  let area = null;
+  try {
+    area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    area.style.pointerEvents = "none";
+    document.body.append(area);
+    area.select();
+    return Boolean(document.execCommand && document.execCommand("copy"));
+  } catch (err) {
+    return false;
+  } finally {
+    if (area) area.remove();
+    if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === "function") {
+      prevFocus.focus({ preventScroll: true });
+    }
+  }
+}
+function shareUserCard(username) {
+  const url = new URL(location.href);
+  url.search = "";
+  url.searchParams.set("tab", "year");
+  url.searchParams.set("user", username);
+  url.searchParams.set("lang", ui.lang);
+  const text = url.toString();
+  const setStatus = (status) => {
+    clearTimeout(ui.shareTimer);
+    ui.shareStatus = status;
+    renderMyYear();
+    ui.shareTimer = setTimeout(() => {
+      ui.shareStatus = null;
+      renderMyYear();
+    }, 2500);
+  };
+  const fallback = () => setStatus(legacyCopy(text) ? "copied" : "failed");
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => setStatus("copied"), fallback);
+    } else {
+      fallback();
+    }
+  } catch (err) {
+    fallback();
+  }
+}
+function renderMyYear() {
+  const y = ui.data && ui.data.year;
+  const box = $("my-year-result");
+  if (!y || !box) return;
+  const hadShareFocus = Boolean(document.activeElement && box.contains(document.activeElement)
+    && document.activeElement.dataset.shareCard);
+  const handle = normalizeHandle($("year-user").value);
+  if (!handle) {
+    box.replaceChildren(el("p", { class: "meta", style: "margin:0" }, t("year.my.hint", { year: y.year })));
+    return;
+  }
+  const person = (y.people || []).find((p) => String(p.username).toLowerCase() === handle);
+  if (!person) {
+    box.replaceChildren(el("p", { class: "meta", style: "margin:0" }, t("year.my.none", { year: y.year })));
+    return;
+  }
+  const profile = safeUrl(person.profile_url);
+  const userNode = profile
+    ? el("a", { href: profile, target: "_blank", rel: "noopener noreferrer" }, `@${person.username}`)
+    : el("span", null, `@${person.username}`);
+  const shareLabel = ui.shareStatus === "copied" ? t("year.my.copied")
+    : ui.shareStatus === "failed" ? t("year.my.copy_failed") : t("year.my.share");
+  const shareBtn = el("button", { type: "button", class: "share-btn", "data-share-card": "1" }, shareLabel);
+  shareBtn.addEventListener("click", () => shareUserCard(person.username));
+  const tiles = el("div", { class: "summary-grid", style: "margin-bottom:0" },
+    statTile(person.checkins, t("summary.checkins")),
+    statTile(person.unique_beers, t("summary.beers")),
+    statTile(person.venues, t("summary.venues")),
+    statTile(person.avg_rating != null ? person.avg_rating.toFixed(2) : t("summary.avg_rating.none"), t("summary.avg_rating")));
+  const tastes = [];
+  if (person.top_style) tastes.push(el("span", { class: "chip" }, t("year.my.style", { style: person.top_style })));
+  if (person.top_brewery) tastes.push(el("span", { class: "chip" }, t("year.my.brewery", { brewery: person.top_brewery })));
+  const card = el("div", { class: "my-year-card" },
+    el("div", { class: "my-year-head" },
+      el("div", { class: "my-year-user" }, userNode, el("span", { class: "chip" }, t("year.my.rank", { rank: person.rank }))),
+      shareBtn),
+    tiles,
+    tastes.length ? el("div", { class: "taste-chips" }, ...tastes) : null);
+  box.replaceChildren(card);
+  if (hadShareFocus) box.querySelector("[data-share-card]")?.focus({ preventScroll: true });
+}
+function renderYear() {
+  const y = ui.data && ui.data.year;
+  const tab = $("tab-year");
+  tab.hidden = !y;
+  if (!y) {
+    if (ui.section === "year") setSection("bars");
+    return;
+  }
+  $("tab-year-label").textContent = String(y.year);
+  $("year-title").textContent = t("year.title", { year: y.year });
+  $("my-year-title").textContent = t("year.my.title", { year: y.year });
+  const s = y.summary;
+  const summaryTiles = [
+    statTile(s.checkins, t("summary.checkins")),
+    statTile(s.beers, t("summary.beers")),
+    ...(s.catalog_beers ? [statTile(s.catalog_beers, t("summary.catalog"))] : []),
+    statTile(s.people, t("summary.people")),
+    statTile(s.venues, t("summary.venues")),
+    statTile(s.avg_rating != null ? s.avg_rating.toFixed(2) : t("summary.avg_rating.none"), t("summary.avg_rating")),
+  ];
+  $("year-summary").replaceChildren(...summaryTiles);
+  renderMyYear();
+  $("year-venues").replaceChildren(...(y.top_venues.length ? y.top_venues.map(venueCard)
+    : [el("p", { class: "empty" }, t("bars.empty"))]));
+  $("year-best-title").textContent = t("year.best_title", { min: y.best_beers_min || 3 });
+  $("year-best-beers").replaceChildren(...(y.best_beers.length
+    ? y.best_beers.map((b) => el("li", { class: "card" },
+        el("div", { class: "card-name" }, beerNameNode(b.name, b.beer_id)),
+        el("div", { class: "meta" }, [
+          b.brewery || t("unknown.brewery"),
+          t("venue.rating", { rating: b.avg_rating.toFixed(2) }),
+          t("year.ratings_count", { n: b.ratings }),
+        ].join(" · "))))
+    : [el("p", { class: "empty" }, t("year.best_empty"))]));
+  const highlights = [];
+  if (y.top_local_brewery) {
+    highlights.push(el("li", { class: "card" },
+      el("div", { class: "meta" }, t("year.local_brewery")),
+      el("div", { class: "card-name" }, y.top_local_brewery.brewery),
+      el("div", { class: "meta" }, t("checkins.count", { n: y.top_local_brewery.checkins }))));
+  }
+  if (y.top_imported_brewery) {
+    highlights.push(el("li", { class: "card" },
+      el("div", { class: "meta" }, t("year.imported_brewery")),
+      el("div", { class: "card-name" }, y.top_imported_brewery.brewery),
+      el("div", { class: "meta" }, t("checkins.count", { n: y.top_imported_brewery.checkins }))));
+  }
+  if (y.top_style) {
+    highlights.push(el("li", { class: "card" },
+      el("div", { class: "meta" }, t("year.top_style")),
+      el("div", { class: "card-name" }, y.top_style.style),
+      el("div", { class: "meta" }, t("checkins.count", { n: y.top_style.checkins }))));
+  }
+  $("year-highlights").replaceChildren(...highlights);
+  const counts = (y.weekdays && y.weekdays.counts) || [0, 0, 0, 0, 0, 0, 0];
+  const peak = Math.max(...counts, 1);
+  const cols = counts.map((n, idx) => {
+    const pct = Math.max(8, Math.round((n / peak) * 100));
+    const cls = idx === y.weekdays.busiest ? "wd-bar wd-bar-top" : "wd-bar";
+    return el("div", { class: "wd-col" },
+      el("span", { class: "wd-num" }, String(n)),
+      el("div", { class: cls, style: `height:${pct}%` }),
+      el("span", { class: "wd-label" }, t(`wd.${idx}`)));
+  });
+  $("year-weekdays").replaceChildren(
+    el("div", { class: "weekdays-bars" }, ...cols),
+    el("div", { class: "meta" }, t("year.busiest_day", {
+      day: t(`wd_full.${y.weekdays.busiest}`),
+      n: t("checkins.count", { n: y.weekdays.checkins }),
+    })));
+}
+
 function renderFooter() {
   const date = ui.data.first_record_at ? fullDate(ui.data.first_record_at) : "";
   $("footnote").textContent = date ? t("footnote", { date }) : "";
@@ -552,14 +888,19 @@ function renderAll() {
   renderBars();
   renderBeer();
   renderPeople();
+  renderYear();
   renderFooter();
 }
 function setSection(section) {
   ui.section = section;
   for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-pressed", String(b.dataset.section === section));
+  const isYear = section === "year";
+  document.querySelector(".periods").hidden = isYear;
+  $("summary").hidden = isYear;
   $("bars-section").hidden = section !== "bars";
   $("beer-section").hidden = section !== "beer";
   $("people-section").hidden = section !== "people";
+  $("year-section").hidden = !isYear;
 }
 function setPeriod(period) {
   ui.period = period;
@@ -596,7 +937,11 @@ async function load() {
     return;
   }
   applyCity();
+  const params = new URLSearchParams(location.search);
+  const askedUser = (params.get("user") || "").trim();
+  if (askedUser) $("year-user").value = askedUser;
   renderAll();
+  if (ui.data.year && (params.get("tab") === "year" || askedUser)) setSection("year");
 }
 
 ui.lang = initialLang();
@@ -604,6 +949,7 @@ applyLang();
 for (const b of document.querySelectorAll(".lang button")) b.addEventListener("click", () => setLang(b.dataset.lang));
 for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => setSection(b.dataset.section));
 for (const b of document.querySelectorAll(".period-chip")) b.addEventListener("click", () => setPeriod(b.dataset.period));
+$("year-user").addEventListener("input", () => { ui.shareStatus = null; renderMyYear(); });
 load();
 </script>
 </body>
