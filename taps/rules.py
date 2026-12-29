@@ -16,7 +16,7 @@ CHECKIN_KEEP_DAYS = 21     # older check-ins are ignored
 MANUAL_EVENT_DAYS = 3      # older manual entries are stored silently
 TRIP_REASONS = ("shrink", "mass_new", "list_mass_new")   # breaker trips; any other discard is a failure
 INFO_FIELDS = ("title", "name", "brewery", "style", "abv", "ibu", "rating", "price_amd", "volume_ml", "container",
-               "serving", "url", "shop_url", "logo", "country", "country_checked", "menu_id", "shop_item_id", "manual_id",
+               "url", "shop_url", "logo", "country", "country_checked", "menu_id", "shop_item_id", "manual_id",
                "manual_by", "manual_date")
 SERVING_FIELDS = ("container", "price_amd", "volume_ml")   # the first serving, as single-serving readers see it
 ITEM_BASE_FIELDS = ("title", "name", "url", "shop_url", "logo", "shop_item_id")   # which shop item a pair is shown as
@@ -327,7 +327,12 @@ class _Merger:
             rec.info["items"] = table
         rec.info.update(source=s.source, kind=s.kind)
         if s.kind == "checkin":
-            rec.info["checkin_at"] = iso(max(s.seen_at, parse_iso(old_checkin)) if old_checkin else s.seen_at)
+            if old_checkin is None or s.seen_at > parse_iso(old_checkin):
+                rec.info["checkin_at"] = iso(s.seen_at)
+                if s.serving is None:
+                    rec.info.pop("serving", None)
+                else:
+                    rec.info["serving"] = s.serving
             self._backfill_checkin(rec, key)
         else:   # a check-in brings no serving data: it must not wipe the list a board gave
             _set_servings(rec.info, s)

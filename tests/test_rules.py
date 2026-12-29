@@ -1129,3 +1129,17 @@ def test_checkin_after_removal_is_visible_without_old_menu_price_and_yields_when
     assert out.events == []
     row = next(r for r in build_site_data(state, CONFIG, NOW + DAY)["rows"] if r["beer_key"] == "u:2")
     assert (row["badge"], row["price_amd"], row["serving"]) == ("menu", 1000, None)
+
+
+@pytest.mark.parametrize("newer_first", [True, False])
+@pytest.mark.parametrize("serving", ["Can", None])
+def test_checkin_serving_belongs_to_the_latest_observation_after_removal(newer_first, serving):
+    state = empty_state(NOW - 10 * DAY)
+    merge(state, menu(beer(1), two_servings(2)), now=NOW - 5 * DAY)
+    latest = checkin(2, "gargoyle", days=0, serving=serving)
+    older = checkin(2, "gargoyle", days=4, serving="Draft")
+    observations = (latest, older) if newer_first else (older, latest)
+    merge(state, menu(beer(1)), venue_checkins(*observations, place="gargoyle"))
+    info = state.pairs["gargoyle"]["u:2"].info
+    assert info["checkin_at"] == iso(NOW)
+    assert info.get("serving") == serving

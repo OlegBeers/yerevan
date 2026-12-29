@@ -23,7 +23,7 @@ from taps.state import (
 )
 from taps.telegram import MAX_TEXT, Alerter, SendOutcome, send_message
 from taps.timeutil import iso
-from tests.helpers import fixture_json, fixture_text
+from tests.helpers import fixture_json, fixture_text, gargoyle_tab
 
 CONFIG_FIXTURES = Path(__file__).parent / "fixtures" / "config"   # frozen: never the live hand-edited files
 NOW = datetime(2026, 9, 24, 14, 17, tzinfo=timezone.utc)       # Thu 18:17 in Yerevan
@@ -71,7 +71,7 @@ EXTRA_LI = ('<li class="menu-item" id="beer"><div class="beer-details"><h5>'
 FIRST_LI = '<li class="menu-item" id="beer">'
 UNTAPPD_PAGES = {
     GARGOYLE: fixture_text("untappd/gargoyle_menu.html"),
-    GARGOYLE + "?menu_id=203568": fixture_text("untappd/gargoyle_menu_tab.html"),
+    GARGOYLE + "?menu_id=203568": gargoyle_tab(fixture_text("untappd/gargoyle_menu_tab.html")),
     BEATLES: BEATLES_HTML,
     "https://untappd.com/brewery/265165": fixture_text("untappd/dargett_brewery.html"),
     "https://untappd.com/v/craft-story/12281551": fixture_text("untappd/craftstory_checkins.html"),
@@ -3835,7 +3835,7 @@ def _site_row(world, place_id, beer_key):
 def test_a_beer_that_gains_a_bottle_serving_on_the_menu_is_no_event_and_shows_both_on_the_site(world):
     assert world.run(NOW) == 0
     pages = {**UNTAPPD_PAGES, GARGOYLE: _gargoyle_with_price("0.5L Draft", "1,800.00 AMD"),
-             GARGOYLE + "?menu_id=203568": _gargoyle_with_price("0.33L Bottle", "1,200.00 AMD")}
+             GARGOYLE + "?menu_id=203568": gargoyle_tab(_gargoyle_with_price("0.33L Bottle", "1,200.00 AMD"))}
     world.next_run(untappd=FakeUntappd(pages))
 
     assert world.run(NEXT_EVENING) == 0

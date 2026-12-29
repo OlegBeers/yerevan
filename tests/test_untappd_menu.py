@@ -8,7 +8,7 @@ from taps.config import Place
 from taps.fetch import FetchError
 from taps.model import Serving, Sighting
 from taps.sources.untappd_menu import SKIP_TAB_RE, MenuItem, fetch_menu, parse_menu_page
-from tests.helpers import fixture_text
+from tests.helpers import fixture_text, gargoyle_tab
 
 NOW = datetime(2026, 9, 24, 6, 17, tzinfo=timezone.utc)
 GARGOYLE = Place(id="gargoyle", name="Gargoyle Bar", kind="bar",
@@ -236,7 +236,7 @@ def test_fetch_unknown_shown_tab_fetches_every_beer_tab():
     client = FakeClient({
         GARGOYLE_URL: str(soup),
         GARGOYLE_URL + "?menu_id=203569": TAP_LIST,
-        GARGOYLE_URL + "?menu_id=203568": FOOD_TAB,
+        GARGOYLE_URL + "?menu_id=203568": gargoyle_tab(FOOD_TAB),
     })
     result = fetch_menu(client, GARGOYLE, NOW, {})
     assert client.urls == [GARGOYLE_URL, GARGOYLE_URL + "?menu_id=203569", GARGOYLE_URL + "?menu_id=203568"]
@@ -248,8 +248,8 @@ def test_fetch_zero_beers_is_empty():
     # The venue page shows a skipped tab (food), so both beer tabs are fetched; none lists a beer.
     client = FakeClient({
         GARGOYLE_URL: FOOD_TAB,
-        GARGOYLE_URL + "?menu_id=203569": FOOD_TAB,
-        GARGOYLE_URL + "?menu_id=203568": FOOD_TAB,
+        GARGOYLE_URL + "?menu_id=203569": gargoyle_tab(FOOD_TAB, "203569"),
+        GARGOYLE_URL + "?menu_id=203568": gargoyle_tab(FOOD_TAB),
     })
     result = fetch_menu(client, GARGOYLE, NOW, {})
     assert client.urls == [GARGOYLE_URL, GARGOYLE_URL + "?menu_id=203569", GARGOYLE_URL + "?menu_id=203568"]
@@ -262,8 +262,8 @@ def test_fetch_ignores_rows_of_a_skipped_shown_tab():
     soup.select_one('select.menu-selector option[value="250574"]')["selected"] = "TRUE"
     client = FakeClient({
         GARGOYLE_URL: str(soup),
-        GARGOYLE_URL + "?menu_id=203569": FOOD_TAB,
-        GARGOYLE_URL + "?menu_id=203568": FOOD_TAB,
+        GARGOYLE_URL + "?menu_id=203569": gargoyle_tab(FOOD_TAB, "203569"),
+        GARGOYLE_URL + "?menu_id=203568": gargoyle_tab(FOOD_TAB),
     })
     result = fetch_menu(client, GARGOYLE, NOW, {})
     assert client.urls == [GARGOYLE_URL, GARGOYLE_URL + "?menu_id=203569", GARGOYLE_URL + "?menu_id=203568"]
@@ -285,7 +285,7 @@ def test_fetch_error_fails_whole_menu(pages, kind):
 def test_fetch_beer_on_tap_and_in_bottles_is_one_sighting_with_both_servings():
     client = FakeClient({
         GARGOYLE_URL: with_prices(price_row("0.5L Draft", "1,800.00 AMD")),
-        GARGOYLE_URL + "?menu_id=203568": with_prices(price_row("0.33L Bottle", "1,200.00 AMD")),
+        GARGOYLE_URL + "?menu_id=203568": gargoyle_tab(with_prices(price_row("0.33L Bottle", "1,200.00 AMD"))),
     })
     result = fetch_menu(client, GARGOYLE, NOW, {})
     assert [s.beer_key for s in result.sightings] == ["u:5817007", "u:5817002", "u:4775604"]
@@ -309,14 +309,14 @@ def test_fetch_beer_in_two_sections_without_serving_details_stays_one_plain_serv
 
 def test_fetch_beer_in_two_sections_with_the_same_serving_stays_single():
     row = price_row("0.5L Draft", "1,800.00 AMD")
-    client = FakeClient({GARGOYLE_URL: with_prices(row), GARGOYLE_URL + "?menu_id=203568": with_prices(row)})
+    client = FakeClient({GARGOYLE_URL: with_prices(row), GARGOYLE_URL + "?menu_id=203568": gargoyle_tab(with_prices(row))})
     hell = fetch_menu(client, GARGOYLE, NOW, {}).sightings[0]
     assert (hell.container, hell.price_amd, hell.volume_ml, hell.servings) == ("draft", 1800, 500, ())
 
 
 def test_fetch_second_row_gives_the_serving_the_first_row_lacks():
     client = FakeClient({GARGOYLE_URL: TAP_LIST,
-                         GARGOYLE_URL + "?menu_id=203568": with_prices(price_row("0.33L Bottle", "1,200.00 AMD"))})
+                         GARGOYLE_URL + "?menu_id=203568": gargoyle_tab(with_prices(price_row("0.33L Bottle", "1,200.00 AMD")))})
     hell = fetch_menu(client, GARGOYLE, NOW, {}).sightings[0]
     assert (hell.container, hell.price_amd, hell.volume_ml, hell.servings) == ("bottle", 1200, 330, ())
 
@@ -441,3 +441,21 @@ def test_each_beer_uses_its_own_menu_timestamp_or_none_if_tabs_disagree():
     assert stamps == {"u:1": datetime(2026, 11, 27, 12, tzinfo=timezone.utc),
                       "u:2": datetime(2026, 12, 18, 12, tzinfo=timezone.utc), "u:3": None}
     assert result.menu_updated_at == stamps["u:2"]
+
+
+@pytest.mark.parametrize("bad", ["<html>Unavailable</html>", TAP_LIST,
+                                 gargoyle_tab(TAP_LIST.split('id="beer"')[0]), FOOD_TAB],
+                         ids=["missing", "duplicate", "truncated", "wrong-tab"])
+def test_bad_secondary_tab_cannot_replace_the_last_complete_menu(bad):
+    client = FakeClient({GARGOYLE_URL: TAP_LIST, GARGOYLE_URL + "?menu_id=203568": bad})
+    result = fetch_menu(client, GARGOYLE, NOW, {})
+    assert not result.ok and result.error == "incomplete" and not result.sightings
+
+
+@pytest.mark.parametrize("code, symbol, decimals", [("EUR", "€", 2), ("AMD", "֏", 0)])
+def test_separate_price_spans_in_one_pour_are_ambiguous(code, symbol, decimals):
+    from taps.config import CurrencyConfig
+    cur = CurrencyConfig(code=code, symbol=symbol, decimals=decimals, pattern=symbol)
+    html = with_prices(f'<div class="beer-prices"><p><span class="size">33cl Bottle</span>'
+                       f'<span class="price">5 {symbol}</span><span class="price">7 {symbol}</span></p></div>')
+    assert parse_menu_page(html, cur).items[0].servings == (Serving("bottle", None, 330),)

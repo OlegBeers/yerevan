@@ -18,7 +18,7 @@ BREWERY_HREF_RE = re.compile(r"^/w/[^/]+/(\d+)/?$")
 ABV_RE = re.compile(r"(\d+(?:\.\d+)?)\s*%\s*ABV", re.I)
 IBU_RE = re.compile(r"(\d+(?:\.\d+)?)\s*IBU", re.I)
 NUMBERING_RE = re.compile(r"^\d+\.\s+")   # "1. Hell" in numbered sections
-SECTION_COUNT_RE = re.compile(r"\s*\(\s*\d+\s*items?\s*\)$", re.I)
+SECTION_COUNT_RE = re.compile(r"\s*\(\s*(\d+)\s*items?\s*\)$", re.I)
 DRAFT_TAB_RE = re.compile(r"(?:beers?\s+)?on\s+tap|barril|grifos?", re.I)
 VOLUME_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ml|cl|l)\b")
 CONTAINER_RE = re.compile(r"\b(draft|draught|tap|barril|grifo|pinta|pint|teku|tulip|caña|cana|can|lata|latas|bottle|botella|botell[ií]n|keg)\b")
@@ -61,6 +61,7 @@ class MenuPage:
     active_menu_id: str | None    # tab shown on this page; None if unknown or single-menu venue
     updated_at: datetime | None
     items: list[MenuItem]
+    complete: bool
 
 
 def _text(tag: Tag | None) -> str:
@@ -115,7 +116,8 @@ def _parse_price_number(raw: str, decimals: int) -> int | float | None:
 
 
 def _serving_from_row(row: Tag, currency_re: re.Pattern[str], decimals: int, fallback: str | None) -> Serving:
-    price_text = _text(row.select_one("span.price"))
+    prices = row.select("span.price")
+    price_text = _text(prices[0]) if len(prices) == 1 else ""
     marker = currency_re.search(price_text)
     price = None
     if marker and (marker.start() == 0 or marker.end() == len(price_text)):
@@ -134,7 +136,7 @@ def _servings(li: Tag, currency: CurrencyConfig, fallback: str | None) -> tuple[
     if not rows:
         return ()
     currency_re = re.compile(currency.pattern, re.I)
-    matched = [p for p in rows if currency_re.search(_text(p.select_one("span.price")))]
+    matched = [p for p in rows if any(currency_re.search(_text(tag)) for tag in p.select("span.price"))]
     chosen = matched if matched else rows[:1]
     return tuple(_serving_from_row(p, currency_re, currency.decimals, fallback) for p in chosen)
 
@@ -181,11 +183,23 @@ def parse_menu_page(html: str, currency: CurrencyConfig = DEFAULT_CURRENCY) -> M
     tabs, active = _tabs(soup)
     draft_tab = currency.code == "EUR" and bool(DRAFT_TAB_RE.fullmatch(dict(tabs).get(active, "")))
     items = []
-    for sec in soup.select("div.menu-section"):
-        section = SECTION_COUNT_RE.sub("", _text(sec.select_one(".menu-section-header h4")))
+    sections = soup.select("div.menu-section")
+    complete = bool(sections)
+    for sec in sections:
+        header = _text(sec.select_one(".menu-section-header h4"))
+        section = SECTION_COUNT_RE.sub("", header)
+        count = SECTION_COUNT_RE.search(header)
+        rows = sec.select("li.menu-item")
+        if (count and int(count.group(1)) != len(rows)) or (not count and not rows):
+            complete = False
         fallback = _section_container(section, draft_tab)
-        items += [item for li in sec.select("li.menu-item") if (item := _item(li, section, currency, fallback))]
-    return MenuPage(tabs=tabs, active_menu_id=active, updated_at=_updated_at(soup), items=items)
+        for li in rows:
+            item = _item(li, section, currency, fallback)
+            if item:
+                items.append(item)
+            elif li.get("id") == "beer":
+                complete = False
+    return MenuPage(tabs=tabs, active_menu_id=active, updated_at=_updated_at(soup), items=items, complete=complete)
 
 
 def fetch_menu(client: UntappdClient, place: Place, now: datetime,
@@ -206,10 +220,13 @@ def fetch_menu(client: UntappdClient, place: Place, now: datetime,
         for menu_id, name in first.tabs:
             if SKIP_TAB_RE.search(name):
                 continue
-            if menu_id == first.active_menu_id:
-                pages.append((menu_id, first))
-            else:
-                pages.append((menu_id, parse_menu_page(client.get(f"{url}?menu_id={menu_id}"), currency)))
+            page = first if menu_id == first.active_menu_id else parse_menu_page(
+                client.get(f"{url}?menu_id={menu_id}"), currency)
+            if not page.complete or (page.active_menu_id is not None and page.active_menu_id != menu_id):
+                raise FetchError("incomplete")
+            pages.append((menu_id, page))
+        if not first.tabs and first.items and not first.complete:
+            raise FetchError("incomplete")
     except FetchError as e:
         return SourceResult(key=key, source="untappd_menu", ok=False, error=e.kind, place_id=place.id)
 
