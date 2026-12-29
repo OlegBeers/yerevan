@@ -106,9 +106,9 @@ def _top_styles(entries: list[CheckinLogEntry], beer_lookup: dict) -> list[dict]
     return [{"style": style, "checkins": n} for style, n in counts.most_common(TOP_N)]
 
 
-def _brewery_origin(entries: list[CheckinLogEntry], beer_lookup: dict) -> dict:
+def _brewery_origin(entries: list[CheckinLogEntry], beer_lookup: dict, local_country: str = "Armenia") -> dict:
     """Share of distinct breweries whose known country (spec: "the existing brewery country data",
-    i.e. the Untappd beer's own country) is Armenia vs. anything else; an unknown bucket for
+    i.e. the Untappd beer's own country) matches local_country vs. anything else; an unknown bucket for
     breweries with no beer of known country. A brewery's country is decided by majority vote across
     its own beers, in case two of its beers ever disagree."""
     breweries = {e.brewery for e in entries if e.brewery}
@@ -124,7 +124,7 @@ def _brewery_origin(entries: list[CheckinLogEntry], beer_lookup: dict) -> dict:
         countries = countries_by_brewery.get(brewery)
         if not countries:
             continue
-        if countries.most_common(1)[0][0] == "Armenia":
+        if countries.most_common(1)[0][0].strip().lower() == local_country.strip().lower():
             armenian += 1
         else:
             imported += 1
@@ -196,7 +196,7 @@ def _period_data(all_entries: list[CheckinLogEntry], period: str, now: datetime,
         "top_beers": _top_beers(entries, beer_lookup),
         "top_breweries": _top_breweries(entries),
         "top_styles": _top_styles(entries, beer_lookup),
-        "brewery_origin": _brewery_origin(entries, beer_lookup),
+        "brewery_origin": _brewery_origin(entries, beer_lookup, config.city.country),
         "new_beers": _new_beers(all_entries, entries, period, now, beer_lookup),
         "new_breweries": _new_breweries(all_entries, entries, period, now),
         "people": _leaderboard(entries),
@@ -206,12 +206,22 @@ def _period_data(all_entries: list[CheckinLogEntry], period: str, now: datetime,
 def build_stats_data(state: State, config: Config, checkin_log: list[CheckinLogEntry], now: datetime) -> dict:
     beer_lookup = _beer_lookup(state)
     first_record_at = min((e.time for e in checkin_log), default=None)
-    return {
+    data = {
         "generated_at": iso(now),
         "first_record_at": first_record_at,
         "periods": {p: _period_data(checkin_log, p, now, config, state, beer_lookup) for p in PERIODS},
     }
+    city = config.city
+    if city.id != "yerevan":
+        data["city"] = {
+            "id": city.id,
+            "timezone": city.timezone,
+            "languages": list(city.languages),
+            "i18n": {lang: dict(entries) for lang, entries in city.stats_i18n.items()},
+        }
+    return data
 
 
 def write_stats_data(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=None, separators=(",", ":")), encoding="utf-8")

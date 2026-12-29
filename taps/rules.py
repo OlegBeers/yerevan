@@ -9,14 +9,14 @@ from taps.corrections import Corrections
 from taps.model import SOURCE_KINDS, Serving, Sighting, SourceResult, strip_color, u_key, untappd_n_key, with_servings
 from taps.shop_filter import classify
 from taps.state import BeerRec, BreweryNewRec, PairRec, SourceRec, State, resolve_alias
-from taps.timeutil import age_days, iso, parse_iso, to_yerevan
+from taps.timeutil import age_days, iso, parse_iso, to_local
 
 CHECKIN_EVENT_DAYS = 7     # older check-ins are stored silently
 CHECKIN_KEEP_DAYS = 21     # older check-ins are ignored
 MANUAL_EVENT_DAYS = 3      # older manual entries are stored silently
 TRIP_REASONS = ("shrink", "mass_new", "list_mass_new")   # breaker trips; any other discard is a failure
 INFO_FIELDS = ("title", "name", "brewery", "style", "abv", "ibu", "rating", "price_amd", "volume_ml", "container",
-               "serving", "url", "shop_url", "logo", "country", "country_checked", "menu_id", "shop_item_id", "manual_id",
+               "url", "shop_url", "logo", "country", "country_checked", "menu_id", "shop_item_id", "manual_id",
                "manual_by", "manual_date")
 SERVING_FIELDS = ("container", "price_amd", "volume_ml")   # the first serving, as single-serving readers see it
 ITEM_BASE_FIELDS = ("title", "name", "url", "shop_url", "logo", "shop_item_id")   # which shop item a pair is shown as
@@ -180,7 +180,29 @@ class _Merger:
         elif result.full and result.place_id is not None:
             for key, pair in self.state.pairs.get(result.place_id, {}).items():
                 if pair.info.get("source") == result.source:
-                    pair.last_in_result = (result.place_id, key) in touched
+                    present = (result.place_id, key) in touched
+                    if result.source == "untappd_menu" and not present:
+                        self._remove_from_menu(pair, result, rec.last_ok)
+                    pair.last_in_result = present
+
+    def _remove_from_menu(self, pair: PairRec, result: SourceResult, last_ok: str | None) -> None:
+        if pair.event_at is not None and pair.notified_at is None:
+            pair.notified_at = "suppressed"
+        if "menu_removed_at" in pair.info:
+            return
+        if not pair.last_in_result and last_ok:
+            # Older state already confirmed absence but did not store the first removal.
+            pair.info["menu_removed_at"] = last_ok
+            return
+        # Never borrow the most recent timestamp of an unrelated tab. A missing
+        # or ambiguous origin leaves only the current successful read as evidence.
+        changed = result.menu_updated_at
+        if result.menu_tab_updates or pair.info.get("menu_id"):
+            tab = pair.info.get("menu_id") if pair.info.get("menu_updated_at") else None
+            changed = result.menu_tab_updates.get(tab)
+        if not changed or not parse_iso(pair.last_seen) < changed <= self.now:
+            changed = self.now
+        pair.info["menu_removed_at"] = iso(changed)
 
     def _per_beer(self, sightings: list[Sighting], partial: bool,
                   trusted: Callable[[Sighting], bool]) -> list[tuple[Sighting, str, dict | None, bool]]:
@@ -246,11 +268,14 @@ class _Merger:
             return False
         if s.at_home or age_days(s.seen_at, self.now) > CHECKIN_KEEP_DAYS:
             return True
-        return place.menu_is_authoritative and self._on_current_menu(place, key)
-
-    def _on_current_menu(self, place: Place, key: str) -> bool:
         rec = self.state.pairs.get(place.id, {}).get(key)
-        return rec is not None and rec.info.get("kind") == "menu" and rec.last_in_result
+        if rec and rec.info.get("source") == "untappd_menu" and not rec.last_in_result:
+            removed_at = rec.info.get("menu_removed_at")
+            if not removed_at:  # first run after upgrade may be check-ins only
+                menu = self.state.sources.get(f"untappd_menu:{place.id}")
+                removed_at = menu.last_ok if menu else None
+            return not removed_at or s.seen_at <= parse_iso(removed_at)
+        return bool(place.menu_is_authoritative and rec and rec.info.get("kind") == "menu" and rec.last_in_result)
 
     def _key(self, s: Sighting) -> str:
         key = resolve_alias(s.beer_key, self.corrections.aliases)
@@ -285,7 +310,14 @@ class _Merger:
             if refresh and s.in_stock is not None and (first or s.in_stock):   # one item in stock is enough
                 rec.in_stock = s.in_stock
         owner = rec.info.get("kind")
-        if owner is None or _rank(s.kind) >= _rank(owner):
+        # Only a successful menu read can mark a beer as removed. A subsequent check-in
+        # can then show it as a sighting without inheriting the old menu's price.
+        removed = s.kind == "checkin" and rec.info.get("source") == "untappd_menu" and not rec.last_in_result
+        if removed:
+            for name in (*SERVING_FIELDS, "servings", "menu_id", "menu_updated_at", "serving", "checkin_at",
+                         "menu_removed_at"):
+                rec.info.pop(name, None)
+        if removed or owner is None or _rank(s.kind) >= _rank(owner):
             self._update_info(rec, s, key, refresh, table, base)
         elif s.kind == "manual" and owner == "checkin":
             _refresh_board_servings(rec, s)
@@ -307,13 +339,26 @@ class _Merger:
         if not refresh:   # a partial Beer City resighting of a known item: seen again, but not re-trusted
             return
         old_checkin = rec.info.get("checkin_at")
+        if s.source == "untappd_menu":
+            # A complete menu replaces its pours. Never attach yesterday's pint price to today's bottle.
+            for field_name in (*SERVING_FIELDS, "menu_id", "serving", "checkin_at", "menu_removed_at"):
+                rec.info.pop(field_name, None)
+            if s.menu_updated_at is None:
+                rec.info.pop("menu_updated_at", None)
+            else:
+                rec.info["menu_updated_at"] = iso(s.menu_updated_at)
         rec.info.update({f: getattr(s, f) for f in INFO_FIELDS
                          if getattr(s, f) is not None and (base or f not in ITEM_BASE_FIELDS)})
         if table is not None:
             rec.info["items"] = table
         rec.info.update(source=s.source, kind=s.kind)
         if s.kind == "checkin":
-            rec.info["checkin_at"] = iso(max(s.seen_at, parse_iso(old_checkin)) if old_checkin else s.seen_at)
+            if old_checkin is None or s.seen_at > parse_iso(old_checkin):
+                rec.info["checkin_at"] = iso(s.seen_at)
+                if s.serving is None:
+                    rec.info.pop("serving", None)
+                else:
+                    rec.info["serving"] = s.serving
             self._backfill_checkin(rec, key)
         else:   # a check-in brings no serving data: it must not wipe the list a board gave
             _set_servings(rec.info, s)
@@ -347,9 +392,9 @@ class _Merger:
     def _suppressed(self, s: Sighting, place: Place, nk: str | None) -> bool:
         if s.kind == "manual":
             manual_date = date.fromisoformat(s.manual_date)
-            if manual_date < to_yerevan(parse_iso(self.state.started_at)).date():
+            if manual_date < to_local(parse_iso(self.state.started_at), self.config.city.tz).date():
                 return True   # predates this state generation: likely already announced before it was lost
-            days = (to_yerevan(self.now).date() - manual_date).days
+            days = (to_local(self.now, self.config.city.tz).date() - manual_date).days
             announced = any(m in self.state.announced_manual for m in s.manual_ids or (s.manual_id,))
             if announced or days > MANUAL_EVENT_DAYS:
                 return True

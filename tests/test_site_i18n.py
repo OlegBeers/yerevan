@@ -62,30 +62,40 @@ def _function_body(js, header):
 
 def test_russian_and_english_dictionaries_have_exactly_the_same_keys():
     dictionaries = _dictionaries()
-    assert list(dictionaries) == ["ru", "en"]
-    ru, en = dictionaries["ru"], dictionaries["en"]
+    assert list(dictionaries) == ["ru", "en", "es"]
+    ru, en, es = dictionaries["ru"], dictionaries["en"], dictionaries["es"]
     assert set(ru) - set(en) == set(), "keys missing from English"
     assert set(en) - set(ru) == set(), "keys missing from Russian"
+    assert set(ru) - set(es) == set(), "keys missing from Spanish"
+    assert set(es) - set(ru) == set(), "extra keys in Spanish"
     assert len(ru) > 60
 
 
 def test_placeholders_and_plural_forms_agree_between_the_languages():
-    ru, en = _dictionaries()["ru"], _dictionaries()["en"]
+    dicts = _dictionaries()
+    ru, en, es = dicts["ru"], dicts["en"], dicts["es"]
     for key in ru:
-        assert isinstance(ru[key], dict) == isinstance(en[key], dict), key
+        assert isinstance(ru[key], dict) == isinstance(en[key], dict) == isinstance(es[key], dict), key
         if isinstance(ru[key], dict):
             assert set(ru[key]) == {"one", "few", "many"}, key   # Russian: 1 день, 2 дня, 5 дней
             assert set(en[key]) == {"one", "other"}, key         # English: 1 day, 2 days
+            assert set(es[key]) == {"one", "other"}, key         # Spanish: 1 día, 2 días
         else:
             assert set(PLACEHOLDER.findall(ru[key])) == set(PLACEHOLDER.findall(en[key])), key
+            assert set(PLACEHOLDER.findall(ru[key])) == set(PLACEHOLDER.findall(es[key])), key
 
 
 def test_english_texts_are_translated_and_free_of_cyrillic():
-    ru, en = _dictionaries()["ru"], _dictionaries()["en"]
+    dicts = _dictionaries()
+    ru, en, es = dicts["ru"], dicts["en"], dicts["es"]
     for key, value in en.items():
         assert not any(CYRILLIC.search(text) for text in _texts(value)), key
         if key not in SAME_IN_BOTH_LANGUAGES:
             assert value != ru[key], f"{key} is not translated"
+    for key, value in es.items():
+        assert not any(CYRILLIC.search(text) for text in _texts(value)), key
+        if key not in SAME_IN_BOTH_LANGUAGES:
+            assert value != ru[key], f"{key} is not translated in es"
 
 
 def test_russian_dictionary_keeps_the_wording_the_page_has_always_had():
@@ -173,11 +183,12 @@ def test_language_switch_is_a_pair_of_toggle_buttons_in_the_header():
     group = header.find(class_="lang")
     assert group["role"] == "group" and group["data-i18n-aria-label"] == "lang.label" and group["aria-label"]
     buttons = group.find_all("button")
-    assert [b["data-lang"] for b in buttons] == ["ru", "en"]
-    assert [b.get_text() for b in buttons] == ["RU", "EN"]
+    assert [b["data-lang"] for b in buttons] == ["ru", "en", "es"]
+    assert [b.get_text() for b in buttons] == ["RU", "EN", "ES"]
     assert all(b["type"] == "button" for b in buttons)
-    assert [b["aria-pressed"] for b in buttons] == ["true", "false"]   # the markup is Russian until the script says otherwise
-    assert [b["title"] for b in buttons] == ["Русский", "English"]
+    assert [b["aria-pressed"] for b in buttons] == ["true", "false", "false"]
+    assert [b.has_attr("hidden") for b in buttons] == [False, False, True]
+    assert [b["title"] for b in buttons] == ["Русский", "English", "Español"]
 
 
 def test_the_switch_is_small_and_takes_its_colours_from_the_theme_tokens():
@@ -193,9 +204,9 @@ def test_language_is_the_url_choice_then_the_saved_one_then_the_browsers():
     fn = _function_body(js, r"function initialLang\(\)")
     assert 'new URLSearchParams(location.search).get("lang")' in fn
     assert fn.index("URLSearchParams") < fn.index("localStorage.getItem") < fn.index("navigator.language")
-    assert "LANGS.includes(" in fn                       # only a language the page has, never an arbitrary string
-    assert re.search(r'if \(LANGS\.includes\(asked\)\) \{ saveLang\(asked\);', fn)   # ?lang=... is saved as well
-    assert re.search(r'navigator\.language.*split\("-"\)\[0\] === "ru" \? "ru" : "en"', fn)   # ru, ru-RU -> ru; else en
+    assert "const allowed = cityLanguages();" in fn                       # only a language the page has, never an arbitrary string
+    assert re.search(r'if \(allowed\.includes\(asked\)\) \{ saveLang\(asked\);', fn)   # ?lang=... is saved as well
+    assert 'allowed.includes(nav) ? nav' in fn and 'allowed.includes("en")' in fn
 
 
 def test_local_storage_is_only_touched_inside_try_catch():

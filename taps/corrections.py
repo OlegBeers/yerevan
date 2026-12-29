@@ -33,7 +33,7 @@ class ManualEntry:
     style: str | None = None
     abv: float | None = None
     ibu: int | None = None
-    price_amd: int | None = None
+    price_amd: int | float | None = None
 
 
 @dataclass(frozen=True)
@@ -117,7 +117,8 @@ def _beer_key(value: Any) -> str:
     raise _Skip(f"{value!r} — не ключ пива, нужно u:<число из адреса на Untappd> или n:<название>")
 
 
-def _sighting(entry: Any, place_ids: Collection[str], brewery_aliases: Mapping[str, str]) -> ManualEntry:
+def _sighting(entry: Any, place_ids: Collection[str], brewery_aliases: Mapping[str, str],
+              decimals: int) -> ManualEntry:
     entry = _fields(entry, SIGHTING_FIELDS)
     place = _place(entry, place_ids)
     by = _text(entry.get("by"), "by")
@@ -146,6 +147,8 @@ def _sighting(entry: Any, place_ids: Collection[str], brewery_aliases: Mapping[s
     if abv is not None and (type(abv) not in (int, float) or not 0 <= abv < 100):
         raise _Skip(f"abv {abv!r}: нужна крепость числом, например 5.5")
     for name, value in (("ibu", ibu), ("price", price)):
+        if name == "price" and decimals and type(value) is float and 0 < value < float("inf") and round(value, decimals) == value:
+            continue
         if value is not None and (type(value) is not int or value <= 0):
             raise _Skip(f"{name} {value!r}: нужно целое число")
     return ManualEntry(f"{place}|{day.isoformat()}|{by}", place, brewery, beer, untappd, by, day,
@@ -216,7 +219,7 @@ def _parse_all(section: str, items: Iterable[Any], parse: Callable[[Any], Any], 
     return out
 
 
-def parse_corrections(raw: dict, place_ids: Collection[str]) -> tuple[Corrections, list[str]]:
+def parse_corrections(raw: dict, place_ids: Collection[str], decimals: int = 0) -> tuple[Corrections, list[str]]:
     """Skips bad entries and reports them. Raises ValueError when the file structure itself is broken."""
     if not isinstance(raw, dict):
         raise ValueError(f"ожидался словарь разделов {', '.join(LIST_SECTIONS + MAP_SECTIONS)}")
@@ -235,7 +238,7 @@ def parse_corrections(raw: dict, place_ids: Collection[str]) -> tuple[Correction
     same_as = {key: untappd_id for key, untappd_id, _ in same_as_entries}
     same_as_names = {key: names for key, _, names in same_as_entries if names != (None, None)}
     corrections = Corrections(
-        sightings=tuple(_parse_all("sightings", s["sightings"], lambda e: _sighting(e, place_ids, brewery_aliases), errors)),
+        sightings=tuple(_parse_all("sightings", s["sightings"], lambda e: _sighting(e, place_ids, brewery_aliases, decimals), errors)),
         hide=frozenset(_parse_all("hide", s["hide"], lambda e: _hide(e, place_ids), errors)),
         same_as=same_as, same_as_names=same_as_names,
         aliases=dict(_parse_all("aliases", s["aliases"].items(), _alias, errors)),
@@ -253,12 +256,13 @@ def _problem(e: Exception) -> str:
     return str(e)
 
 
-def load_corrections(path: Path, snapshot: dict | None, place_ids: Collection[str]) -> CorrectionsLoad:
+def load_corrections(path: Path, snapshot: dict | None, place_ids: Collection[str],
+                     decimals: int = 0) -> CorrectionsLoad:
     """A missing or empty file is empty corrections. An unreadable file falls back to the snapshot."""
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
         raw = {} if raw is None else _jsonable(raw)
-        corrections, errors = parse_corrections(raw, place_ids)
+        corrections, errors = parse_corrections(raw, place_ids, decimals)
         return CorrectionsLoad(corrections=corrections, raw=raw, errors=errors, used_snapshot=False)
     except FileNotFoundError:
         return CorrectionsLoad(corrections=Corrections(), raw={}, errors=[], used_snapshot=False)
@@ -268,7 +272,7 @@ def load_corrections(path: Path, snapshot: dict | None, place_ids: Collection[st
         error = f"corrections.yaml не читается ({problem}), а удачной версии в state.json нет: прогон остановлен до исправления файла"
         return CorrectionsLoad(corrections=None, raw=None, errors=[error], used_snapshot=False)
     try:
-        corrections, errors = parse_corrections(snapshot, place_ids)
+        corrections, errors = parse_corrections(snapshot, place_ids, decimals)
     except ValueError as e:
         error = (f"corrections.yaml не читается ({problem}), снимок в state.json тоже не читается ({e}): "
                  "прогон остановлен до исправления файла")

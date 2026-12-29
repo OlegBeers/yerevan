@@ -4,14 +4,15 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import quote, urlencode
+from zoneinfo import ZoneInfo
 
-from taps.config import Config, Place
+from taps.config import CityConfig, Config, Place
 from taps.model import SOURCE_KINDS, style_family
 from taps.sources.manual import MANUAL_KEEP_DAYS
-from taps.sources.untappd_checkins import is_yerevan_city
+from taps.sources.untappd_checkins import is_target_city
 from taps.state import MARKERS, VENUE_KEEP_DAYS, PairRec, ShopMatchRec, State
 from taps.style_guess import guess_style
-from taps.timeutil import age_days, iso, parse_iso, to_yerevan, yerevan_date
+from taps.timeutil import YEREVAN, age_days, iso, local_date, parse_iso, to_local
 
 CHECKIN_KEEP_DAYS = 21   # same window as rules.CHECKIN_KEEP_DAYS
 NEW_DAYS = 7             # 🆕/⭐ badges live this long after the event was sent
@@ -21,6 +22,7 @@ INFO_FIELDS = ("brewery", "style", "abv", "ibu", "rating", "price_amd", "volume_
 
 MATCH_VIA_ORDER = {"search": 0, "local": 1, "manual": 2}   # review page: least trustworthy first
 YANDEX_MAPS = "https://yandex.com/maps/"
+GOOGLE_MAPS_SEARCH = "https://www.google.com/maps/search/"
 
 UNTAPPD_BEER_RE = re.compile(r"untappd\.com/(?:b/[^/?#]+|beer)/(\d+)")
 GLASS_BOTTLE_RE = re.compile(r" g b$")   # Yerevan City appends "G/B" to titles; the key normalizer leaves "g b"
@@ -42,46 +44,48 @@ def _latest(values) -> str | None:
     return max(values, key=parse_iso) if values else None
 
 
-def _location(name: str, addresses: list[str], map_url: str | None = None) -> dict:
-    """Where a place is, for the site: its address text and a Yandex Maps search for it. A single address is
-    searched as such (z=16 zooms it in to street level; Yandex ignores z for a list of results); no address on
-    file, or several branches, is searched by name, which lists every branch."""
+def _location(name: str, addresses: list[str], map_url: str | None = None,
+              city: CityConfig | None = None) -> dict:
+    """Where a place is, for the site: its address text and a maps search for it."""
     where = addresses[0] if len(addresses) == 1 else name
-    query = urlencode({"text": f"Ереван, {where}", "z": 16}, quote_via=quote)
-    return {"address": ", ".join(addresses) or None, "map_url": map_url or f"{YANDEX_MAPS}?{query}"}
+    if map_url:
+        return {"address": ", ".join(addresses) or None, "map_url": map_url}
+    prefix = city.maps_query_prefix if city else "Ереван"
+    if city is not None and city.maps_provider == "google":
+        query = urlencode({"api": 1, "query": f"{where}, {prefix}"}, quote_via=quote)
+        return {"address": ", ".join(addresses) or None, "map_url": f"{GOOGLE_MAPS_SEARCH}?{query}"}
+    query = urlencode({"text": f"{prefix}, {where}", "z": 16}, quote_via=quote)
+    return {"address": ", ".join(addresses) or None, "map_url": f"{YANDEX_MAPS}?{query}"}
 
 
-def _place(place: Place, state: State, now: datetime) -> dict:
+def _place(place: Place, state: State, now: datetime, city: CityConfig | None = None) -> dict:
     recs = [state.sources[k] for k in place.source_keys() if k in state.sources]  # never create records
     last_ok = _latest(r.last_ok for r in recs)
-    failing = any(r.fail_streak > 0 for r in recs)
-    failing_days = 0
-    if failing:
-        failing_days = max(0, int(age_days(parse_iso(last_ok or state.started_at), now)))
+    failed = [r for r in recs if r.fail_streak > 0]
+    # A fresh check-in does not reset the time since a failed menu was last read.
+    failing_days = max([0] + [int(age_days(parse_iso(r.last_ok or state.started_at), now)) for r in failed])
     venue = state.venues.get(str(place.venue_id)) if place.venue_id is not None else None
     return {
         "id": place.id, "name": place.name, "kind": place.kind, "section": _section(place),
         "last_ok": last_ok, "menu_updated_at": _latest(r.menu_updated_at for r in recs),
-        "failing": failing, "failing_days": failing_days,
+        "failing": bool(failed), "failing_days": failing_days,
         "logo": venue.logo if venue else None,
         "verified": venue.verified if venue else False,
         "untappd_url": venue.url if venue else None,
-        **_location(place.name, place.addresses, place.map_url),
+        **_location(place.name, place.addresses, place.map_url, city),
     }
 
 
 def _venues(state: State, config: Config, now: datetime) -> list[dict]:
     """v1.1 "Все места" tab: every venue seen in check-ins with at least one in the last 30 days.
     A venue already in places.yaml (enabled or disabled) never appears as untracked. A place not in
-    places.yaml is shown only once its city is known to be Yerevan (city check, §4; I-3): a foreign
-    venue, one in another Armenian city, or one not yet checked stays hidden -- the project's scope
-    is Yerevan, not Armenia."""
+    places.yaml is shown only once its city matches config.city."""
     tracked = {p.venue_id: p.id for p in config.places.values() if p.venue_id is not None}
     out = []
     for vid_str, rec in state.venues.items():
         vid = int(vid_str)
         if vid not in tracked:
-            if vid in config.known_venue_ids or not is_yerevan_city(rec.city):
+            if vid in config.known_venue_ids or not is_target_city(rec.city, config.city, rec.country):
                 continue
         recent = [c for c in rec.checkins if age_days(parse_iso(c["at"]), now) <= VENUE_KEEP_DAYS]
         if not recent:
@@ -92,21 +96,21 @@ def _venues(state: State, config: Config, now: datetime) -> list[dict]:
             "venue_id": vid, "name": rec.name, "url": rec.url, "logo": rec.logo, "verified": rec.verified,
             "checkins_30d": len(recent), "last_checkin": max(c["at"] for c in recent),
             "tracked": vid in tracked, "place_id": tracked.get(vid),
-            **_location(name, addresses),
+            **_location(name, addresses, city=config.city),
         })
     out.sort(key=lambda v: (-v["checkins_30d"], v["name"]))
     return out
 
 
-def _days_ago(day: str, now: datetime) -> int:
-    return (to_yerevan(now).date() - date.fromisoformat(day)).days
+def _days_ago(day: str, now: datetime, tz: ZoneInfo = YEREVAN) -> int:
+    return (to_local(now, tz).date() - date.fromisoformat(day)).days
 
 
 def _kind(rec: PairRec) -> str | None:
     return rec.info.get("kind") or SOURCE_KINDS.get(rec.info.get("source"))
 
 
-def _visible(place: Place, rec: PairRec, kind: str, state: State, now: datetime) -> bool:
+def _visible(place: Place, rec: PairRec, kind: str, state: State, now: datetime, tz: ZoneInfo = YEREVAN) -> bool:
     info = rec.info
     if info.get("hidden"):
         return False
@@ -126,13 +130,15 @@ def _visible(place: Place, rec: PairRec, kind: str, state: State, now: datetime)
         return bool(at) and age_days(parse_iso(at), now) <= CHECKIN_KEEP_DAYS
     if kind == "manual":
         day = info.get("manual_date")
-        return rec.last_in_result and bool(day) and 0 <= _days_ago(day, now) <= MANUAL_KEEP_DAYS
+        return rec.last_in_result and bool(day) and 0 <= _days_ago(day, now, tz) <= MANUAL_KEEP_DAYS
     return False
 
 
-def _is_new(rec: PairRec, now: datetime) -> bool:
-    n = rec.notified_at
-    return n is not None and n not in MARKERS and age_days(parse_iso(n), now) <= NEW_DAYS
+def _is_new(rec: PairRec, now: datetime, telegram_enabled: bool) -> bool:
+    n = rec.notified_at if telegram_enabled else rec.event_at
+    if rec.notified_at in MARKERS:
+        return False
+    return n is not None and age_days(parse_iso(n), now) <= NEW_DAYS
 
 
 def _active_match(state: State, key: str, kind: str) -> ShopMatchRec | None:
@@ -167,9 +173,10 @@ def _shop_name(info: dict, key: str) -> str:
 
 
 def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: ShopMatchRec | None,
-         blocked: bool, state: State) -> dict:
+         blocked: bool, state: State, city: CityConfig) -> dict:
+    tz = city.tz
     info = rec.info
-    new = _is_new(rec, now)
+    new = _is_new(rec, now, city.telegram_enabled)
     # v1.2 beer identity: a shop/menu/manual pair matched to Untappd carries the canonical name/
     # brewery separately (info["u_name"]/["u_brewery"], set by run.py's apply_shop_matches) -- only
     # the site display prefers them; the digest and rules.py keep using the shop's own text.
@@ -177,6 +184,8 @@ def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: 
            "group_key": _group_key(key, info),
            "name": info.get("u_name") or _shop_name(info, key)}
     row.update({f: info.get(f) for f in INFO_FIELDS})
+    if info.get("source") == "untappd_menu" and info.get("menu_updated_at"):
+        row["menu_updated_at"] = info["menu_updated_at"]
     # No Untappd behind a shop/menu beer: its own name may state the style. Shown as inferred and kept out of the
     # pair (the digest reads info["style"]); an Untappd style, matched or not, always wins.
     if row["style"] is None and match is None and kind in ("shop", "menu") and not key.startswith("u:") \
@@ -202,9 +211,9 @@ def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: 
     row.update({
         "badge": kind,
         "source": info.get("source"),
-        "since": yerevan_date(parse_iso(rec.first_seen)),
-        "since_at": iso(parse_iso(rec.first_seen)),   # full UTC timestamp: the site shows the Yerevan clock time and sorts by it
-        "seen_days_ago": _days_ago(yerevan_date(parse_iso(info["checkin_at"])), now) if kind == "checkin" else None,
+        "since": local_date(parse_iso(rec.first_seen), tz),
+        "since_at": iso(parse_iso(rec.first_seen)),   # full UTC timestamp: the site shows the local clock time and sorts by it
+        "seen_days_ago": _days_ago(local_date(parse_iso(info["checkin_at"]), tz), now, tz) if kind == "checkin" else None,
         "new": new,
         "star": new and rec.star,
         "by": info.get("manual_by") if kind == "manual" else None,
@@ -232,25 +241,42 @@ def _matches_order(m: dict) -> tuple:
 
 
 def build_site_data(state: State, config: Config, now: datetime) -> dict:
+    city = config.city
+    tz = city.tz
     rows, matches = [], []
     for place in config.places.values():
         for key, rec in state.pairs.get(place.id, {}).items():
             kind = _kind(rec)
-            if kind and _visible(place, rec, kind, state, now):
+            if kind and _visible(place, rec, kind, state, now, tz):
                 match = _active_match(state, key, kind)
-                rows.append(_row(place, key, rec, kind, now, match, _is_blocked(state, key), state))
+                rows.append(_row(place, key, rec, kind, now, match, _is_blocked(state, key), state, city))
                 if match:
                     matches.append(_match_entry(place, key, rec, match))
-    return {
+    data = {
         "generated_at": iso(now),
         "started_at": state.started_at,
         "hot_rating": config.settings.hot_rating,
-        "places": [_place(p, state, now) for p in config.places.values()],
+        "places": [_place(p, state, now, city) for p in config.places.values()],
         "rows": rows,
         "venues": _venues(state, config, now),
         "matches": sorted(matches, key=_matches_order),
     }
+    if city.id != "yerevan":
+        data["city"] = {
+            "id": city.id,
+            "timezone": city.timezone,
+            "currency": {
+                "code": city.currency.code,
+                "symbol": city.currency.symbol,
+                "decimals": city.currency.decimals,
+            },
+            "maps_provider": city.maps_provider,
+            "languages": list(city.languages),
+            "i18n": {lang: dict(entries) for lang, entries in city.i18n.items()},
+        }
+    return data
 
 
 def write_site_data(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=None, separators=(",", ":")), encoding="utf-8")

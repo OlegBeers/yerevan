@@ -15,6 +15,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time as clock, timedelta
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
+from zoneinfo import ZoneInfo
+
+import yaml
 
 from taps.breaker import STALE_DAYS
 from taps.checkin_log import load_checkin_log, record_checkins, save_checkin_log
@@ -42,7 +45,7 @@ from taps.sources.sas import fetch_sas
 from taps.sources.untappd_beer import parse_beer_page
 from taps.sources.untappd_brewery import fetch_brewery_checkins, fetch_brewery_list
 from taps.sources.untappd_checkins import (
-    fetch_venue_checkins, is_armenia_location, is_yerevan_city, parse_venue_location, parse_venue_meta,
+    fetch_venue_checkins, is_target_city, is_target_country, parse_venue_location, parse_venue_meta,
 )
 from taps.sources.untappd_menu import fetch_menu
 from taps.sources.untappd_search import (
@@ -54,7 +57,7 @@ from taps.state import (
     save_state,
 )
 from taps.telegram import MAX_TEXT, Alerter, SendOutcome, delete_message, edit_message, get_updates, send_message
-from taps.timeutil import YEREVAN, age_days, iso, parse_iso, to_yerevan, utcnow, yerevan_date
+from taps.timeutil import YEREVAN, age_days, iso, local_date, parse_iso, to_local, utcnow
 
 STATE_FILE = "state.json"
 FATAL_FILE = ".taps-fatal"   # dedup marker for fatal alerts when no state.json can be trusted; not committed
@@ -132,25 +135,25 @@ def _maybe_dump_debug(result: SourceResult, client: UntappdClient) -> None:
         dump_debug_html(result.key, client)
 
 
-def _yerevan_date_gap(then_iso: str, now: datetime) -> int:
-    """Whole Yerevan calendar days between an iso timestamp and now. Deliberately not age_days'
+def _yerevan_date_gap(then_iso: str, now: datetime, tz: ZoneInfo = YEREVAN) -> int:
+    """Whole local calendar days between an iso timestamp and now. Deliberately not age_days'
     fractional/continuous comparison: a run's exact time of day jitters (GitHub Actions cron does not
     fire at the exact second), so two runs 47h50m apart can straddle two calendar-day boundaries while
     still reading under a fractional "2.0 days" threshold -- silently stretching a "read every Nth day"
     cadence past its intended gap."""
-    return (date.fromisoformat(yerevan_date(now)) - date.fromisoformat(yerevan_date(parse_iso(then_iso)))).days
+    return (date.fromisoformat(local_date(now, tz)) - date.fromisoformat(local_date(parse_iso(then_iso), tz))).days
 
 
-def _checkin_source_due(state: State, key: str, now: datetime) -> bool:
+def _checkin_source_due(state: State, key: str, now: datetime, tz: ZoneInfo = YEREVAN) -> bool:
     """Phase 2b: a check-in source (untappd_checkins/untappd_brewery) is read every run while active;
     once quiet (its newest check-in unchanged for QUIET_DAYS -- rules.py's _update_checkin_schedule),
     it is read only every QUIET_READ_EVERY days, to save budget for busier places."""
     rec = state.sources.get(key)
     if rec is None or rec.quiet_since is None:
         return True
-    if _yerevan_date_gap(rec.quiet_since, now) < QUIET_DAYS:
+    if _yerevan_date_gap(rec.quiet_since, now, tz) < QUIET_DAYS:
         return True
-    return rec.last_ok is None or _yerevan_date_gap(rec.last_ok, now) >= QUIET_READ_EVERY
+    return rec.last_ok is None or _yerevan_date_gap(rec.last_ok, now, tz) >= QUIET_READ_EVERY
 
 
 def collect_untappd(state: State, config: Config, corrections: Corrections, now: datetime, deps: Deps,
@@ -158,8 +161,9 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
     """Menus -> brewery check-ins -> venue check-ins -> 1-2 brewery lists -> city check for a few
     discovered venues (v1.1, §4) -> bar beer pages -> shop beer pages -> shop search -> shop
     refresh -> country beer pages (v1.3 owner priority: bars, then shops, then countries, within the
-    limited daily page budget); at most once per 20 h."""
-    if not untappd_due(state.untappd, now):
+    limited daily page budget); at most once per local day."""
+    tz = config.city.tz
+    if not untappd_due(state.untappd, now, tz):
         return [], None
     ba = corrections.brewery_aliases
     places = list(config.places.values())
@@ -167,13 +171,13 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
     cursor = state.untappd.brewery_list_cursor
     picked = [lists[(cursor + i) % len(lists)] for i in range(min(LISTS_PER_RUN, len(lists)))]
     jobs: list[tuple[str, str | None, Callable[[UntappdClient], SourceResult]]] = [
-        *[(f"untappd_menu:{p.id}", p.id, lambda c, p=p: fetch_menu(c, p, now, ba))
+        *[(f"untappd_menu:{p.id}", p.id, lambda c, p=p: fetch_menu(c, p, now, ba, currency=config.city.currency))
           for p in places if "untappd_menu" in p.sources],
         *[(f"untappd_brewery:{b.brewery_id}", None, lambda c, b=b: fetch_brewery_checkins(c, b, config, now, ba))
-          for b in config.breweries if _checkin_source_due(state, f"untappd_brewery:{b.brewery_id}", now)],
+          for b in config.breweries if _checkin_source_due(state, f"untappd_brewery:{b.brewery_id}", now, tz)],
         *[(f"untappd_checkins:{p.id}", p.id, lambda c, p=p: fetch_venue_checkins(c, p, config, now, ba))
           for p in places if "untappd_checkins" in p.sources
-          and _checkin_source_due(state, f"untappd_checkins:{p.id}", now)],
+          and _checkin_source_due(state, f"untappd_checkins:{p.id}", now, tz)],
         *[(f"untappd_brewery_list:{b.brewery_id}", None, lambda c, b=b: fetch_brewery_list(c, b, now))
           for b in picked],
     ]
@@ -185,8 +189,12 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
         return [], None
     alerter.resolve("untappd:browser")
     try:
-        daily_pages = config.settings.effective_daily_pages(yerevan_date(now))   # owner's temporary boost, if active
-        client = UntappdClient(state.untappd, daily_pages, now, fetch_page, sleep=deps.sleep)
+        today = local_date(now, tz)
+        daily_pages = config.settings.effective_daily_pages(today)   # owner's temporary boost, if active
+        client = UntappdClient(state.untappd, daily_pages, now, fetch_page, sleep=deps.sleep, tz=tz)
+        if not config.city.telegram_enabled:
+            # Menu and compact check-ins share a venue page. Reuse only within this collection.
+            client.venue_cache = {}
         # once blocked, the sources themselves return error "blocked" without spending pages
         results = []
         for key, place_id, job in jobs:
@@ -197,7 +205,7 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
         # check-ins (above) already got the full budget; only the lower-priority tiers below yield.
         client.daily_pages = max(daily_pages - TOPUP_MAX_PAGES, 0)
         discover_venue_locations(state, config, client, now)   # v1.1 city check, same client/budget
-        search_limit = config.settings.effective_search_per_run(yerevan_date(now), SHOP_SEARCH_CANDIDATES_PER_RUN)
+        search_limit = config.settings.effective_search_per_run(today, SHOP_SEARCH_CANDIDATES_PER_RUN)
         fetch_beer_page_tiers(state, config, client, now, search_limit)
     finally:
         close()
@@ -227,11 +235,11 @@ def _beer_pages_pending(state: State, config: Config, now: datetime) -> bool:
                 or _shop_match_refresh_candidates(state, now) or _country_beer_page_candidates(state, now))
 
 
-def _topup_due(untappd: UntappdRec, now: datetime) -> bool:
+def _topup_due(untappd: UntappdRec, now: datetime, tz: ZoneInfo = YEREVAN) -> bool:
     """Phase 2a: due only on a run after today's regular collection already happened (collect_untappd
     above already covers "not yet attempted today"), and only once per day itself."""
-    today = yerevan_date(now)
-    if untappd.last_attempt is None or yerevan_date(parse_iso(untappd.last_attempt)) != today:
+    today = local_date(now, tz)
+    if untappd.last_attempt is None or local_date(parse_iso(untappd.last_attempt), tz) != today:
         return False
     return untappd.topup_date != today
 
@@ -266,13 +274,15 @@ def collect_untappd_topup(state: State, config: Config, corrections: Corrections
     whatever budget is left on the beer-page tiers (same selection and per-tier caps as the morning, so
     a boosted day can read another batch) to clear the backlog of beers without Untappd details. The
     rest of the daily pass (menus, check-ins, brewery lists, city checks, shop search) stays morning-only."""
-    if not _topup_due(state.untappd, now):
+    tz = config.city.tz
+    if not _topup_due(state.untappd, now, tz):
         return [], None
-    state.untappd.topup_date = yerevan_date(now)
+    today = local_date(now, tz)
+    state.untappd.topup_date = today
     jobs = _overflowed_checkin_jobs(state, config, corrections, now)
     if not jobs and not _beer_pages_pending(state, config, now):
         return [], None
-    daily_pages = config.settings.effective_daily_pages(yerevan_date(now))
+    daily_pages = config.settings.effective_daily_pages(today)
     if state.untappd.pages_today >= daily_pages:   # the morning run already spent today's whole budget
         return [], None
     try:
@@ -283,7 +293,7 @@ def collect_untappd_topup(state: State, config: Config, corrections: Corrections
         return [], None
     alerter.resolve("untappd:browser")
     try:
-        client = UntappdClient(state.untappd, daily_pages, now, fetch_page, sleep=deps.sleep)
+        client = UntappdClient(state.untappd, daily_pages, now, fetch_page, sleep=deps.sleep, tz=tz)
         results = []
         for key, place_id, job in jobs:
             result = _guard(key, place_id, lambda: job(client))
@@ -295,9 +305,9 @@ def collect_untappd_topup(state: State, config: Config, corrections: Corrections
     return [r for r in results if r.error != "budget"], client
 
 
-def _beercity_full(state: State, place_id: str, now: datetime) -> bool:
+def _beercity_full(state: State, place_id: str, now: datetime, tz: ZoneInfo = YEREVAN) -> bool:
     rec = state.sources.get(f"beercity:{place_id}")
-    return rec is None or rec.last_full is None or yerevan_date(parse_iso(rec.last_full)) != yerevan_date(now)
+    return rec is None or rec.last_full is None or local_date(parse_iso(rec.last_full), tz) != local_date(now, tz)
 
 
 def _items_to_reread(state: State, place_id: str) -> set[str]:
@@ -384,9 +394,9 @@ def discover_venue_locations(state: State, config: Config, client: UntappdClient
         except FetchError:
             break
         try:
-            loc = parse_venue_location(html)
+            loc = parse_venue_location(html, config.city)
             rec.city = loc["locality"] if loc else None
-            rec.country = "Armenia" if is_armenia_location(loc) else (loc["country"] if loc else None)
+            rec.country = config.city.country if is_target_country(loc, config.city) else (loc["country"] if loc else None)
             meta = parse_venue_meta(html)
             if meta is not None:
                 rec.logo, rec.verified = meta["logo"], meta["verified"]
@@ -1027,28 +1037,30 @@ def monthly_alerts(alerter: Alerter, outcome: SendOutcome) -> None:
 
 # --- v1.1: weekly admin report of untracked venues seen in check-ins ---------
 
-def _week_start(now: datetime) -> str:
-    local = to_yerevan(now).date()
+def _week_start(now: datetime, tz: ZoneInfo = YEREVAN) -> str:
+    local = to_local(now, tz).date()
     return (local - timedelta(days=local.weekday())).isoformat()
 
 
 def _discovery_period(config: Config, now: datetime) -> str:
-    """The Yerevan date identifying the current report period: the day itself while the owner's
+    """The local date identifying the current report period: the day itself while the owner's
     temporary daily-cadence window (discovery_daily_until) is active, otherwise the Monday of the
     week -- compared against state.discovery.last_report_date to decide "already reported"."""
-    today = yerevan_date(now)
+    tz = config.city.tz
+    today = local_date(now, tz)
     if config.settings.discovery_daily_active(today):
         return today
-    return _week_start(now)
+    return _week_start(now, tz)
 
 
 def _discovery_due(state: State, config: Config, now: datetime) -> bool:
-    local = to_yerevan(now)
-    if config.settings.discovery_daily_active(yerevan_date(now)):
-        due_since = datetime(local.year, local.month, local.day, DISCOVERY_HOUR, tzinfo=YEREVAN)
+    tz = config.city.tz
+    local = to_local(now, tz)
+    if config.settings.discovery_daily_active(local_date(now, tz)):
+        due_since = datetime(local.year, local.month, local.day, DISCOVERY_HOUR, tzinfo=tz)
     else:
         monday = local.date() - timedelta(days=local.weekday())
-        due_since = datetime(monday.year, monday.month, monday.day, DISCOVERY_HOUR, tzinfo=YEREVAN)
+        due_since = datetime(monday.year, monday.month, monday.day, DISCOVERY_HOUR, tzinfo=tz)
     if local < due_since:
         return False
     return state.discovery.last_report_date != _discovery_period(config, now)
@@ -1078,7 +1090,7 @@ def build_discovery_report(state: State, config: Config, now: datetime) -> tuple
     candidates = []
     for vid_str, rec in state.venues.items():
         vid = int(vid_str)
-        if vid in config.known_venue_ids or vid in reported or not is_yerevan_city(rec.city):
+        if vid in config.known_venue_ids or vid in reported or not is_target_city(rec.city, config.city, rec.country):
             continue
         recent = [c for c in rec.checkins if age_days(parse_iso(c["at"]), now) <= VENUE_KEEP_DAYS]
         if len(recent) >= DISCOVERY_MIN_CHECKINS:
@@ -1091,7 +1103,7 @@ def build_discovery_report(state: State, config: Config, now: datetime) -> tuple
     lines: list[str] = []
     included: list[int] = []
     for vid, rec, recent in candidates[:DISCOVERY_MAX_VENUES]:
-        last = to_yerevan(parse_iso(max(c["at"] for c in recent))).strftime("%d.%m")
+        last = to_local(parse_iso(max(c["at"] for c in recent)), config.city.tz).strftime("%d.%m")
         line = f"• {html.escape(rec.name)} — {_checkins_ru(len(recent))}, последний {last} — {html.escape(rec.url)}"
         omitted = len(candidates) - len(lines) - 1
         tail = f"\n…и ещё {omitted}" if omitted else ""
@@ -1176,16 +1188,32 @@ def _fatal_untracked(repo: Path, text: str, send: Callable[[str], SendOutcome]) 
     path.write_text(digest + "\n", encoding="utf-8")
 
 
+def _telegram_enabled(repo: Path) -> bool:
+    """Read only city.telegram_enabled from places.yaml; defaults to True when missing or unreadable."""
+    try:
+        root = yaml.safe_load((repo / "places.yaml").read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, yaml.YAMLError):
+        return True
+    city = root.get("city") if isinstance(root, dict) else None
+    if isinstance(city, dict) and city.get("telegram_enabled") is False:
+        return False
+    return True
+
+
 def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: bool = False,
         no_digest: bool = False) -> int:
     """0 done; 1 git pull/push failed (nothing sent); 2 cannot run (settings, config, state, corrections)."""
-    needed = () if dry_run else ADMIN_ENV_KEYS if no_digest else ENV_KEYS
+    telegram_enabled = _telegram_enabled(repo)
+    needed = () if dry_run or not telegram_enabled else ADMIN_ENV_KEYS if no_digest else ENV_KEYS
     missing = [k for k in needed if not env.get(k)]
     if missing:
         print(f"не заданы переменные окружения: {', '.join(missing)}", file=sys.stderr)
         return 2
 
     def to_admin(text: str) -> SendOutcome:
+        if not telegram_enabled:
+            print(text, file=sys.stderr)
+            return SendOutcome("sent")
         return deps.send(env["TELEGRAM_BOT_TOKEN"], env["TELEGRAM_ADMIN_CHAT_ID"], text)
 
     def fatal(text: str, code: int, state: State | None = None) -> int:
@@ -1209,6 +1237,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
             return fatal(str(e), 2)
         except GitError as e:
             return fatal(f"git pull не прошёл: {e}", 1)
+        telegram_enabled = telegram_enabled and _telegram_enabled(repo)
     try:   # first: a broken places.yaml or corrections.yaml then dedups its alert through state.alerts
         state = load_state(repo / STATE_FILE, now)
     except ValueError as e:
@@ -1217,7 +1246,8 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         config = load_config(repo / "places.yaml")
     except ConfigError as e:
         return fatal(str(e), 2, state)
-    load = load_corrections(repo / "corrections.yaml", state.corrections_snapshot, set(config.places))
+    load = load_corrections(repo / "corrections.yaml", state.corrections_snapshot, set(config.places),
+                            config.city.currency.decimals)
     if load.corrections is None:
         return fatal(load.errors[0], 2, state)
     corrections = load.corrections
@@ -1231,27 +1261,31 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
     merge_places(state, {old: p.id for p in config.places.values() for old in p.merged_from})
     apply_same_as(state, corrections, now)   # v1.2 beer identity: manual override, wins over local/search
     match_shop_beers_locally(state, now)     # v1.2 beer identity: zero-page match, before search
-    if not UNTAPPD_HOURS[0] <= to_yerevan(now).time() < UNTAPPD_HOURS[1]:
+    tz = config.city.tz
+    # Allow the initial site-only baseline before the first daytime schedule.
+    first_site_run = not config.city.telegram_enabled and state.untappd.last_attempt is None
+    if not first_site_run and not UNTAPPD_HOURS[0] <= to_local(now, tz).time() < UNTAPPD_HOURS[1]:
         # a GitHub cron that fires hours late lands at night: it must not spend the day's Untappd budget
         untappd_results, client = [], None
-    elif untappd_due(state.untappd, now):
+    elif untappd_due(state.untappd, now, tz):
         untappd_results, client = collect_untappd(state, config, corrections, now, deps, alerter)
     else:   # Phase 2a: already collected today -- consider a small evening top-up instead
         untappd_results, client = collect_untappd_topup(state, config, corrections, now, deps, alerter)
     results = [*untappd_results, *collect_shops(state, config, corrections, now, deps.http),
                manual_result(corrections, config, now)]
     record_venues(state, results, now, config.known_venue_ids)
-    # Phase 1: the check-in log (data/checkins.json) -- Armenian venues only (our places, plus any
-    # discovered venue the city check has confirmed is in Armenia), opted-out usernames purged.
+    # Phase 1: the check-in log (data/checkins.json) -- local-city venues only (our places, plus any
+    # discovered venue the city check has confirmed is in the configured country), opted-out usernames purged.
     # Non-essential to the core run: a load/merge failure alerts and leaves the file untouched (never
     # overwritten with an empty result) rather than risk losing the accumulated log.
-    armenia_venue_ids = config.known_venue_ids | {
-        int(vid) for vid, rec in state.venues.items() if rec.country == "Armenia"}
+    local_venue_ids = config.known_venue_ids | {
+        int(vid) for vid, rec in state.venues.items() if rec.country == config.city.country
+        and (config.city.id == "yerevan" or is_target_city(rec.city, config.city, rec.country))}
     checkin_log = None
     try:
         checkin_log = record_checkins(load_checkin_log(repo / CHECKINS_FILE),
                                       [c for r in results for c in r.checkins],
-                                      armenia_venue_ids, corrections.hide_users, now)
+                                      local_venue_ids, corrections.hide_users, now)
     except Exception as e:
         alerter.alert("checkins:load", f"data/checkins.json не читается: {type(e).__name__}: {e}",
                       dedupe_by_key=True)
@@ -1275,23 +1309,23 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
             alerter.resolve("stats:build")
 
     polled_ok = True   # getUpdates outcome this run; False (a failure) blocks deletion below regardless of replies
-    if not dry_run and not no_digest:
+    if not dry_run and not no_digest and telegram_enabled:
         polled_ok = track_digest_replies(state, env, deps)
 
-    drop_stale_events(state, now)
+    drop_stale_events(state, now, tz)
     digest = None
-    if not no_digest and (dry_run or is_due(state, config.settings, now)):
-        digest = build_digest(state, config, config.settings, now)
-    if no_digest and not dry_run and is_due(state, config.settings, now):
+    if telegram_enabled and not no_digest and (dry_run or is_due(state, config.settings, now, tz)):
+        digest = build_digest(state, config, config.settings, now, tz)
+    if telegram_enabled and no_digest and not dry_run and is_due(state, config.settings, now, tz):
         # `send-digest` announces these rows after the deploy: the site shows them as new already
         announced = copy.deepcopy(state)
-        preview = build_digest(announced, config, config.settings, now)
+        preview = build_digest(announced, config, config.settings, now, tz)
         if preview:
-            mark_sent(announced, preview, now)
+            mark_sent(announced, preview, now, tz)
             write_site_data(repo / SITE_DATA, build_site_data(announced, config, now))
     if dry_run:   # the digest that would go out now, ignoring the time gate; nothing saved or sent
         print(digest.html if digest else "нет сводки")
-        month = month_pending(state, now)
+        month = month_pending(state, now, tz) if telegram_enabled else None
         monthly = build_monthly(state, config, checkin_log or [], month) if month else None
         if monthly:
             print(f"\n{monthly}")
@@ -1302,7 +1336,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         return 0
 
     discovery_msg = None
-    if _discovery_due(state, config, now):
+    if telegram_enabled and _discovery_due(state, config, now):
         built = build_discovery_report(state, config, now)
         if built is not None:
             discovery_msg, venue_ids = built
@@ -1310,7 +1344,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         state.discovery.last_report_date = _discovery_period(config, now)
 
     # Spec §7: the sent mark is pushed before sending, so a failed push sends nothing.
-    mark = mark_sent(state, digest, now) if digest else None
+    mark = mark_sent(state, digest, now, tz) if digest else None
     if not _save_push(repo, state, deps, f"state {iso(now)}", checkin_log):
         return 1
     pushed = state.to_dict()
@@ -1395,6 +1429,8 @@ def send_digest(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps) -
     """CLI: the digest half of a run, for after the site is deployed (`run --no-digest` came first): reply
     tracking, the due check, the sent mark, the send, deleting the unreplied previous digest.
     0 done (or nothing due); 1 git failed / an admin alert did not arrive; 2 cannot run."""
+    if not _telegram_enabled(repo):
+        return 0
     missing = [k for k in ENV_KEYS if not env.get(k)]
     if missing:
         print(f"не заданы переменные окружения: {', '.join(missing)}", file=sys.stderr)
@@ -1410,14 +1446,18 @@ def send_digest(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps) -
         print(str(e), file=sys.stderr)
         return 2
 
+    if not config.city.telegram_enabled:
+        return 0
+
     def to_admin(text: str) -> SendOutcome:
         return deps.send(env["TELEGRAM_BOT_TOKEN"], env["TELEGRAM_ADMIN_CHAT_ID"], text)
 
+    tz = config.city.tz
     alerter = Alerter(state)
     polled_ok = track_digest_replies(state, env, deps)
-    drop_stale_events(state, now)
-    digest = build_digest(state, config, config.settings, now) if is_due(state, config.settings, now) else None
-    month = monthly_due(state, now)
+    drop_stale_events(state, now, tz)
+    digest = build_digest(state, config, config.settings, now, tz) if is_due(state, config.settings, now, tz) else None
+    month = monthly_due(state, now, tz)
     monthly = None
     if month:
         try:
@@ -1425,7 +1465,7 @@ def send_digest(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps) -
         except Exception as e:   # non-essential: the daily digest must not depend on it
             print(f"итоги месяца не собраны: {type(e).__name__}: {e}", file=sys.stderr)
     monthly_to_admin = state.digest.sent_count < config.settings.preview_digests   # same preview rule as the digest
-    mark = mark_sent(state, digest, now) if digest else None
+    mark = mark_sent(state, digest, now, tz) if digest else None
     if not _save_push(repo, state, deps, f"state {iso(now)}: сводка"):   # the mark is pushed before sending
         return 1
     pushed = state.to_dict()
@@ -1467,6 +1507,8 @@ def edit_last_digest(repo: Path, message_id: int | None, env: Mapping[str, str],
     """CLI: edit today's already-sent digest message in place to the current text format -- no new
     message, no notification. Read-only: never writes state.json, never commits.
     0 done (edit accepted); 1 the edit was rejected or its outcome is unknown; 2 cannot run."""
+    if not _telegram_enabled(repo):
+        return 2
     missing = [k for k in ENV_KEYS if not env.get(k)]
     if missing:
         print(f"не заданы переменные окружения: {', '.join(missing)}", file=sys.stderr)

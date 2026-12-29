@@ -1,9 +1,10 @@
 """places.yaml loader: places, breweries and settings."""
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, time
 from pathlib import Path
 from typing import Any, Mapping
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import yaml
 
@@ -26,7 +27,43 @@ PLACE_FIELDS = ("id", "name", "kind", "sources", "enabled", "brewery_id", "brewe
 BREWERY_FIELDS = ("id", "name", "brewery_id", "slug", "list_enabled")
 SETTINGS_FIELDS = ("preview_digests", "digest_time", "digest_max_lines", "hot_rating", "untappd_daily_pages",
                    "boost_until", "boost_daily_pages", "boost_search_per_run", "discovery_daily_until")
+CURRENCY_FIELDS = ("code", "symbol", "decimals", "pattern")
+CITY_FIELDS = ("id", "timezone", "country", "country_codes", "country_suffixes", "city_markers", "currency",
+               "maps_provider", "maps_query_prefix", "languages", "telegram_enabled", "i18n", "stats_i18n")
+MAPS_PROVIDERS = ("yandex", "google")
+SUPPORTED_LANGUAGES = ("ru", "en", "es")
+GOOGLE_MAPS_PREFIXES = ("https://www.google.com/maps/", "https://maps.google.com/", "https://maps.app.goo.gl/")
+YANDEX_MAPS_PREFIXES = ("https://yandex.com/maps/", "https://yandex.ru/maps/")
 _REQUIRED = object()
+
+
+@dataclass(frozen=True)
+class CurrencyConfig:
+    code: str = "AMD"
+    symbol: str = "֏"
+    decimals: int = 0
+    pattern: str = r"AMD|֏|դր\.?"
+
+
+@dataclass(frozen=True)
+class CityConfig:
+    id: str = "yerevan"
+    timezone: str = "Asia/Yerevan"
+    country: str = "Armenia"
+    country_codes: tuple[str, ...] = ("armenia", "am")
+    country_suffixes: tuple[str, ...] = ("armenia", "հայաստան")
+    city_markers: tuple[str, ...] = ("yerevan", "ереван", "երևան")
+    currency: CurrencyConfig = field(default_factory=CurrencyConfig)
+    maps_provider: str = "yandex"
+    maps_query_prefix: str = "Ереван"
+    languages: tuple[str, ...] = ("ru", "en")
+    telegram_enabled: bool = True
+    i18n: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
+    stats_i18n: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
+
+    @property
+    def tz(self) -> ZoneInfo:
+        return ZoneInfo(self.timezone)
 
 
 class ConfigError(Exception):
@@ -151,6 +188,7 @@ class Config:
     breweries: tuple[Brewery, ...]
     settings: Settings
     known_venue_ids: frozenset[int] = frozenset()   # every place's venue id, enabled or disabled (v1.1 discovery)
+    city: CityConfig = field(default_factory=CityConfig)
 
     def place_by_venue(self, venue_id: int) -> Place | None:
         return next((p for p in self.places.values() if venue_id in p.venue_ids), None)
@@ -160,9 +198,14 @@ def _fail(where: str, msg: str) -> ConfigError:
     return ConfigError(f"places.yaml, {where}: {msg}")
 
 
-def _map_url(d: dict, where: str) -> str | None:
+def _map_url(d: dict, where: str, city: CityConfig | None = None) -> str | None:
     url = _get(d, "map_url", str, where, None)
-    if url is not None and not url.startswith(("https://yandex.com/maps/", "https://yandex.ru/maps/")):
+    if url is None:
+        return None
+    if city is not None and city.maps_provider == "google":
+        if not url.startswith(GOOGLE_MAPS_PREFIXES):
+            raise _fail(where, f"map_url {url!r}: нужна ссылка вида https://www.google.com/maps/...")
+    elif not url.startswith(YANDEX_MAPS_PREFIXES):
         raise _fail(where, f"map_url {url!r}: нужна ссылка вида https://yandex.com/maps/...")
     return url
 
@@ -218,7 +261,7 @@ def _sources(raw: Any, where: str) -> dict[str, dict[str, Any]]:
     return sources
 
 
-def _place(raw: Any, n: int) -> Place:
+def _place(raw: Any, n: int, city: CityConfig | None = None) -> Place:
     where = f"places, запись {n + 1}"
     d = _mapping(raw, where, PLACE_FIELDS)
     pid = _get(d, "id", str, where)
@@ -245,7 +288,7 @@ def _place(raw: Any, n: int) -> Place:
         untappd_venue_id=_get(d, "untappd_venue_id", int, where, None),
         merged_from=tuple(merged_from),
         address=_get(d, "address", str, where, None),
-        map_url=_map_url(d, where),
+        map_url=_map_url(d, where, city),
         short_name=_get(d, "short_name", str, where, None),
     )
 
@@ -312,13 +355,96 @@ def _check_unique(ids: list[str], what: str) -> None:
         raise _fail(what, f"повторяется id: {', '.join(dup)}")
 
 
+def _str_tuple(d: Mapping, key: str, where: str, default: tuple[str, ...]) -> tuple[str, ...]:
+    raw = d.get(key)
+    if raw is None:
+        return default
+    if not isinstance(raw, list) or not all(isinstance(v, str) and v for v in raw):
+        raise _fail(where, f"неверное значение {key}: ожидался список непустых строк")
+    return tuple(raw)
+
+
+def _i18n_map(raw: Any, where: str) -> dict[str, dict[str, str]]:
+    if raw is None:
+        return {}
+    d = _mapping(raw, where)
+    out: dict[str, dict[str, str]] = {}
+    for lang, table in d.items():
+        if lang not in SUPPORTED_LANGUAGES:
+            raise _fail(where, f"неизвестный язык {lang!r}, есть: {', '.join(SUPPORTED_LANGUAGES)}")
+        entries = _mapping(table, f"{where}.{lang}")
+        for k, v in entries.items():
+            if not isinstance(k, str) or not isinstance(v, str):
+                raise _fail(f"{where}.{lang}", f"ключ и значение должны быть строками: {k!r}: {v!r}")
+        out[lang] = dict(entries)
+    return out
+
+
+def _currency(raw: Any) -> CurrencyConfig:
+    cur = CurrencyConfig()
+    if raw is None:
+        return cur
+    d = _mapping(raw, "city.currency", CURRENCY_FIELDS)
+    decimals = _get(d, "decimals", int, "city.currency", cur.decimals)
+    if decimals < 0:
+        raise _fail("city.currency", f"decimals должен быть >= 0, получено {decimals!r}")
+    pattern = _get(d, "pattern", str, "city.currency", cur.pattern)
+    try:
+        re.compile(pattern)
+    except re.error as e:
+        raise _fail("city.currency", f"неверный pattern {pattern!r}: {e}") from e
+    return CurrencyConfig(
+        code=_get(d, "code", str, "city.currency", cur.code),
+        symbol=_get(d, "symbol", str, "city.currency", cur.symbol),
+        decimals=decimals,
+        pattern=pattern,
+    )
+
+
+def _city(raw: Any) -> CityConfig:
+    c = CityConfig()
+    if not raw:
+        return c
+    d = _mapping(raw, "city", CITY_FIELDS)
+    cid = _get(d, "id", str, "city", c.id)
+    if not ID_RE.fullmatch(cid):
+        raise _fail("city", f"id {cid!r}: только строчная латиница, цифры и дефис")
+    timezone = _get(d, "timezone", str, "city", c.timezone)
+    try:
+        ZoneInfo(timezone)
+    except (ZoneInfoNotFoundError, ValueError) as e:
+        raise _fail("city", f"неизвестный timezone {timezone!r}") from e
+    maps_provider = _get(d, "maps_provider", str, "city", c.maps_provider)
+    if maps_provider not in MAPS_PROVIDERS:
+        raise _fail("city", f"maps_provider {maps_provider!r}, должно быть одно из: {', '.join(MAPS_PROVIDERS)}")
+    languages = _str_tuple(d, "languages", "city", c.languages)
+    if not languages or any(lang not in SUPPORTED_LANGUAGES for lang in languages):
+        raise _fail("city", f"languages {languages!r}: нужен непустой список из {', '.join(SUPPORTED_LANGUAGES)}")
+    return CityConfig(
+        id=cid,
+        timezone=timezone,
+        country=_get(d, "country", str, "city", c.country),
+        country_codes=_str_tuple(d, "country_codes", "city", c.country_codes),
+        country_suffixes=_str_tuple(d, "country_suffixes", "city", c.country_suffixes),
+        city_markers=_str_tuple(d, "city_markers", "city", c.city_markers),
+        currency=_currency(d.get("currency")),
+        maps_provider=maps_provider,
+        maps_query_prefix=_get(d, "maps_query_prefix", str, "city", c.maps_query_prefix),
+        languages=languages,
+        telegram_enabled=_get(d, "telegram_enabled", bool, "city", c.telegram_enabled),
+        i18n=_i18n_map(d.get("i18n"), "city.i18n"),
+        stats_i18n=_i18n_map(d.get("stats_i18n"), "city.stats_i18n"),
+    )
+
+
 def load_config(path: Path) -> Config:
     try:
         root = yaml.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as e:
         raise ConfigError(f"не удалось прочитать {path}: {e}") from e
-    root = _mapping(root, "весь файл", ("places", "breweries", "settings"))
-    places = [_place(raw, n) for n, raw in enumerate(_list(root, "places", required=True))]
+    root = _mapping(root, "весь файл", ("places", "breweries", "settings", "city"))
+    city = _city(root.get("city") or {})
+    places = [_place(raw, n, city) for n, raw in enumerate(_list(root, "places", required=True))]
     breweries = tuple(_brewery(raw, n) for n, raw in enumerate(_list(root, "breweries", required=False)))
     _check_unique([p.id for p in places], "places")
     _check_unique([b.id for b in breweries], "breweries")
@@ -327,4 +453,5 @@ def load_config(path: Path) -> Config:
         breweries=breweries,
         settings=_settings(root.get("settings") or {}),
         known_venue_ids=frozenset(vid for p in places for vid in p.venue_ids),
+        city=city,
     )

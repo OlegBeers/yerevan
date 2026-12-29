@@ -71,7 +71,8 @@
   }
   .lang button::after { content: ""; position: absolute; inset: -9px -3px; }
   .lang button:first-child { border-radius: 999px 0 0 999px; }
-  .lang button:last-child { border-radius: 0 999px 999px 0; margin-left: -1px; }
+  .lang button:last-child, .lang button.is-last { border-radius: 0 999px 999px 0; margin-left: -1px; }
+  .lang button.is-mid { border-radius: 0; margin-left: -1px; }
   .lang button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .lang button[aria-pressed="true"], .lang button:focus-visible { z-index: 1; }
   .sub { margin: var(--s2) 0 var(--s4); color: var(--muted); }
@@ -135,6 +136,7 @@
           <div class="lang" role="group" aria-label="Язык" data-i18n-aria-label="lang.label">
             <button type="button" data-lang="ru" aria-pressed="true" title="Русский">RU</button>
             <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+            <button type="button" data-lang="es" aria-pressed="false" title="Español" hidden>ES</button>
           </div>
         </div>
       </div>
@@ -183,6 +185,7 @@
   </main>
   <footer>
     <p id="footnote"></p>
+    <p id="coverage" data-i18n="coverage"></p>
   </footer>
 </div>
 <script>
@@ -237,7 +240,8 @@ const I18N = {
     "people.beers": "{n} сортов",
     "people.venues": "{n} мест",
     "people.note": "Не хотите быть в рейтинге? Скройте профиль в Untappd или напишите @oleg_sorokin — уберём.",
-    "footnote": "По нашим наблюдениям: бот видит последние ~25 чекинов на странице бара при каждом чтении; данные копятся с {date}.",
+    "footnote": "В журнале есть отметки с {date}.",
+    "coverage": "Учитываем только видимые чекины с именем пользователя и местом. Короткие списки без имён в статистику не попадают.",
     "error.load": "Не удалось загрузить статистику. Обновите страницу через минуту.",
   },
   en: {
@@ -287,31 +291,103 @@ const I18N = {
     "people.beers": "{n} beers",
     "people.venues": "{n} venues",
     "people.note": "Don't want to be listed? Make your Untappd profile private, or message @oleg_sorokin to be removed.",
-    "footnote": "Based on what we can see: the bot reads only the ~25 most recent check-ins on a bar's page each time; data has been collected since {date}.",
+    "footnote": "The earliest check-in in the current log is from {date}.",
+    "coverage": "Only visible check-ins with a username and a venue count. Short lists without usernames are excluded.",
     "error.load": "Could not load the stats. Please refresh the page in a minute.",
+  },
+  es: {
+    "title": "Estadísticas — Ereván de grifo",
+    "title.h1": "Estadísticas",
+    "meta.description": "El pulso de la escena cervecera: bares, cervezas y ranking por check-ins de Untappd",
+    "sub": "El pulso de la escena cervecera, según check-ins de Untappd",
+    "back": "← Lista de cervezas",
+    "lang.label": "Idioma",
+    "tabs.label": "Sección",
+    "tab.bars": "Bares",
+    "tab.beer": "Cerveza",
+    "tab.people": "Gente",
+    "periods.label": "Periodo",
+    "period.30d": "30 días",
+    "period.90d": "90 días",
+    "period.all": "todo",
+    "summary.checkins": "check-ins",
+    "summary.people": "personas",
+    "summary.venues": "locales",
+    "summary.beers": "cervezas",
+    "summary.breweries": "cerveceras",
+    "summary.avg_rating": "nota media",
+    "summary.avg_rating.none": "sin datos",
+    "bars.intro": "Bares y cerveceras ordenados por check-ins en el periodo.",
+    "bars.empty": "No hubo check-ins en este periodo.",
+    "venue.visitors": "{n} personas",
+    "venue.rating": "nota {rating}",
+    "venue.top_beer": "más registrada: {name}",
+    "beer.top_title": "Top cervezas",
+    "brewery.top_title": "Top cerveceras",
+    "style.top_title": "Estilos",
+    "origin.title": "Locales vs importadas",
+    "origin.armenian": "locales",
+    "origin.imported": "importadas",
+    "origin.unknown": "desconocido",
+    "new.beers_title": "Nuevas cervezas en el periodo",
+    "new.breweries_title": "Nuevas cerveceras en el periodo",
+    "new.empty": "Nada nuevo en este periodo.",
+    "unknown.style": "estilo desconocido",
+    "unknown.beer": "cerveza desconocida",
+    "unknown.brewery": "cervecera desconocida",
+    "checkins.count": "{n} check-ins",
+    "people.title": "Ranking de check-ins",
+    "people.empty": "Nadie ha llegado a 3 check-ins en este periodo.",
+    "people.checkins": "{n} check-ins",
+    "people.beers": "{n} cervezas",
+    "people.venues": "{n} locales",
+    "people.note": "¿No quieres aparecer en el ranking? Haz privado tu perfil de Untappd o escribe a @oleg_sorokin para quitarte.",
+    "footnote": "El primer check-in del registro actual es del {date}.",
+    "coverage": "Solo contamos los check-ins visibles con usuario y local. Las listas breves sin nombres de usuario quedan fuera.",
+    "error.load": "No se pudieron cargar las estadísticas. Actualiza la página en un minuto.",
   },
 };
 const LANGS = Object.keys(I18N);
 const ui = { data: null, lang: "ru", section: "bars", period: "30d", failed: false };
 const $ = (id) => document.getElementById(id);
 
+const initialCity = JSON.parse(document.body.dataset.city || "null");
 const t = (key, vars) => {
-  const text = I18N[ui.lang][key];
+  const city = ui.data?.city || initialCity;
+  const over = city?.i18n?.[ui.lang];
+  const text = (over && Object.prototype.hasOwnProperty.call(over, key)) ? over[key] : I18N[ui.lang][key];
   return vars ? text.replace(/\{(\w+)\}/g, (_, name) => vars[name]) : text;
 };
+function langKey() {
+  const city = ui.data?.city || initialCity;
+  return city?.id ? `${city.id}.lang` : LANG_KEY;
+}
 function saveLang(lang) {
-  try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* storage blocked: lasts until reload */ }
+  try { localStorage.setItem(langKey(), lang); } catch (err) { /* storage blocked: lasts until reload */ }
+}
+function cityLanguages() {
+  const city = ui.data?.city || initialCity;
+  return LANGS.filter((lang) => (city?.languages || ["ru", "en"]).includes(lang));
 }
 function initialLang() {
+  const allowed = cityLanguages();
   const asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
-  if (LANGS.includes(asked)) { saveLang(asked); return asked; }
+  if (allowed.includes(asked)) { saveLang(asked); return asked; }
   try {
-    const saved = localStorage.getItem(LANG_KEY);
-    if (LANGS.includes(saved)) return saved;
+    const saved = localStorage.getItem(langKey());
+    if (allowed.includes(saved)) return saved;
   } catch (err) { /* storage blocked */ }
-  return (navigator.language || "").toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
+  const nav = (navigator.language || "").toLowerCase().split("-")[0];
+  return allowed.includes(nav) ? nav : allowed.includes("en") ? "en" : allowed[0];
 }
 function applyLang() {
+  const allowed = cityLanguages();
+  for (const b of document.querySelectorAll(".lang button")) {
+    const index = allowed.indexOf(b.dataset.lang);
+    b.hidden = index < 0;
+    b.classList.toggle("is-last", index === allowed.length - 1);
+    b.classList.toggle("is-mid", index > 0 && index < allowed.length - 1);
+  }
   document.documentElement.lang = ui.lang;
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
   for (const attr of ["aria-label", "content"]) {
@@ -328,7 +404,7 @@ function setLang(lang) {
   if (url.searchParams.has("lang")) { url.searchParams.set("lang", lang); history.replaceState(null, "", url); }
 }
 
-const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+let fmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 function fullDate(iso) {
   const d = new Date(iso);
   if (isNaN(d)) return "";
@@ -460,6 +536,17 @@ function showLoadError() {
   $("bars-list").replaceChildren(el("p", { class: "empty" }, t("error.load")));
 }
 
+function applyCity() {
+  const city = ui.data && ui.data.city;
+  if (city) {
+    if (city.timezone) {
+      fmt = new Intl.DateTimeFormat("en-GB", { timeZone: city.timezone, year: "numeric", month: "2-digit", day: "2-digit" });
+    }
+    ui.lang = initialLang();
+  }
+  applyLang();
+}
+
 async function load() {
   try {
     const res = await fetch("./stats.json", { cache: "no-store" });
@@ -473,6 +560,7 @@ async function load() {
     showLoadError();
     return;
   }
+  applyCity();
   renderAll();
 }
 

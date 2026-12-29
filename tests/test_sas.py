@@ -123,7 +123,10 @@ def item_url(section, item_id):
 
 def renumber(html, prefix):
     """Prefix every product id in the page, so a copy of a real page acts as a page of other items."""
-    return re.sub(r"(/en/catalog/[a-z_]+/)(\d+)/", lambda m: f"{m.group(1)}{prefix}{m.group(2)}/", html)
+    html = re.sub(r"(/en/catalog/[a-z_]+/)(\d+)/", lambda m: f"{m.group(1)}{prefix}{m.group(2)}/", html)
+    if int(prefix) > 1:
+        html = re.sub(r'(class="pagination__link active" href="[^"]+)"', rf'\g<1>?offset={(int(prefix)-1)*24}"', html)
+    return html
 
 
 # the real catalog on 2026-10-03: 57 Armenian and 149 imported beers; middle pages are renumbered copies
@@ -221,13 +224,12 @@ def test_fetch_new_item_whose_product_page_fails_is_left_out_this_run():
     assert len(result.sightings) == 206
 
 
-def test_fetch_a_page_with_nothing_new_ends_the_walk():
+def test_fetch_a_repeated_page_is_not_a_complete_catalog():
     """A site that ignores the offset would answer page 1 again and again."""
     pages = catalog(armenian=(ARM_P1, ARM_P1, ARM_LAST))
     result, http = fetch(pages=pages)
     assert list_url("armyanskoe", 3) not in http.urls
-    ids = [s.shop_item_id for s in result.sightings]
-    assert len(ids) == len(set(ids)) == 24 + 150
+    assert (result.ok, result.error, result.sightings) == (False, "incomplete", [])
 
 
 def test_fetch_beer_key_leaves_out_the_strength_the_title_may_state():
@@ -254,8 +256,9 @@ def test_fetch_any_page_failure_fails_the_whole_run(failing):
     assert (result.ok, result.error, result.sightings, result.place_id) == (False, "network", [], "sas")
 
 
-def test_fetch_too_few_cards_is_an_empty_run():
-    result, _ = fetch(pages=catalog(armenian=(ARM_LAST,), imported=(IMP_LAST,)))
+def test_fetch_too_few_cards_is_an_empty_run(monkeypatch):
+    monkeypatch.setattr("taps.sources.sas.MIN_CARDS", 208)
+    result, _ = fetch()
     assert (result.ok, result.error) == (False, "empty")
     assert MIN_CARDS > 15
 
@@ -263,6 +266,7 @@ def test_fetch_too_few_cards_is_an_empty_run():
 def test_fetch_page_counter_is_bounded():
     endless = {list_url("armyanskoe", n): renumber(ARM_P1, str(n)) for n in range(1, MAX_PAGES + 5)}
     result, http = fetch(pages={**catalog(), **endless})
+    assert not result.ok and result.error == "incomplete"
     assert len([u for u in http.urls if "/armyanskoe/" in u and "offset" in u or u.endswith("/armyanskoe/")]) == MAX_PAGES
 
 
@@ -308,3 +312,75 @@ def test_collect_shops_runs_sas_with_the_items_the_state_already_knows():
     results = collect_shops(state, config, Corrections(), NOW, http)
     assert [(r.key, r.ok, len(r.sightings)) for r in results] == [("sas:sas", True, 207)]
     assert http.product_urls() == []
+
+
+@pytest.mark.parametrize("page, html", [
+    (1, "<html>Unavailable</html>"), (2, "<html>Unavailable</html>"),
+    (1, ARM_P1.replace('/en/catalog/armyanskoe/135838/', '/missing/')),
+    (1, ARM_P1.replace('560 <span class="price__currency">', '560.00 490 <span class="price__currency">', 1)),
+], ids=["empty-section", "empty-page", "broken-link", "ambiguous-price"])
+def test_broken_section_does_not_replace_the_last_good_sas_catalog(page, html):
+    config = Config(places={"sas": PLACE}, breweries=(), settings=Settings())
+    state = empty_state(NOW)
+    first, _ = fetch()
+    merge_results(state, [first], config, Corrections(), NOW)
+    before = {k for k, rec in state.pairs["sas"].items() if rec.last_in_result}
+    broken, http = fetch(pages={**catalog(), list_url("armyanskoe", page): html})
+    assert not broken.ok and broken.error == "incomplete" and not broken.sightings
+    assert http.product_urls() == []
+    out = merge_results(state, [broken], config, Corrections(), NOW + timedelta(hours=8))
+    assert out.failed == [("sas:sas", "incomplete")] and not out.events
+    assert {k for k, rec in state.pairs["sas"].items() if rec.last_in_result} == before
+
+
+@pytest.mark.parametrize("sources", ["null", "[]", '{"middle": 42}', '{"middle": "https://[bad"}'])
+def test_bad_picture_does_not_drop_a_sas_product(sources):
+    html = f"""<div class="product js-product">
+        <a class="product__cover-link" href="/en/catalog/armyanskoe/135838/"></a>
+        <div class="product__name">Dargett</div>
+        <div class="card__available">Not available</div>
+        <v-picture :sources='{sources}'></v-picture></div>"""
+    card, = parse_listing(html, "armyanskoe")
+    assert card.item_id == "135838" and card.photo is None
+
+
+def test_full_last_page_needs_no_speculative_extra_request():
+    marker = '<div class="catalog__pagination">'
+    full_last = renumber(ARM_P1, "3").split(marker)[0] + marker + ARM_LAST.split(marker)[1]
+    result, http = fetch(pages=catalog(armenian=(*ARMENIAN[:2], full_last)))
+    assert result.ok and list_url("armyanskoe", 4) not in http.urls
+
+
+def test_lost_quantity_markup_does_not_mark_the_entire_shop_sold_out():
+    pages = {url: html.replace("js-basket-counter-field", "new-counter") for url, html in catalog().items()}
+    result, _ = fetch(pages=pages)
+    assert (result.ok, result.error) == (False, "incomplete")
+
+
+@pytest.mark.parametrize("page, broken", [
+    (1, "\n".join(ARM_P1.splitlines()[:78])),
+    (3, ARM_LAST.replace("js-basket-counter-field", "new-counter", 1)),
+    (3, ARM_LAST.replace("js-basket-counter-field", "new-counter")),
+    (2, renumber(ARM_P1, "9")),
+], ids=["truncated", "one-missing-counter", "page-without-counters", "wrong-offset"])
+def test_missing_pagination_or_stock_is_not_a_valid_sas_page(page, broken):
+    result, _ = fetch(pages={**catalog(), list_url("armyanskoe", page): broken})
+    assert (result.ok, result.error, result.sightings) == (False, "incomplete", [])
+
+
+def test_partial_pagination_is_not_the_last_page():
+    marker = 'class="pagination__link active"'
+    cut = ARM_P1[:ARM_P1.index("</a>", ARM_P1.index(marker)) + 4]
+    result, _ = fetch(pages=catalog(armenian=(cut,)))
+    assert not result.ok and result.error == "incomplete"
+
+
+def test_sas_trims_quantity_and_uses_small_image_if_middle_is_invalid():
+    html = """<div class="product js-product">
+        <a class="product__cover-link" href="/en/catalog/armyanskoe/135838/"></a>
+        <div class="product__name">Dargett</div>
+        <div class="price__new"><span class="price__text">600 AMD</span></div>
+        <div class="js-basket-counter-field" data-max-quantity=" 7 "></div>
+        <v-picture :sources='{"middle":42,"small":"/upload/label.webp"}'></v-picture></div>"""
+    card, = parse_listing(html, "armyanskoe")
+    assert card.in_stock and card.photo == "https://www.sas.am/upload/label.webp"

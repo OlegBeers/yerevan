@@ -413,3 +413,63 @@ def test_map_url_must_be_a_yandex_maps_https_link(tmp_path):
     for bad in ("http://yandex.com/maps/x", "https://evil.example/maps", "javascript:alert(1)"):
         with pytest.raises(ConfigError):
             load(bad)
+
+
+def test_city_section_configures_valencia_and_validates_fields(tmp_path):
+    from taps.config import ConfigError, load_config
+    f = tmp_path / "places.yaml"
+    f.write_text("""
+city:
+  id: valencia
+  timezone: Europe/Madrid
+  country: Spain
+  country_codes: [spain, es]
+  country_suffixes: [spain, españa]
+  city_markers: [valencia, valència]
+  currency:
+    code: EUR
+    symbol: "€"
+    decimals: 2
+    pattern: "EUR|€"
+  maps_provider: google
+  maps_query_prefix: "Valencia, Spain"
+  languages: [ru, en, es]
+  telegram_enabled: false
+  i18n:
+    es:
+      title: "Valencia de grifo"
+places:
+  - id: olhops
+    name: Olhöps
+    kind: bar
+    map_url: "https://www.google.com/maps/search/?api=1&query=Olhops"
+    sources:
+      untappd_menu: {slug: olhops-craft-beer-house, venue_id: 2486494}
+""", encoding="utf-8")
+    cfg = load_config(f)
+    assert cfg.city.id == "valencia"
+    assert cfg.city.timezone == "Europe/Madrid"
+    assert cfg.city.currency.decimals == 2 and cfg.city.currency.symbol == "€"
+    assert cfg.city.maps_provider == "google"
+    assert cfg.city.languages == ("ru", "en", "es")
+    assert cfg.city.telegram_enabled is False
+    assert cfg.city.i18n["es"]["title"] == "Valencia de grifo"
+
+    for bad_city in (
+        "timezone: Mars/Olympus",
+        "maps_provider: apple",
+        "languages: [de]",
+        "languages: []",
+    ):
+        bad = tmp_path / "bad.yaml"
+        bad.write_text(f"city:\n  {bad_city}\nplaces:\n  - id: a\n    name: A\n    kind: bar\n"
+                       "    sources:\n      untappd_checkins: {slug: a, venue_id: 1}\n", encoding="utf-8")
+        with pytest.raises(ConfigError):
+            load_config(bad)
+
+    bad_map = tmp_path / "bad_map.yaml"
+    bad_map.write_text("city:\n  maps_provider: google\nplaces:\n  - id: a\n    name: A\n    kind: bar\n"
+                       "    map_url: https://yandex.com/maps/org/a/1/\n"
+                       "    sources:\n      untappd_checkins: {slug: a, venue_id: 1}\n", encoding="utf-8")
+    with pytest.raises(ConfigError):
+        load_config(bad_map)

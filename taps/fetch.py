@@ -8,11 +8,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable, Collection, Mapping
 from urllib.parse import urljoin, urlsplit
+from zoneinfo import ZoneInfo
 
 import requests
 
 from taps.state import UntappdRec
-from taps.timeutil import parse_iso, yerevan_date
+from taps.timeutil import YEREVAN, local_date, parse_iso
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 TIMEOUT = 30            # seconds per plain HTTP request
@@ -104,27 +105,28 @@ def shop_photo(src: str | None, base: str, hosts: Collection[str]) -> str | None
     return url if parts.scheme == "https" and parts.hostname in hosts else None
 
 
-def untappd_due(untappd: UntappdRec, now: datetime) -> bool:
-    """Once per Yerevan day: the morning run reads Untappd, the evening run only if the morning missed.
+def untappd_due(untappd: UntappdRec, now: datetime, tz: ZoneInfo = YEREVAN) -> bool:
+    """Once per local day: the morning run reads Untappd, the evening run only if the morning missed.
     A fixed hour gap drifted: one manual run shifted every later day's window past the morning run."""
-    return untappd.last_attempt is None or yerevan_date(parse_iso(untappd.last_attempt)) < yerevan_date(now)
+    return untappd.last_attempt is None or local_date(parse_iso(untappd.last_attempt), tz) < local_date(now, tz)
 
 
 class UntappdClient:
     def __init__(self, untappd: UntappdRec, daily_pages: int, now: datetime,
                  fetch_page: PageFetcher, delay: tuple[float, float] = (4.0, 6.0),
-                 sleep: Callable[[float], None] = time.sleep):
+                 sleep: Callable[[float], None] = time.sleep, tz: ZoneInfo = YEREVAN):
         self.untappd = untappd
         self.daily_pages = daily_pages
         self.fetch_page = fetch_page
         self.delay = delay
         self.sleep = sleep
+        self.venue_cache: dict[str, str] | None = None
         self.blocked = False
         self.responded = False
         self.last_html: str | None = None   # last page fetched, for TAPS_DEBUG_DIR (dump_debug_html)
         self.last_url: str | None = None
         self._first = True
-        today = yerevan_date(now)
+        today = local_date(now, tz)
         if untappd.pages_date != today:
             untappd.pages_date = today
             untappd.pages_today = 0
@@ -138,6 +140,9 @@ class UntappdClient:
     def get(self, url: str) -> str:
         if self.blocked:
             raise FetchError("blocked", url)
+        if self.venue_cache is not None and url in self.venue_cache:
+            self.last_html, self.last_url = self.venue_cache[url], url
+            return self.last_html
         if not self._first:
             self.sleep(random.uniform(*self.delay))
         self._first = False
@@ -153,6 +158,8 @@ class UntappdClient:
             self.blocked = True
         _check(resp, url)
         self.last_html, self.last_url = resp.text, f"{url} -> {resp.headers['x-final-url']}" if resp.headers.get("x-final-url") else url
+        if self.venue_cache is not None and url.startswith("https://untappd.com/v/") and "?" not in url:
+            self.venue_cache[url] = resp.text
         return resp.text
 
 

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from taps.config import Place
 from taps.fetch import FetchError, Http, shop_photo
@@ -55,16 +55,24 @@ def _photo(card) -> str | None:
     picture = card.select_one("v-picture[\\:sources]")
     try:
         sources = json.loads(picture[":sources"]) if picture else {}
+        if isinstance(sources, dict):
+            for key in ("middle", "small"):
+                src = sources.get(key)
+                if isinstance(src, str) and (photo := shop_photo(src, BASE, PHOTO_HOSTS)):
+                    return photo
     except ValueError:
-        return None
-    return shop_photo(sources.get("middle") or sources.get("small"), BASE, PHOTO_HOSTS)
+        pass  # malformed JSON or URL in an optional image
+    return None
 
 
 def parse_listing(html: str, section: str) -> list[SasCard]:
-    """Cards of one listing page; a card without a catalog link or a title is skipped. A sold-out card has
-    neither a price nor a quantity counter."""
+    """Parse individual cards for inspection. A sold-out item may still show its price."""
+    return _cards(BeautifulSoup(html, "html.parser").select("div.product.js-product"), section)
+
+
+def _cards(products: list[Tag], section: str) -> list[SasCard]:
     cards = []
-    for card in BeautifulSoup(html, "html.parser").select("div.product.js-product"):
+    for card in products:
         link = card.select_one("a.product__cover-link[href]")
         name = card.select_one("div.product__name")
         m = ID_RE.fullmatch(link["href"]) if link else None
@@ -72,15 +80,43 @@ def parse_listing(html: str, section: str) -> list[SasCard]:
         if m is None or not title:
             continue
         price = card.select_one(".price__new .price__text")
-        digits = re.sub(r"\D", "", price.find(string=True, recursive=False) or "") if price else ""
+        amount = _text(price) if price else ""
+        match = re.fullmatch(r"(\d+|\d{1,3}(?: \d{3})+)\s*(?:AMD|֏)?", amount, re.I)
+        value = int(match.group(1).replace(" ", "")) if match else None
         counter = card.select_one(".js-basket-counter-field[data-max-quantity]")
-        quantity = counter["data-max-quantity"] if counter else ""
+        quantity = counter["data-max-quantity"].strip() if counter else ""
+        unavailable = card.select_one(".card__available")
+        sold_out = unavailable and _text(unavailable).casefold() == "not available"
+        if not counter and not sold_out:
+            continue
+        if (price and not value) or (counter and not quantity.isdecimal()):
+            continue
+        in_stock = bool(quantity) and int(quantity) > 0
+        if in_stock and (value is None or sold_out):
+            continue
         cards.append(SasCard(
-            item_id=m.group(1), title=title, price_amd=int(digits) if digits else None,
-            in_stock=quantity.isdigit() and int(quantity) > 0, url=urljoin(BASE, link["href"]),
+            item_id=m.group(1), title=title, price_amd=value,
+            in_stock=in_stock, url=urljoin(BASE, link["href"]),
             section=section, photo=_photo(card),
         ))
     return cards
+
+
+def _listing_page(html: str, section: str, url: str) -> tuple[list[SasCard], bool]:
+    # Check before BeautifulSoup repairs a response cut off inside the pager.
+    if "</html>" not in html.lower():
+        raise FetchError("incomplete")
+    soup = BeautifulSoup(html, "html.parser")
+    products = soup.select("div.product.js-product")
+    cards = _cards(products, section)
+    # Both tracked sections have pagination. A short or cut-off response is not proof of the end.
+    active = soup.select_one(".pagination a.pagination__link.active[href]")
+    if not active or urljoin(BASE, active["href"]) != url or not cards or len(cards) != len(products):
+        raise FetchError("incomplete")
+    forward = soup.select_one("a.pagination__arrow--right[href], .pagination__link.active ~ a.pagination__link[href]")
+    if forward and len(cards) < PAGE_SIZE:
+        raise FetchError("incomplete")
+    return cards, not forward
 
 
 def parse_product(html: str) -> SasProduct:
@@ -132,16 +168,22 @@ def fetch_sas(http: Http, place: Place, known_item_ids: set[str], now: datetime,
         for section in SECTIONS:
             for page in range(1, MAX_PAGES + 1):
                 query = f"?offset={(page - 1) * PAGE_SIZE}" if page > 1 else ""
-                found = parse_listing(guarded_get(http, robots, LIST_URL.format(section=section, query=query)).text,
-                                      section)
+                url = LIST_URL.format(section=section, query=query)
+                found, last = _listing_page(guarded_get(http, robots, url).text, section, url)
                 new = [c for c in found if c.item_id not in cards]
+                if not new:
+                    return fail("incomplete")
                 cards.update((c.item_id, c) for c in new)
-                if len(found) < PAGE_SIZE or not new:   # the last page, or the site ignored the offset
+                if last:
                     break
+            else:
+                return fail("incomplete")
     except FetchError as e:
         return fail(e.kind)
     if len(cards) < MIN_CARDS:
         return fail("empty")
+    if not any(c.in_stock for c in cards.values()):
+        return fail("incomplete")
 
     sightings = []
     for card in cards.values():

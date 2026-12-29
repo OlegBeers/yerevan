@@ -482,15 +482,6 @@ def test_a_place_block_names_its_source_and_a_checkin_says_when_it_was_seen_in_a
     assert re.search(r"\.chip-source,\s*\.chip-note\s*\{[^}]*color:\s*var\(--muted\)", css)     # both read as muted text
 
 
-def test_a_buyam_row_is_labelled_delivery_not_menu():
-    """Dargett has both its own taproom (untappd_checkins) and a buy.am delivery listing: both are
-    badge "menu", but a delivery listing is not the taproom's own tap list, so it must read as delivery
-    rather than the generic menu label (r.source tells the two apart, since kind alone cannot)."""
-    js = _js(_soup())
-    label_fn = re.search(r"function sourceLabel\(r\)\s*\{(.*?)\n\}", js, re.S).group(1)
-    assert re.search(r'r\.source === "buyam" \? t\("badge\.delivery"\) : t\("badge\.menu"\)', label_fn)
-
-
 def test_the_card_ends_with_when_the_beer_appeared_in_muted_small_text():
     soup = _soup()
     js, css = _js(soup), _css(soup)

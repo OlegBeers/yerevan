@@ -1,4 +1,4 @@
-"""Time helpers: everything is aware UTC internally, Asia/Yerevan for "today"."""
+"""Time helpers: everything is aware UTC internally, a city timezone (default Asia/Yerevan) for "today"."""
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -23,12 +23,20 @@ def parse_iso(s: str) -> datetime:
     return _aware(datetime.fromisoformat(s)).astimezone(timezone.utc)
 
 
-def to_yerevan(dt: datetime) -> datetime:
-    return _aware(dt).astimezone(YEREVAN)
+def to_local(dt: datetime, tz: ZoneInfo = YEREVAN) -> datetime:
+    return _aware(dt).astimezone(tz)
 
 
-def yerevan_date(dt: datetime) -> str:
-    return to_yerevan(dt).date().isoformat()
+def local_date(dt: datetime, tz: ZoneInfo = YEREVAN) -> str:
+    return to_local(dt, tz).date().isoformat()
+
+
+def to_yerevan(dt: datetime, tz: ZoneInfo = YEREVAN) -> datetime:
+    return to_local(dt, tz)
+
+
+def yerevan_date(dt: datetime, tz: ZoneInfo = YEREVAN) -> str:
+    return local_date(dt, tz)
 
 
 def age_days(then: datetime, now: datetime) -> float:

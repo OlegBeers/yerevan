@@ -112,7 +112,7 @@ def open_page(browser):
     """open_page(...) -> (page, problems): the page loaded with its data, and the list that collects script errors."""
     contexts = []
 
-    def open_page(data=None, *, locale="en-US", query="", width=1280, status=200, storage_blocked=False):
+    def open_page(data=None, *, locale="en-US", query="", width=1280, status=200, storage_blocked=False, spanish_city=False):
         context = browser.new_context(locale=locale, viewport={"width": width, "height": 900})
         context.set_default_timeout(5000)   # everything is served from memory: a broken page should fail fast
         contexts.append(context)
@@ -127,7 +127,10 @@ def open_page(browser):
         def serve(route):
             url = urlsplit(route.request.url)
             if url.path.endswith("/index.html"):
-                route.fulfill(body=PAGE.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8")
+                html = PAGE.read_text(encoding="utf-8")
+                if spanish_city:
+                    html = html.replace("<body>", """<body data-city='{"id":"valencia","languages":["ru","en","es"]}'>""")
+                route.fulfill(body=html, content_type="text/html; charset=utf-8")
             elif url.path.endswith("/data.json"):
                 route.fulfill(status=status, json=data if data is not None else make_data())
             elif url.netloc.startswith("fonts."):
@@ -193,7 +196,7 @@ def test_a_language_in_the_url_wins_over_the_browser_and_is_remembered(open_page
     assert problems == []
 
 
-@pytest.mark.parametrize("query", ["?lang=fr", "?lang=", "?lang=toString", "?lang=__proto__", "?lang=constructor"])
+@pytest.mark.parametrize("query", ["?lang=es", "?lang=fr", "?lang=", "?lang=toString", "?lang=__proto__", "?lang=constructor"])
 def test_an_unknown_language_in_the_url_is_ignored(open_page, query):
     page, problems = open_page(locale="ru-RU", query=query)
     assert lang_state(page) == ("ru", ["true", "false"])
@@ -1006,4 +1009,34 @@ def test_the_longer_sort_option_keeps_sort_and_filters_on_one_row_of_a_phone(ope
     sort_box, filters_box = box(page, "#sort"), box(page, "#filters-toggle")
     assert abs(sort_box["top"] - filters_box["top"]) <= 2 and sort_box["right"] <= filters_box["left"]
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert problems == []
+
+
+def test_spanish_city_language_when_data_fails(open_page):
+    page, problems = open_page(locale="es-ES", status=503, spanish_city=True)
+    assert page.locator("[data-lang=es]").is_visible()
+    assert page.get_attribute("html", "lang") == "es"
+    assert "No se pudieron cargar" in text(page, "#rows")
+    assert problems == []
+
+
+@pytest.mark.parametrize("lang, label", [("ru", "меню от"), ("en", "menu dated"), ("es", "carta del")])
+def test_menu_badge_uses_its_own_date_in_city_time(open_page, lang, label):
+    data = make_data()
+    data["city"] = {"id": "valencia", "timezone": "Europe/Madrid", "languages": ["ru", "en", "es"]}
+    data["rows"][0]["menu_updated_at"] = "2026-11-27T21:00:00Z"
+    page, problems = open_page(data, width=320, query=f"?lang={lang}", spanish_city=True)
+    badges = page.locator("#rows .chip-source").all_text_contents()
+    assert sum(label + " 27.11.2026" in s for s in badges) == 1
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert problems == []
+
+
+def test_delivery_never_uses_a_taproom_menu_date(open_page):
+    data = make_data()
+    data["rows"][0].update(source="buyam", menu_updated_at="2026-11-27T21:00:00Z")
+    page, problems = open_page(data, query="?lang=ru")
+    assert "Наличие сейчас не подтверждено" in text(page, '[data-i18n="legend.checkin"]')
+    assert "доставка buy.am" in text(page, "#rows")
+    assert "27.11.2026" not in text(page, "#rows")
     assert problems == []

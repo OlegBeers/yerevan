@@ -367,3 +367,13 @@ def test_debug_dump_redacts_untappd_users(tmp_path, monkeypatch):
     for leaked in ("mikee88", "Mikee", "DMCBrew", "DMC Brew", "abc_100x100"):
         assert leaked not in out
     assert '/b/some-beer/123' in out and ">Beer<" in out
+
+
+def test_site_only_reuses_menu_for_compact_checkins_without_extra_page():
+    client, rec, pages, sleeps = make_client(OK, OK)
+    client.venue_cache = {}
+    url = "https://untappd.com/v/bar/1"
+    html = client.get(url)
+    client.get(url + "?menu_id=2")
+    assert client.get(url) == html
+    assert rec.pages_today == 2 and len(sleeps) == 1

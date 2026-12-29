@@ -80,7 +80,8 @@
   }
   .lang button::after { content: ""; position: absolute; inset: -9px -3px; }   /* the pill stays small, the finger gets a 44px area */
   .lang button:first-child { border-radius: 999px 0 0 999px; }
-  .lang button:last-child { border-radius: 0 999px 999px 0; margin-left: -1px; }
+  .lang button:last-child, .lang button.is-last { border-radius: 0 999px 999px 0; margin-left: -1px; }
+  .lang button.is-mid { border-radius: 0; margin-left: -1px; }
   .lang button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .lang button[aria-pressed="true"], .lang button:focus-visible { z-index: 1; }
   .sub { margin: var(--s2) 0 var(--s4); color: var(--muted); }
@@ -244,7 +245,8 @@
           </a>
           <div class="lang" role="group" aria-label="Язык" data-i18n-aria-label="lang.label">
             <button type="button" data-lang="ru" aria-pressed="true" title="Русский">RU</button>
-            <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+            <button type="button" data-lang="en" aria-pressed="false" title="English" class="is-last">EN</button>
+            <button type="button" data-lang="es" aria-pressed="false" title="Español" hidden>ES</button>
           </div>
         </div>
       </div>
@@ -306,25 +308,25 @@
     <h2 data-i18n="legend.title">Значки</h2>
     <ul class="legend">
       <li data-i18n="legend.menu">✅ — в меню бара (Untappd или buy.am)</li>
-      <li data-i18n="legend.checkin">👀 — видели в чекинах Untappd в этом месте (в барах — розлив)</li>
+      <li data-i18n="legend.checkin">👀 Видели в чекинах Untappd. Наличие сейчас не подтверждено.</li>
       <li data-i18n="legend.manual">✍️ — со слов: кто-то из друзей видел сам</li>
-      <li data-i18n="legend.shop">🛒 — в онлайн-ассортименте магазина (сети, а не конкретного филиала)</li>
+      <li id="legend-shop" data-i18n="legend.shop">🛒 — в онлайн-ассортименте магазина (сети, а не конкретного филиала)</li>
       <li data-i18n="legend.new">🆕 — появилось за последние 7 дней</li>
       <li id="legend-star" data-i18n="legend.star">⭐ — возможно, впервые в Ереване (с тех пор, как следим)</li>
       <li id="legend-hot" data-i18n="legend.hot">🔥 — высокий рейтинг Untappd</li>
     </ul>
     <h2 data-i18n="sources.title">Источники</h2>
-    <p><span data-i18n="src.untappd">Untappd: меню</span> <a href="https://untappd.com/v/gargoyle-bar/12252462">Gargoyle Bar</a> <span data-i18n="src.and">и</span>
+    <p id="footer-sources"><span data-i18n="src.untappd">Untappd: меню</span> <a href="https://untappd.com/v/gargoyle-bar/12252462">Gargoyle Bar</a> <span data-i18n="src.and">и</span>
       <a href="https://untappd.com/v/beatles-pub-yerevan/2162817">Beatles Pub</a><span data-i18n="src.checkins">, чекины баров и пивоварен</span>
       (<a href="https://untappd.com/">untappd.com</a>).
-      <span data-i18n="src.dargett">Меню Dargett Brewpub —</span> <a href="https://buy.am/en/restaurants/dargett">buy.am</a>.
+      <span id="footer-shops"><span data-i18n="src.dargett">Меню Dargett Brewpub —</span> <a href="https://buy.am/en/restaurants/dargett">buy.am</a>.
       <span data-i18n="src.shops">Магазины:</span> <a href="https://www.beer-city.am/en/">Beer City</a>, <a href="https://yerevan-city.am/">Yerevan City</a>,
-      <a href="https://parma.am/en/">Parma</a>, <a href="https://www.sas.am/en/">SAS</a>, <a href="https://carrefour.am/en/">Carrefour</a>.</p>
+      <a href="https://parma.am/en/">Parma</a>, <a href="https://www.sas.am/en/">SAS</a>, <a href="https://carrefour.am/en/">Carrefour</a>.</span></p>
     <p data-i18n="credits">Сайт и бота собрал и ведёт Олег. Спасибо Ивану за идею.</p>
     <p><span data-i18n="contact">Нашли ошибку, знаете бар с крафтом или хотите что-то предложить — пишите в Telegram:</span>
       <a href="https://t.me/oleg_sorokin">@oleg_sorokin</a>.</p>
     <p><span data-i18n="follow">Подписывайтесь на меня в Untappd:</span> <a href="https://untappd.com/user/Oleg_Sorokin">Oleg_Sorokin</a> 🍻</p>
-    <p><a href="matches.html" data-i18n="matches.link">Проверка склеек</a> <span data-i18n="matches.text">— как магазинные названия сопоставлены с Untappd.</span></p>
+    <p id="footer-matches"><a href="matches.html" data-i18n="matches.link">Проверка склеек</a> <span data-i18n="matches.text">— как магазинные названия сопоставлены с Untappd.</span></p>
   </footer>
 </div>
 <script>
@@ -371,7 +373,7 @@ const I18N = {
     "totop": "Наверх",
     "legend.title": "Значки",
     "legend.menu": "✅ — в меню бара (Untappd или buy.am)",
-    "legend.checkin": "👀 — видели в чекинах Untappd в этом месте (в барах — розлив)",
+    "legend.checkin": "👀 Видели в чекинах Untappd. Наличие сейчас не подтверждено.",
     "legend.manual": "✍️ — со слов: кто-то из друзей видел сам",
     "legend.shop": "🛒 — в онлайн-ассортименте магазина (сети, а не конкретного филиала)",
     "legend.new": "🆕 — появилось за последние 7 дней",
@@ -420,6 +422,7 @@ const I18N = {
     "flag.new": "новинка за 7 дней",
     "style.inferred": "определено по названию",
     "badge.menu": "меню",
+    "badge.menu.date": "меню от {date}",
     "badge.delivery": "доставка buy.am",
     "badge.seen": "видели",
     "badge.seen.ago": "видели {ago}",
@@ -490,7 +493,7 @@ const I18N = {
     "totop": "Back to top",
     "legend.title": "Legend",
     "legend.menu": "✅ — on the bar's menu (Untappd or buy.am)",
-    "legend.checkin": "👀 — seen in Untappd check-ins at this place (at bars: on draft)",
+    "legend.checkin": "👀 Seen in Untappd check-ins. Current availability is unconfirmed.",
     "legend.manual": "✍️ — reported: a friend saw it there in person",
     "legend.shop": "🛒 — in the shop's online catalog (the chain's, not a particular branch)",
     "legend.new": "🆕 — appeared in the last 7 days",
@@ -539,6 +542,7 @@ const I18N = {
     "flag.new": "new in the last 7 days",
     "style.inferred": "guessed from the name",
     "badge.menu": "menu",
+    "badge.menu.date": "menu dated {date}",
     "badge.delivery": "delivery (buy.am)",
     "badge.seen": "seen",
     "badge.seen.ago": "seen {ago}",
@@ -575,6 +579,126 @@ const I18N = {
     "serving.Taster": "taster",
     "serving.Cask": "cask",
   },
+  es: {
+    // the static markup
+    "title": "Ereván de grifo",
+    "meta.description": "Cerveza artesana en bares y tiendas de Ereván: qué hay de grifo y en venta ahora mismo",
+    "sub": "Cerveza artesana en bares y tiendas de Ereván",
+    "updated.loading": "cargando…",
+    "banner.stale": "⚠️ Los datos están desactualizados.",
+    "stats.link": "Estadísticas",
+    "lang.label": "Idioma",
+    "tabs.label": "Sección",
+    "tab.all": "Todas",
+    "tab.bars": "Bares",
+    "tab.shops": "Tiendas",
+    "tab.venues": "Locales",
+    "search.label": "Buscar por nombre, estilo o cervecera",
+    "search.placeholder": "Nombre, estilo o cervecera",
+    "sort.label": "Ordenar",
+    "sort.since": "novedad",
+    "sort.rating": "nota",
+    "sort.abv": "ABV",
+    "sort.litre": "precio",
+    "badge.cheapest": "más barato",
+    "only.new": "solo novedades (7 días)",
+    "filters.button": "Filtros",
+    "filters.rating": "Nota",
+    "filters.serving": "Formato",
+    "filters.style": "Estilo",
+    "filters.country": "País",
+    "filters.reset": "Limpiar",
+    "places.label": "Lugares",
+    "venues.intro": "Todos los locales donde se ha registrado cerveza de cerveceras locales en los últimos 60 días, incluidos los que aún no seguimos. La etiqueta “en lista” indica que el local ya figura entre los bares o tiendas. ¿Conoces otro? Escribe a Oleg.",
+    "totop": "Subir",
+    "legend.title": "Leyenda",
+    "legend.menu": "✅ — en la carta del bar (Untappd)",
+    "legend.checkin": "👀 Visto en check-ins de Untappd. Disponibilidad actual sin confirmar.",
+    "legend.manual": "✍️ — aviso manual: alguien lo vio allí en persona",
+    "legend.shop": "🛒 — en el catálogo online de la tienda",
+    "legend.new": "🆕 — apareció en los últimos 7 días",
+    "legend.star": "⭐ — posiblemente la primera vez en la ciudad (desde que seguimos)",
+    "legend.hot": "🔥 — nota alta en Untappd",
+    "sources.title": "Fuentes",
+    "src.untappd": "Untappd: cartas de",
+    "src.and": "y",
+    "src.checkins": ", check-ins de bares y cerveceras",
+    "src.dargett": "Carta de Dargett Brewpub —",
+    "src.shops": "Tiendas:",
+    "credits": "La web y el bot los creó y mantiene Oleg. Gracias a Iván por la idea.",
+    "contact": "¿Ves un error, conoces un bar craft o tienes una sugerencia? Escribe en Telegram:",
+    "follow": "Sígueme en Untappd:",
+    "matches.link": "Revisión de cruces",
+    "matches.text": "(en ruso) — cómo se enlazaron las tiendas con Untappd.",
+    // what the script builds
+    "updated.unknown": "hora de actualización desconocida",
+    "updated.lt1h": "actualizado hace menos de una hora",
+    "updated.hours": "actualizado hace {hours} h",
+    "updated.days": "actualizado hace {days}",
+    "updated.none": "sin datos",
+    "error.load": "No se pudieron cargar los datos. Actualiza la página en un minuto.",
+    "banner.stale.at": "⚠️ Datos desactualizados: última actualización el {dm} a las {hm}.",
+    "legend.star.since": "⭐ — posiblemente la primera vez en la ciudad (desde el {dm})",
+    "legend.hot.from": "🔥 — nota de Untappd de {rating} o más",
+    "count.all": "Cervezas: {total}",
+    "count.some": "Mostrando {shown} de {total}",
+    "filters.rating.any": "cualquiera",
+    "filters.rating.from": "{rating}+",
+    "filters.style.more": "{n} más",
+    "filters.remove": "Quitar: {name}",
+    "empty.filtered": "No se encontró nada — prueba otra búsqueda o filtro.",
+    "empty.none": "Aún no hay nada.",
+    "th.beer": "Cerveza",
+    "th.style": "Estilo",
+    "th.abv": "ABV",
+    "th.ibu": "IBU",
+    "th.rating": "Nota",
+    "th.price": "Precio",
+    "th.where": "Dónde",
+    "th.since": "Apareció",
+    "appeared": "Apareció {date}",
+    "rating.title": "Nota en Untappd",
+    "flag.star": "posiblemente la primera vez en la ciudad",
+    "flag.new": "novedad en los últimos 7 días",
+    "style.inferred": "estimado por el nombre",
+    "badge.menu": "carta",
+    "badge.menu.date": "carta del {date}",
+    "badge.delivery": "reparto (buy.am)",
+    "badge.seen": "visto",
+    "badge.seen.ago": "visto {ago}",
+    "badge.checkin": "check-in",
+    "badge.manual": "aviso",
+    "badge.manual.by": "aviso de {by}",
+    "shop.in": "en tienda",
+    "shop.name": "en tienda: {name}",
+    "verified": "Verificado en Untappd",
+    "map.open": "Abrir en Google Maps: {where}",
+    "map.link": "en el mapa",
+    "places.all": "Todos",
+    "place.menu": "carta actualizada {ago}",
+    "place.fail.days": "sin datos desde hace {days}",
+    "place.fail": "falló la última comprobación",
+    "place.ok": "comprobado {when} a las {hm}",
+    "place.never": "aún sin comprobar",
+    "venue.listed": "en lista",
+    "venue.checkins": "{count} en los últimos 60 días",
+    "venue.last": "último check-in {dm}",
+    "time.today": "hoy",
+    "time.yesterday": "ayer",
+    "time.ago": "hace {days}",
+    "unit.day": { one: "día", other: "días" },
+    "unit.checkin": { one: "check-in", other: "check-ins" },
+    "unit.ml": "ml",
+    "container.can": "lata",
+    "container.bottle": "botella",
+    "container.keg": "barril",
+    "container.draft": "grifo",
+    "serving.Draft": "grifo",
+    "serving.Bottle": "botella",
+    "serving.Can": "lata",
+    "serving.Taster": "cata",
+    "serving.Cask": "cask",
+  },
 };
 const LANGS = Object.keys(I18N);
 // the shops write the country of production in English; the Russian page names the ones listed here, and shows any other
@@ -603,21 +727,34 @@ const ui = {
 };
 const $ = (id) => document.getElementById(id);
 
+const initialCity = JSON.parse(document.body.dataset.city || "null");
 const t = (key, vars) => {   // the text under `key` in the current language, with {name} taken from vars
-  const text = I18N[ui.lang][key];
+  const city = ui.data?.city || initialCity;
+  const over = city?.i18n?.[ui.lang];
+  const text = (over && Object.prototype.hasOwnProperty.call(over, key)) ? over[key] : I18N[ui.lang][key];
   return vars ? text.replace(/\{(\w+)\}/g, (_, name) => vars[name]) : text;
 };
-function saveLang(lang) {
-  try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* storage is blocked: the choice lasts until the page is reloaded */ }
+function langKey() {
+  const city = ui.data?.city || initialCity;
+  return city?.id ? `${city.id}.lang` : LANG_KEY;
 }
-function initialLang() {   // ?lang=en|ru (and remembered), else the choice made last time, else the browser's language
+function saveLang(lang) {
+  try { localStorage.setItem(langKey(), lang); } catch (err) { /* storage is blocked: the choice lasts until the page is reloaded */ }
+}
+function cityLanguages() {
+  const city = ui.data?.city || initialCity;
+  return LANGS.filter((lang) => (city?.languages || ["ru", "en"]).includes(lang));
+}
+function initialLang() {
+  const allowed = cityLanguages();
   const asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
-  if (LANGS.includes(asked)) { saveLang(asked); return asked; }
+  if (allowed.includes(asked)) { saveLang(asked); return asked; }
   try {
-    const saved = localStorage.getItem(LANG_KEY);
-    if (LANGS.includes(saved)) return saved;
+    const saved = localStorage.getItem(langKey());
+    if (allowed.includes(saved)) return saved;
   } catch (err) { /* storage is blocked */ }
-  return (navigator.language || "").toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
+  const nav = (navigator.language || "").toLowerCase().split("-")[0];
+  return allowed.includes(nav) ? nav : allowed.includes("en") ? "en" : allowed[0];
 }
 function initialFilters() {   // ?style=&country=&serve=&rating=, comma-separated; a serve/rating token outside its
                                // fixed set is dropped now, a style/country one once data.json says which are real (load())
@@ -640,6 +777,13 @@ function writeFiltersToUrl() {   // the reverse of initialFilters(): a filtered 
   history.replaceState(null, "", url);
 }
 function applyLang() {   // the static markup: <html lang>, the texts and attribute values it names, the switch
+  const allowed = cityLanguages();
+  for (const b of document.querySelectorAll(".lang button")) {
+    const index = allowed.indexOf(b.dataset.lang);
+    b.hidden = index < 0;
+    b.classList.toggle("is-last", index === allowed.length - 1);
+    b.classList.toggle("is-mid", index > 0 && index < allowed.length - 1);
+  }
   document.documentElement.lang = ui.lang;
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
   for (const attr of ["aria-label", "placeholder", "title", "content"]) {
@@ -661,8 +805,8 @@ function setLang(lang) {   // repaint in place: the filters, the sort and the op
   if (url.searchParams.has("lang")) { url.searchParams.set("lang", lang); history.replaceState(null, "", url); }
 }
 
-// Date parts in Yerevan time: {ymd: "2026-09-23", dm: "23.09", hm: "14:17"}.
-const fmt = new Intl.DateTimeFormat("en-GB", {
+// Date parts in local city time: {ymd: "2026-09-23", dm: "23.09", hm: "14:17"}.
+let fmt = new Intl.DateTimeFormat("en-GB", {
   timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
@@ -763,7 +907,14 @@ function placeObj(id) {
 const abvText = (r) => (r.abv != null ? `${r.abv}%` : "");
 const ibuText = (r) => (r.ibu != null ? `IBU ${r.ibu}` : "");
 const countryText = (r) => (ui.lang === "ru" ? COUNTRY_RU.get(r.country) : null) || r.country || "";
-const priceText = (r) => (r.price_amd != null ? `${r.price_amd} ֏` : "");
+const priceText = (r) => {
+  if (r.price_amd == null) return "";
+  const cur = ui.data && ui.data.city && ui.data.city.currency;
+  const dec = cur ? Number(cur.decimals) || 0 : 0;
+  const sym = cur ? cur.symbol : "\u058f";
+  const num = dec > 0 ? Number(r.price_amd).toFixed(dec) : String(r.price_amd);
+  return `${num} ${sym}`;
+};
 // a container or serving the dictionary has no word for shows nothing, as it always has
 const containerText = (c) => I18N[ui.lang][`container.${c}`] || "";
 const servingLabel = (s) => I18N[ui.lang][`serving.${s}`] || "";
@@ -906,7 +1057,13 @@ function shopNameLine(r, name) {   // v1.2: what the shop calls a matched beer, 
 const SOURCE_ICON = { menu: "✅", manual: "✍️", shop: "🛒" };   // a check-in's 👀 goes with its "seen" note instead
 function sourceLabel(r) {
   switch (r.badge) {
-    case "menu": return r.source === "buyam" ? t("badge.delivery") : t("badge.menu");
+    case "menu": {
+      if (r.source === "buyam") return t("badge.delivery");
+      const updated = parseTime(r.menu_updated_at);
+      if (!updated) return t("badge.menu");
+      const date = yerevan(updated).ymd.split("-").reverse().join(".");
+      return t("badge.menu.date", { date });
+    }
     case "checkin": return t("badge.checkin");
     case "manual": return r.by ? t("badge.manual.by", { by: r.by }) : t("badge.manual");
     case "shop": return t("shop.in");
@@ -1157,6 +1314,39 @@ function setSection(section) {
   else { renderPlaces(); render(); }
 }
 
+function applyCity() {
+  const city = ui.data && ui.data.city;
+  if (city) {
+    if (city.timezone) {
+      fmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: city.timezone, year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+      });
+    }
+    ui.lang = initialLang();
+  }
+  $("legend-shop").hidden = !ui.data.places.some((p) => p.section === "shops");
+  const hasShops = ui.data.places.some((p) => p.section === "shops");
+  $("tab-shops").hidden = !hasShops;
+  const litreOpt = $("sort").querySelector('option[value="litre"]');
+  if (!hasShops) litreOpt?.remove();
+  const footerShops = $("footer-shops");
+  if (footerShops) footerShops.hidden = !hasShops;
+  const footerMatches = $("footer-matches");
+  if (footerMatches) footerMatches.hidden = !hasShops;
+  if (!hasShops && ui.section === "shops") ui.section = "all";
+  if (city && city.id && city.id !== "yerevan") {
+    const src = $("footer-sources");
+    if (src) {
+      const links = ui.data.places
+        .map((p) => (safeUrl(p.untappd_url) ? el("a", { href: p.untappd_url }, p.name) : p.name))
+        .flatMap((n, i) => (i ? [", ", n] : [n]));
+      src.replaceChildren(el("span", { "data-i18n": "src.untappd" }, t("src.untappd")), " ", ...links, " (", el("a", { href: "https://untappd.com/" }, "untappd.com"), ").");
+    }
+  }
+  applyLang();
+}
+
 async function load() {
   try {
     const res = await fetch("./data.json", { cache: "no-store" });
@@ -1176,6 +1366,7 @@ async function load() {
     showLoadError();
     return;
   }
+  applyCity();
   renderHeader();
   renderPlaces();
   render();

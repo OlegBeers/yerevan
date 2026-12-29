@@ -6,18 +6,18 @@ from taps.config import Config
 from taps.corrections import Corrections, ManualEntry
 from taps.model import Serving, Sighting, SourceResult, u_key, untappd_n_key, with_servings
 from taps.state import resolve_alias
-from taps.timeutil import to_yerevan
+from taps.timeutil import to_local
 
 MANUAL_KEEP_DAYS = 14
 DETAIL_FIELDS = ("brewery", "beer", "untappd_id", "style", "abv", "ibu")   # a later entry for the beer may add these
 
 
 def manual_result(corrections: Corrections, config: Config, now: datetime) -> SourceResult:
-    """Entries at enabled places dated 0..MANUAL_KEEP_DAYS Yerevan days ago; future dates wait for their day.
+    """Entries at enabled places dated 0..MANUAL_KEEP_DAYS local days ago; future dates wait for their day.
 
     Entries for one beer at one place (an alias counts as the same beer) are servings of one sighting: the
     first entry gives the beer and the announcement (manual_id/by/date), every entry gives a serving."""
-    today = to_yerevan(now).date()
+    today = to_local(now, config.city.tz).date()
     entries: dict[tuple[str, str], list[ManualEntry]] = {}
     for e in corrections.sightings:
         if e.place not in config.places or not 0 <= (today - e.date).days <= MANUAL_KEEP_DAYS:

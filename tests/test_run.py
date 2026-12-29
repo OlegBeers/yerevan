@@ -23,7 +23,7 @@ from taps.state import (
 )
 from taps.telegram import MAX_TEXT, Alerter, SendOutcome, send_message
 from taps.timeutil import iso
-from tests.helpers import fixture_json, fixture_text
+from tests.helpers import fixture_json, fixture_text, gargoyle_tab
 
 CONFIG_FIXTURES = Path(__file__).parent / "fixtures" / "config"   # frozen: never the live hand-edited files
 NOW = datetime(2026, 9, 24, 14, 17, tzinfo=timezone.utc)       # Thu 18:17 in Yerevan
@@ -71,12 +71,15 @@ EXTRA_LI = ('<li class="menu-item" id="beer"><div class="beer-details"><h5>'
 FIRST_LI = '<li class="menu-item" id="beer">'
 UNTAPPD_PAGES = {
     GARGOYLE: fixture_text("untappd/gargoyle_menu.html"),
-    GARGOYLE + "?menu_id=203568": fixture_text("untappd/gargoyle_menu_tab.html"),
+    GARGOYLE + "?menu_id=203568": gargoyle_tab(fixture_text("untappd/gargoyle_menu_tab.html")),
     BEATLES: BEATLES_HTML,
     "https://untappd.com/brewery/265165": fixture_text("untappd/dargett_brewery.html"),
     "https://untappd.com/v/craft-story/12281551": fixture_text("untappd/craftstory_checkins.html"),
 }
-WITH_EXTRA_BEER = {**UNTAPPD_PAGES, BEATLES: BEATLES_HTML.replace(FIRST_LI, EXTRA_LI + FIRST_LI, 1)}
+WITH_EXTRA_BEER = {
+    **UNTAPPD_PAGES,
+    BEATLES: BEATLES_HTML.replace("(21 Items)", "(22 Items)", 1).replace(FIRST_LI, EXTRA_LI + FIRST_LI, 1),
+}
 CHALLENGE = HttpResponse(403, {"cf-mitigated": "challenge", "server": "cloudflare"},
                          fixture_text("untappd/cloudflare_challenge.html"))
 CLOUDFLARE_BODY = fixture_text("untappd/cloudflare_challenge.html")   # a 200 page whose body is the challenge
@@ -3749,6 +3752,34 @@ def test_main_parses_args_and_env(monkeypatch, tmp_path):
         main([])
 
 
+def test_telegram_disabled_city_runs_without_telegram_env(world):
+    (world.repo / "corrections.yaml").write_text("{}")
+    places_yaml = world.repo / "places.yaml"
+    places_yaml.write_text(
+        "city:\n"
+        "  id: valencia\n"
+        "  timezone: Europe/Madrid\n"
+        "  country: Spain\n"
+        "  country_codes: [spain, es]\n"
+        "  city_markers: [valencia, valència]\n"
+        "  currency: {code: EUR, symbol: '€', decimals: 2, pattern: 'EUR|€'}\n"
+        "  maps_provider: google\n"
+        "  maps_query_prefix: 'Valencia, Spain'\n"
+        "  languages: [ru, en, es]\n"
+        "  telegram_enabled: false\n"
+        "places:\n"
+        "  - id: olhops\n"
+        "    name: Olhöps\n"
+        "    kind: bar\n"
+        "    sources:\n"
+        "      untappd_menu: {slug: olhops-craft-beer-house, venue_id: 2486494}\n",
+        encoding="utf-8",
+    )
+    assert run(world.repo, NOW, {}, world.deps()) == 0
+    assert world.sends == []
+    assert send_digest(world.repo, NOW, {}, world.deps()) == 0
+
+
 def test_shop_match_candidates_skip_beers_not_shown_on_the_site():
     """Mass brands (filtered -> info hidden), out-of-stock items and items gone from the last listing
     are not on the site, so searching Untappd for them only burns the page budget."""
@@ -3807,7 +3838,7 @@ def _site_row(world, place_id, beer_key):
 def test_a_beer_that_gains_a_bottle_serving_on_the_menu_is_no_event_and_shows_both_on_the_site(world):
     assert world.run(NOW) == 0
     pages = {**UNTAPPD_PAGES, GARGOYLE: _gargoyle_with_price("0.5L Draft", "1,800.00 AMD"),
-             GARGOYLE + "?menu_id=203568": _gargoyle_with_price("0.33L Bottle", "1,200.00 AMD")}
+             GARGOYLE + "?menu_id=203568": gargoyle_tab(_gargoyle_with_price("0.33L Bottle", "1,200.00 AMD"))}
     world.next_run(untappd=FakeUntappd(pages))
 
     assert world.run(NEXT_EVENING) == 0
@@ -4075,3 +4106,16 @@ def test_items_of_a_multi_item_beer_without_a_stored_item_table_get_their_pages_
     state.pairs = {"beer-city": {"n:bitburger": PairRec(first_seen="x", last_seen="x"), "n:solo": PairRec(first_seen="x", last_seen="x"),
                                  "n:pair": PairRec(first_seen="x", last_seen="x", info={"items": {"4": {}, "5": {}}})}}
     assert run_mod._items_to_reread(state, "beer-city") == {"1", "2"}
+
+
+def test_city_disables_telegram_during_pull(world):
+    def disable(repo):
+        path = repo / "places.yaml"
+        path.write_text("city: {telegram_enabled: false}\n" + PLACES_YAML)
+    from dataclasses import replace
+    deps = replace(world.deps(), pull=disable)
+    assert run(world.repo, NOW, ENV, deps) == 0
+    (world.repo / "places.yaml").write_text(PLACES_YAML)
+    assert send_digest(world.repo, NOW, ENV, deps) == 0
+    assert run_mod.edit_last_digest(world.repo, 1, ENV, edit=world.send) == 2
+    assert not world.sends and not world.get_updates_calls
