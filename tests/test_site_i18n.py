@@ -204,9 +204,9 @@ def test_language_is_the_url_choice_then_the_saved_one_then_the_browsers():
     fn = _function_body(js, r"function initialLang\(\)")
     assert 'new URLSearchParams(location.search).get("lang")' in fn
     assert fn.index("URLSearchParams") < fn.index("localStorage.getItem") < fn.index("navigator.language")
-    assert "LANGS.includes(" in fn                       # only a language the page has, never an arbitrary string
-    assert re.search(r'if \(LANGS\.includes\(asked\)\) \{ saveLang\(asked\);', fn)   # ?lang=... is saved as well
-    assert re.search(r'navigator\.language.*split\("-"\)\[0\] === "ru" \? "ru" : "en"', fn)   # ru, ru-RU -> ru; else en
+    assert "const allowed = cityLanguages();" in fn                       # only a language the page has, never an arbitrary string
+    assert re.search(r'if \(allowed\.includes\(asked\)\) \{ saveLang\(asked\);', fn)   # ?lang=... is saved as well
+    assert 'allowed.includes(nav) ? nav' in fn and 'allowed.includes("en")' in fn
 
 
 def test_local_storage_is_only_touched_inside_try_catch():

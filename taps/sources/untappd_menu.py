@@ -12,7 +12,7 @@ from taps.model import Serving, Sighting, SourceResult, u_key, with_servings
 from taps.sources.untappd_checkins import parse_rating, parse_venue_meta
 from taps.timeutil import parse_iso
 
-SKIP_TAB_RE = re.compile(r"(food|wine|cocktail|spirit|kitchen|кухн|вино|comida|snack|vinos|refrescos|chupitos|merchandising)", re.I)
+SKIP_TAB_RE = re.compile(r"(food|wine|cocktail|spirit|kitchen|кухн|вино|comida|snack|vinos?|refrescos|chupitos|merchandising)", re.I)
 BEER_HREF_RE = re.compile(r"^/b/[^/]+/(\d+)/?$")
 BREWERY_HREF_RE = re.compile(r"^/w/[^/]+/(\d+)/?$")
 ABV_RE = re.compile(r"(\d+(?:\.\d+)?)\s*%\s*ABV", re.I)
@@ -22,17 +22,17 @@ SECTION_COUNT_RE = re.compile(r"\s*\(\s*\d+\s*items?\s*\)$", re.I)
 AMD_RE = re.compile(r"AMD|֏|դր", re.I)
 PRICE_RE = re.compile(r"\d[\d\s,.]*")
 VOLUME_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ml|cl|l)\b")
-CONTAINER_RE = re.compile(r"\b(draft|draught|tap|barril|grifo|pinta|pint|teku|tulip|caña|cana|can|lata|latas|bottle|botella|botellin|keg)\b")
+CONTAINER_RE = re.compile(r"\b(draft|draught|tap|barril|grifo|pinta|pint|teku|tulip|caña|cana|can|lata|latas|bottle|botella|botell[ií]n|keg)\b")
 CONTAINER_MAP = {
     "draft": "draft", "draught": "draft", "tap": "draft", "barril": "draft", "grifo": "draft",
     "pinta": "draft", "pint": "draft", "teku": "draft", "tulip": "draft", "caña": "draft", "cana": "draft",
     "keg": "keg",
     "can": "can", "lata": "can", "latas": "can",
-    "bottle": "bottle", "botella": "bottle", "botellin": "bottle",
+    "bottle": "bottle", "botella": "bottle", "botellin": "bottle", "botellín": "bottle",
 }
 SECTION_DRAFT_RE = re.compile(r"\b(?:barril|grifo|grifos|pizarra|pinchad\w*|on\s*tap)\b", re.I)
 SECTION_CAN_RE = re.compile(r"\b(?:can|cans|lata|latas)\b", re.I)
-SECTION_BOTTLE_RE = re.compile(r"\b(?:bottle|bottles|botella|botellas|botellin)\b", re.I)
+SECTION_BOTTLE_RE = re.compile(r"\b(?:bottle|bottles|botella|botellas|botell[ií]n)\b", re.I)
 ML_PER_UNIT = {"ml": 1, "cl": 10, "l": 1000}
 DEFAULT_CURRENCY = CurrencyConfig()
 
@@ -102,18 +102,24 @@ def _section_container(section: str) -> str | None:
     return None
 
 
-def _parse_price_number(raw: str, decimals: int) -> int | float:
+def _parse_price_number(raw: str, decimals: int) -> int | float | None:
     cleaned = re.sub(r"\s+", "", raw).rstrip(".,")
     if decimals == 0:
-        return round(float(cleaned.replace(",", "")))
-    if "," in cleaned and "." in cleaned:
+        cleaned = cleaned.replace(",", "")
+    elif "," in cleaned and "." in cleaned:
         if cleaned.rfind(",") > cleaned.rfind("."):
             cleaned = cleaned.replace(".", "").replace(",", ".")
         else:
             cleaned = cleaned.replace(",", "")
     elif "," in cleaned:
         cleaned = cleaned.replace(",", ".")
-    return round(float(cleaned), decimals)
+    try:
+        price = float(cleaned)
+        if 0 < price < float("inf"):
+            return round(price, decimals) if decimals else round(price)
+    except ValueError:
+        pass
+    return None
 
 
 def _serving_from_row(row: Tag, currency_re: re.Pattern[str], decimals: int, section: str) -> Serving:

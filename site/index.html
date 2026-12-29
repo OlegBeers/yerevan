@@ -738,14 +738,20 @@ function langKey() {
 function saveLang(lang) {
   try { localStorage.setItem(langKey(), lang); } catch (err) { /* storage is blocked: the choice lasts until the page is reloaded */ }
 }
-function initialLang() {   // ?lang=en|ru (and remembered), else the choice made last time, else the browser's language
+function cityLanguages() {
+  const city = ui.data?.city || initialCity;
+  return LANGS.filter((lang) => (city?.languages || ["ru", "en"]).includes(lang));
+}
+function initialLang() {
+  const allowed = cityLanguages();
   const asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
-  if (LANGS.includes(asked)) { saveLang(asked); return asked; }
+  if (allowed.includes(asked)) { saveLang(asked); return asked; }
   try {
     const saved = localStorage.getItem(langKey());
-    if (LANGS.includes(saved)) return saved;
+    if (allowed.includes(saved)) return saved;
   } catch (err) { /* storage is blocked */ }
-  return (navigator.language || "").toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
+  const nav = (navigator.language || "").toLowerCase().split("-")[0];
+  return allowed.includes(nav) ? nav : allowed.includes("en") ? "en" : allowed[0];
 }
 function initialFilters() {   // ?style=&country=&serve=&rating=, comma-separated; a serve/rating token outside its
                                // fixed set is dropped now, a style/country one once data.json says which are real (load())
@@ -768,6 +774,13 @@ function writeFiltersToUrl() {   // the reverse of initialFilters(): a filtered 
   history.replaceState(null, "", url);
 }
 function applyLang() {   // the static markup: <html lang>, the texts and attribute values it names, the switch
+  const allowed = cityLanguages();
+  for (const b of document.querySelectorAll(".lang button")) {
+    const index = allowed.indexOf(b.dataset.lang);
+    b.hidden = index < 0;
+    b.classList.toggle("is-last", index === allowed.length - 1);
+    b.classList.toggle("is-mid", index > 0 && index < allowed.length - 1);
+  }
   document.documentElement.lang = ui.lang;
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
   for (const attr of ["aria-label", "placeholder", "title", "content"]) {
@@ -1294,19 +1307,6 @@ function setSection(section) {
 
 function applyCity() {
   const city = ui.data && ui.data.city;
-  const allowed = city && Array.isArray(city.languages) && city.languages.length
-    ? city.languages.filter((l) => LANGS.includes(l))
-    : ["ru", "en"];
-  const buttons = [...document.querySelectorAll(".lang button")];
-  for (const b of buttons) {
-    b.hidden = !allowed.includes(b.dataset.lang);
-    b.classList.remove("is-mid", "is-last");
-  }
-  const visible = buttons.filter((b) => !b.hidden);
-  visible.forEach((b, i) => {
-    if (i === visible.length - 1) b.classList.add("is-last");
-    else if (i > 0) b.classList.add("is-mid");
-  });
   if (city) {
     if (city.timezone) {
       fmt = new Intl.DateTimeFormat("en-GB", {
@@ -1314,20 +1314,13 @@ function applyCity() {
         hour: "2-digit", minute: "2-digit", hourCycle: "h23",
       });
     }
-    const asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
-    let saved = null;
-    try { saved = localStorage.getItem(langKey()); } catch (err) { /* storage is blocked */ }
-    const nav = (navigator.language || "").toLowerCase().split("-")[0];
-    if (allowed.includes(asked)) { ui.lang = asked; saveLang(asked); }
-    else if (allowed.includes(saved)) ui.lang = saved;
-    else if (allowed.includes(nav)) ui.lang = nav;
-    else if (!allowed.includes(ui.lang)) ui.lang = allowed[0] || "en";
+    ui.lang = initialLang();
   }
   $("legend-shop").hidden = !ui.data.places.some((p) => p.section === "shops");
   const hasShops = ui.data.places.some((p) => p.section === "shops");
   $("tab-shops").hidden = !hasShops;
   const litreOpt = $("sort").querySelector('option[value="litre"]');
-  if (litreOpt) litreOpt.hidden = !hasShops;
+  if (!hasShops) litreOpt?.remove();
   const footerShops = $("footer-shops");
   if (footerShops) footerShops.hidden = !hasShops;
   const footerMatches = $("footer-matches");
@@ -1342,7 +1335,6 @@ function applyCity() {
       src.replaceChildren(el("span", { "data-i18n": "src.untappd" }, t("src.untappd")), " ", ...links, " (", el("a", { href: "https://untappd.com/" }, "untappd.com"), ").");
     }
   }
-  if (!allowed.includes(ui.lang)) ui.lang = "en";
   applyLang();
 }
 

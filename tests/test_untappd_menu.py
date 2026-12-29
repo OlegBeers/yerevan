@@ -374,3 +374,11 @@ def test_valencia_drinks_tabs():
     assert not SKIP_TAB_RE.search("Carta de grifos")
     for name in ["Copas y chupitos", "Refrescos", "MERCHANDISING"]:
         assert SKIP_TAB_RE.search(name)
+
+
+def test_bad_price_does_not_discard_other_servings():
+    from taps.sources.untappd_menu import _parse_price_number
+    assert _parse_price_number("3..50", 2) is None
+    assert _parse_price_number("1,200,000", 2) is None
+    assert _parse_price_number("3,50", 2) == 3.5
+    assert _parse_price_number("2,900", 0) == 2900

@@ -71,7 +71,8 @@
   }
   .lang button::after { content: ""; position: absolute; inset: -9px -3px; }
   .lang button:first-child { border-radius: 999px 0 0 999px; }
-  .lang button:last-child { border-radius: 0 999px 999px 0; margin-left: -1px; }
+  .lang button:last-child, .lang button.is-last { border-radius: 0 999px 999px 0; margin-left: -1px; }
+  .lang button.is-mid { border-radius: 0; margin-left: -1px; }
   .lang button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .lang button[aria-pressed="true"], .lang button:focus-visible { z-index: 1; }
   .sub { margin: var(--s2) 0 var(--s4); color: var(--muted); }
@@ -360,16 +361,29 @@ function langKey() {
 function saveLang(lang) {
   try { localStorage.setItem(langKey(), lang); } catch (err) { /* storage blocked: lasts until reload */ }
 }
+function cityLanguages() {
+  const city = ui.data?.city || initialCity;
+  return LANGS.filter((lang) => (city?.languages || ["ru", "en"]).includes(lang));
+}
 function initialLang() {
+  const allowed = cityLanguages();
   const asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
-  if (LANGS.includes(asked)) { saveLang(asked); return asked; }
+  if (allowed.includes(asked)) { saveLang(asked); return asked; }
   try {
     const saved = localStorage.getItem(langKey());
-    if (LANGS.includes(saved)) return saved;
+    if (allowed.includes(saved)) return saved;
   } catch (err) { /* storage blocked */ }
-  return (navigator.language || "").toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
+  const nav = (navigator.language || "").toLowerCase().split("-")[0];
+  return allowed.includes(nav) ? nav : allowed.includes("en") ? "en" : allowed[0];
 }
 function applyLang() {
+  const allowed = cityLanguages();
+  for (const b of document.querySelectorAll(".lang button")) {
+    const index = allowed.indexOf(b.dataset.lang);
+    b.hidden = index < 0;
+    b.classList.toggle("is-last", index === allowed.length - 1);
+    b.classList.toggle("is-mid", index > 0 && index < allowed.length - 1);
+  }
   document.documentElement.lang = ui.lang;
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
   for (const attr of ["aria-label", "content"]) {
@@ -520,24 +534,12 @@ function showLoadError() {
 
 function applyCity() {
   const city = ui.data && ui.data.city;
-  const allowed = city && Array.isArray(city.languages) && city.languages.length
-    ? city.languages.filter((l) => LANGS.includes(l))
-    : ["ru", "en"];
-  for (const b of document.querySelectorAll(".lang button")) b.hidden = !allowed.includes(b.dataset.lang);
   if (city) {
     if (city.timezone) {
       fmt = new Intl.DateTimeFormat("en-GB", { timeZone: city.timezone, year: "numeric", month: "2-digit", day: "2-digit" });
     }
-    const asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
-    let saved = null;
-    try { saved = localStorage.getItem(langKey()); } catch (err) { /* storage is blocked */ }
-    const nav = (navigator.language || "").toLowerCase().split("-")[0];
-    if (allowed.includes(asked)) { ui.lang = asked; saveLang(asked); }
-    else if (allowed.includes(saved)) ui.lang = saved;
-    else if (allowed.includes(nav)) ui.lang = nav;
-    else if (!allowed.includes(ui.lang)) ui.lang = allowed[0] || "en";
+    ui.lang = initialLang();
   }
-  if (!allowed.includes(ui.lang)) ui.lang = "en";
   applyLang();
 }
 
