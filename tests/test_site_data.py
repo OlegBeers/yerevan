@@ -719,3 +719,18 @@ def test_website_only_marks_new_from_event_not_digest():
     assert not build(st)["rows"][0]["new"]
     rec.event_at, rec.notified_at = ago(9), ago(5)
     assert not build_site_data(st, cfg, NOW)["rows"][0]["new"]
+
+
+def test_recent_checkin_does_not_mask_failed_menu_or_replace_its_date():
+    st = state({"gargoyle": {"u:1": pair("untappd_menu", info={"menu_updated_at": ago(32)}),
+                             "u:2": pair("untappd_menu")}}, {
+        "untappd_menu:gargoyle": SourceRec(last_ok=ago(4), fail_streak=3, menu_updated_at=ago(9)),
+        "untappd_checkins:gargoyle": SourceRec(last_ok=ago(0.1)),
+    })
+    data = build(st)
+    place = next(p for p in data["places"] if p["id"] == "gargoyle")
+    assert place["failing"] and place["failing_days"] == 4
+    assert place["menu_updated_at"] == ago(9)
+    rows = {r["beer_key"]: r for r in data["rows"]}
+    assert rows["u:1"]["menu_updated_at"] == ago(32)
+    assert "menu_updated_at" not in rows["u:2"]

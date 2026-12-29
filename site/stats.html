@@ -185,6 +185,7 @@
   </main>
   <footer>
     <p id="footnote"></p>
+    <p id="coverage" data-i18n="coverage"></p>
   </footer>
 </div>
 <script>
@@ -239,7 +240,8 @@ const I18N = {
     "people.beers": "{n} сортов",
     "people.venues": "{n} мест",
     "people.note": "Не хотите быть в рейтинге? Скройте профиль в Untappd или напишите @oleg_sorokin — уберём.",
-    "footnote": "По нашим наблюдениям: бот видит последние ~25 чекинов на странице бара при каждом чтении; данные копятся с {date}.",
+    "footnote": "В журнале есть отметки с {date}.",
+    "coverage": "Учитываем только видимые чекины с именем пользователя и местом. Короткие списки без имён в статистику не попадают.",
     "error.load": "Не удалось загрузить статистику. Обновите страницу через минуту.",
   },
   en: {
@@ -289,7 +291,8 @@ const I18N = {
     "people.beers": "{n} beers",
     "people.venues": "{n} venues",
     "people.note": "Don't want to be listed? Make your Untappd profile private, or message @oleg_sorokin to be removed.",
-    "footnote": "Based on what we can see: the bot reads only the ~25 most recent check-ins on a bar's page each time; data has been collected since {date}.",
+    "footnote": "The earliest check-in in the current log is from {date}.",
+    "coverage": "Only visible check-ins with a username and a venue count. Short lists without usernames are excluded.",
     "error.load": "Could not load the stats. Please refresh the page in a minute.",
   },
   es: {
@@ -339,7 +342,8 @@ const I18N = {
     "people.beers": "{n} cervezas",
     "people.venues": "{n} locales",
     "people.note": "¿No quieres aparecer en el ranking? Haz privado tu perfil de Untappd o escribe a @oleg_sorokin para quitarte.",
-    "footnote": "Según lo que vemos: el bot lee los ~25 check-ins más recientes de cada bar en cada pasada; datos recogidos desde el {date}.",
+    "footnote": "El primer check-in del registro actual es del {date}.",
+    "coverage": "Solo contamos los check-ins visibles con usuario y local. Las listas breves sin nombres de usuario quedan fuera.",
     "error.load": "No se pudieron cargar las estadísticas. Actualiza la página en un minuto.",
   },
 };

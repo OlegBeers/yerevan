@@ -61,15 +61,14 @@ def _location(name: str, addresses: list[str], map_url: str | None = None,
 def _place(place: Place, state: State, now: datetime, city: CityConfig | None = None) -> dict:
     recs = [state.sources[k] for k in place.source_keys() if k in state.sources]  # never create records
     last_ok = _latest(r.last_ok for r in recs)
-    failing = any(r.fail_streak > 0 for r in recs)
-    failing_days = 0
-    if failing:
-        failing_days = max(0, int(age_days(parse_iso(last_ok or state.started_at), now)))
+    failed = [r for r in recs if r.fail_streak > 0]
+    # A fresh check-in does not reset the time since a failed menu was last read.
+    failing_days = max([0] + [int(age_days(parse_iso(r.last_ok or state.started_at), now)) for r in failed])
     venue = state.venues.get(str(place.venue_id)) if place.venue_id is not None else None
     return {
         "id": place.id, "name": place.name, "kind": place.kind, "section": _section(place),
         "last_ok": last_ok, "menu_updated_at": _latest(r.menu_updated_at for r in recs),
-        "failing": failing, "failing_days": failing_days,
+        "failing": bool(failed), "failing_days": failing_days,
         "logo": venue.logo if venue else None,
         "verified": venue.verified if venue else False,
         "untappd_url": venue.url if venue else None,
@@ -185,6 +184,8 @@ def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: 
            "group_key": _group_key(key, info),
            "name": info.get("u_name") or _shop_name(info, key)}
     row.update({f: info.get(f) for f in INFO_FIELDS})
+    if info.get("source") == "untappd_menu" and info.get("menu_updated_at"):
+        row["menu_updated_at"] = info["menu_updated_at"]
     # No Untappd behind a shop/menu beer: its own name may state the style. Shown as inferred and kept out of the
     # pair (the digest reads info["style"]); an Untappd style, matched or not, always wins.
     if row["style"] is None and match is None and kind in ("shop", "menu") and not key.startswith("u:") \

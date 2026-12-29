@@ -1018,3 +1018,24 @@ def test_spanish_city_language_when_data_fails(open_page):
     assert page.get_attribute("html", "lang") == "es"
     assert "No se pudieron cargar" in text(page, "#rows")
     assert problems == []
+
+
+@pytest.mark.parametrize("lang, label", [("ru", "меню от"), ("en", "menu dated"), ("es", "carta del")])
+def test_menu_badge_uses_its_own_date_in_city_time(open_page, lang, label):
+    data = make_data()
+    data["city"] = {"id": "valencia", "timezone": "Europe/Madrid", "languages": ["ru", "en", "es"]}
+    data["rows"][0]["menu_updated_at"] = "2026-11-27T21:00:00Z"
+    page, problems = open_page(data, width=320, query=f"?lang={lang}", spanish_city=True)
+    badges = page.locator("#rows .chip-source").all_text_contents()
+    assert sum(label + " 27.11.2026" in s for s in badges) == 1
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert problems == []
+
+
+def test_delivery_never_uses_a_taproom_menu_date(open_page):
+    data = make_data()
+    data["rows"][0].update(source="buyam", menu_updated_at="2026-11-27T21:00:00Z")
+    page, problems = open_page(data, query="?lang=ru")
+    assert "доставка buy.am" in text(page, "#rows")
+    assert "27.11.2026" not in text(page, "#rows")
+    assert problems == []

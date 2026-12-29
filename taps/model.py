@@ -61,6 +61,7 @@ class Sighting:
     manual_date: str | None = None  # "YYYY-MM-DD"
     servings: tuple[Serving, ...] = ()   # all of them, only when several; the first is also container/price/volume
     manual_ids: tuple[str, ...] = ()     # ids of all merged entries, only when several; the first is manual_id
+    menu_updated_at: datetime | None = None  # only if all tabs listing this beer agree
 
     @property
     def kind(self) -> str:

@@ -311,6 +311,10 @@ class _Merger:
             # A complete menu replaces its pours. Never attach yesterday's pint price to today's bottle.
             for field_name in SERVING_FIELDS:
                 rec.info.pop(field_name, None)
+            if s.menu_updated_at is None:
+                rec.info.pop("menu_updated_at", None)
+            else:
+                rec.info["menu_updated_at"] = iso(s.menu_updated_at)
         rec.info.update({f: getattr(s, f) for f in INFO_FIELDS
                          if getattr(s, f) is not None and (base or f not in ITEM_BASE_FIELDS)})
         if table is not None:

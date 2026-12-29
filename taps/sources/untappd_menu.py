@@ -215,16 +215,18 @@ def fetch_menu(client: UntappdClient, place: Place, now: datetime,
 
     meta = parse_venue_meta(first_html)
     venue_meta = {"venue_id": params["venue_id"], "name": place.name, "url": url, **meta} if meta else None
-    rows: dict[int, list[tuple[str | None, MenuItem]]] = {}
+    rows: dict[int, list[tuple[str | None, MenuItem, datetime | None]]] = {}
     for menu_id, page in pages:
         for it in page.items:
-            rows.setdefault(it.beer_id, []).append((menu_id, it))
+            rows.setdefault(it.beer_id, []).append((menu_id, it, page.updated_at))
     sightings = []
     for beer_rows in rows.values():
         # listed twice (on tap and in bottles, or in two sections): the first row gives the beer, every row a serving
-        menu_id, it = beer_rows[0]
+        menu_id, it, updated_at = beer_rows[0]
+        if any(stamp != updated_at for _, _, stamp in beer_rows):
+            updated_at = None
         all_servings = [
-            s for _, row in beer_rows
+            s for _, row, _ in beer_rows
             for s in (row.servings if row.servings else (Serving(row.container, row.price_amd, row.volume_ml),))
         ]
         sightings.append(with_servings(Sighting(
@@ -232,7 +234,7 @@ def fetch_menu(client: UntappdClient, place: Place, now: datetime,
             title=f"{it.brewery} {it.name}".strip(), name=it.name, seen_at=now,
             brewery=it.brewery or None, brewery_id=it.brewery_id, untappd_beer_id=it.beer_id,
             style=it.style, abv=it.abv, ibu=it.ibu, rating=it.rating, menu_id=menu_id,
-            url=it.url, logo=it.logo,
+            url=it.url, logo=it.logo, menu_updated_at=updated_at,
         ), all_servings))
     return SourceResult(
         key=key, source="untappd_menu", ok=bool(sightings), sightings=sightings,

@@ -423,3 +423,21 @@ def test_explicit_draft_tab_is_only_a_fallback(tab, section, expected):
     ipa, other = result.sightings
     assert [s.container for s in ipa.servings] == [expected, "bottle"]
     assert other.container == expected
+
+
+def test_each_beer_uses_its_own_menu_timestamp_or_none_if_tabs_disagree():
+    def tab(selected, day, ids):
+        options = "".join(f'<option value="{i}" {"selected" if i == selected else ""}>Menu {i}</option>'
+                          for i in (1, 2))
+        items = "".join(f'<li class="menu-item"><h5><a href="/b/ale/{i}">Ale</a></h5></li>' for i in ids)
+        return (f'<select class="menu-selector">{options}</select>'
+                f'<span class="updated-time" data-time="{day}T12:00:00Z"></span>'
+                f'<div class="menu-section">{items}</div>')
+
+    client = FakeClient({GARGOYLE_URL: tab(1, "2026-11-27", [1, 3]),
+                         GARGOYLE_URL + "?menu_id=2": tab(2, "2026-12-18", [2, 3])})
+    result = fetch_menu(client, GARGOYLE, NOW, {})
+    stamps = {s.beer_key: s.menu_updated_at for s in result.sightings}
+    assert stamps == {"u:1": datetime(2026, 11, 27, 12, tzinfo=timezone.utc),
+                      "u:2": datetime(2026, 12, 18, 12, tzinfo=timezone.utc), "u:3": None}
+    assert result.menu_updated_at == stamps["u:2"]

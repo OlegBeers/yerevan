@@ -422,6 +422,7 @@ const I18N = {
     "flag.new": "новинка за 7 дней",
     "style.inferred": "определено по названию",
     "badge.menu": "меню",
+    "badge.menu.date": "меню от {date}",
     "badge.delivery": "доставка buy.am",
     "badge.seen": "видели",
     "badge.seen.ago": "видели {ago}",
@@ -541,6 +542,7 @@ const I18N = {
     "flag.new": "new in the last 7 days",
     "style.inferred": "guessed from the name",
     "badge.menu": "menu",
+    "badge.menu.date": "menu dated {date}",
     "badge.delivery": "delivery (buy.am)",
     "badge.seen": "seen",
     "badge.seen.ago": "seen {ago}",
@@ -660,6 +662,7 @@ const I18N = {
     "flag.new": "novedad en los últimos 7 días",
     "style.inferred": "estimado por el nombre",
     "badge.menu": "carta",
+    "badge.menu.date": "carta del {date}",
     "badge.delivery": "reparto (buy.am)",
     "badge.seen": "visto",
     "badge.seen.ago": "visto {ago}",
@@ -1054,7 +1057,13 @@ function shopNameLine(r, name) {   // v1.2: what the shop calls a matched beer, 
 const SOURCE_ICON = { menu: "✅", manual: "✍️", shop: "🛒" };   // a check-in's 👀 goes with its "seen" note instead
 function sourceLabel(r) {
   switch (r.badge) {
-    case "menu": return r.source === "buyam" ? t("badge.delivery") : t("badge.menu");
+    case "menu": {
+      if (r.source === "buyam") return t("badge.delivery");
+      const updated = parseTime(r.menu_updated_at);
+      if (!updated) return t("badge.menu");
+      const date = yerevan(updated).ymd.split("-").reverse().join(".");
+      return t("badge.menu.date", { date });
+    }
     case "checkin": return t("badge.checkin");
     case "manual": return r.by ? t("badge.manual.by", { by: r.by }) : t("badge.manual");
     case "shop": return t("shop.in");

@@ -1100,3 +1100,12 @@ def test_menu_replaces_missing_price_volume_and_container_only_on_success():
     assert not {"servings", "price_amd", "volume_ml"} & info.keys()
     merge(state, menu(beer(1)), now=NOW + DAY)
     assert "container" not in info
+
+
+def test_menu_date_is_removed_when_next_menu_has_no_date():
+    state = ready("untappd_menu:gargoyle")
+    merge(state, menu(beer(1, menu_updated_at=NOW - 2 * DAY)), now=NOW - DAY)
+    info = state.pairs["gargoyle"]["u:1"].info
+    assert info["menu_updated_at"] == iso(NOW - 2 * DAY)
+    merge(state, menu(beer(1)))
+    assert "menu_updated_at" not in info
