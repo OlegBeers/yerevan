@@ -150,6 +150,7 @@
   }
   .share-btn:hover { border-color: var(--accent); }
   .taste-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .taste-chips .chip { white-space: normal; }
   .weekdays-box {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     padding: var(--s3); display: grid; gap: var(--s2);
@@ -540,7 +541,7 @@ const CITIES = {
   valencia: { url: "https://olegbeers.github.io/valencia/stats.html", langs: ["ru", "en", "es"] },
 };
 const LANGS = Object.keys(I18N);
-const ui = { data: null, lang: "ru", section: "bars", period: "30d", failed: false, shareStatus: null, shareTimer: null };
+const ui = { data: null, lang: "ru", section: "bars", period: "30d", failed: false, shareStatus: null, shareUser: null, shareTimer: null, shareSeq: 0 };
 const $ = (id) => document.getElementById(id);
 
 const initialCity = JSON.parse(document.body.dataset.city || "null");
@@ -739,23 +740,43 @@ function legacyCopy(text) {
     }
   }
 }
+function shareBandLabel(status) {
+  return status === "copied" ? t("year.my.copied")
+    : status === "failed" ? t("year.my.copy_failed") : t("year.my.share");
+}
+function updateShareBtnInPlace() {
+  const btn = $("my-year-result")?.querySelector("[data-share-card]");
+  if (!btn) return;
+  const match = ui.shareUser && btn.dataset.shareUser === ui.shareUser;
+  btn.textContent = shareBandLabel(match ? ui.shareStatus : null);
+}
 function shareUserCard(username) {
+  const targetUser = String(username).toLowerCase();
+  const seq = ++ui.shareSeq;
   const url = new URL(location.href);
   url.search = "";
   url.searchParams.set("tab", "year");
   url.searchParams.set("user", username);
   url.searchParams.set("lang", ui.lang);
   const text = url.toString();
+  const isCurrent = () => ui.shareSeq === seq && normalizeHandle($("year-user").value) === targetUser;
   const setStatus = (status) => {
+    if (!isCurrent()) return;
     clearTimeout(ui.shareTimer);
+    ui.shareUser = targetUser;
     ui.shareStatus = status;
-    renderMyYear();
+    updateShareBtnInPlace();
     ui.shareTimer = setTimeout(() => {
+      if (ui.shareSeq !== seq || ui.shareUser !== targetUser) return;
       ui.shareStatus = null;
-      renderMyYear();
+      ui.shareUser = null;
+      updateShareBtnInPlace();
     }, 2500);
   };
-  const fallback = () => setStatus(legacyCopy(text) ? "copied" : "failed");
+  const fallback = () => {
+    if (!isCurrent()) return;
+    setStatus(legacyCopy(text) ? "copied" : "failed");
+  };
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => setStatus("copied"), fallback);
@@ -770,8 +791,6 @@ function renderMyYear() {
   const y = ui.data && ui.data.year;
   const box = $("my-year-result");
   if (!y || !box) return;
-  const hadShareFocus = Boolean(document.activeElement && box.contains(document.activeElement)
-    && document.activeElement.dataset.shareCard);
   const handle = normalizeHandle($("year-user").value);
   if (!handle) {
     box.replaceChildren(el("p", { class: "meta", style: "margin:0" }, t("year.my.hint", { year: y.year })));
@@ -782,13 +801,14 @@ function renderMyYear() {
     box.replaceChildren(el("p", { class: "meta", style: "margin:0" }, t("year.my.none", { year: y.year })));
     return;
   }
+  const lowerUser = String(person.username).toLowerCase();
   const profile = safeUrl(person.profile_url);
   const userNode = profile
     ? el("a", { href: profile, target: "_blank", rel: "noopener noreferrer" }, `@${person.username}`)
     : el("span", null, `@${person.username}`);
-  const shareLabel = ui.shareStatus === "copied" ? t("year.my.copied")
-    : ui.shareStatus === "failed" ? t("year.my.copy_failed") : t("year.my.share");
-  const shareBtn = el("button", { type: "button", class: "share-btn", "data-share-card": "1" }, shareLabel);
+  const activeStatus = ui.shareUser === lowerUser ? ui.shareStatus : null;
+  const shareBtn = el("button", { type: "button", class: "share-btn", "data-share-card": "1",
+    "data-share-user": lowerUser }, shareBandLabel(activeStatus));
   shareBtn.addEventListener("click", () => shareUserCard(person.username));
   const tiles = el("div", { class: "summary-grid", style: "margin-bottom:0" },
     statTile(person.checkins, t("summary.checkins")),
@@ -805,7 +825,6 @@ function renderMyYear() {
     tiles,
     tastes.length ? el("div", { class: "taste-chips" }, ...tastes) : null);
   box.replaceChildren(card);
-  if (hadShareFocus) box.querySelector("[data-share-card]")?.focus({ preventScroll: true });
 }
 function renderYear() {
   const y = ui.data && ui.data.year;
@@ -949,7 +968,13 @@ applyLang();
 for (const b of document.querySelectorAll(".lang button")) b.addEventListener("click", () => setLang(b.dataset.lang));
 for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => setSection(b.dataset.section));
 for (const b of document.querySelectorAll(".period-chip")) b.addEventListener("click", () => setPeriod(b.dataset.period));
-$("year-user").addEventListener("input", () => { ui.shareStatus = null; renderMyYear(); });
+$("year-user").addEventListener("input", () => {
+  clearTimeout(ui.shareTimer);
+  ui.shareSeq += 1;
+  ui.shareStatus = null;
+  ui.shareUser = null;
+  renderMyYear();
+});
 load();
 </script>
 </body>

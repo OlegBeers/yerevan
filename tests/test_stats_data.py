@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from taps.checkin_log import CheckinLogEntry
 from taps.config import Config, Place, Settings
 from taps.stats_data import build_stats_data
-from taps.state import BeerRec, PairRec, VenueRec, empty_state
+from taps.state import BeerRec, PairRec, ShopMatchRec, VenueRec, empty_state
 
 NOW = datetime(2026, 9, 24, 12, 0, tzinfo=timezone.utc)
 
@@ -222,3 +222,56 @@ def test_year_review_computes_awards_weekdays_and_privacy_safe_personal_cards():
     ann = year["people"][0]
     assert ann["top_style"] == "DIPA" and ann["top_brewery"] == "Brussels Brew"
     assert ann["venues"] == 2 and "venue_id" not in ann and "top_venue" not in ann
+
+
+def test_year_review_dedupes_shop_match_rec_merges_multi_venue_places_and_keeps_over_500_people():
+    multi_cfg = Config(
+        places={
+            "academy": Place(
+                id="academy",
+                name="Beer Academy",
+                kind="bar",
+                sources={"untappd_checkins": {"venues": [
+                    {"slug": "academy-1", "venue_id": 10},
+                    {"slug": "academy-2", "venue_id": 11},
+                ]}},
+            ),
+            "sas": Place(id="sas", name="SAS", kind="shop", sources={"sas": {}}),
+        },
+        breweries=(),
+        settings=Settings(),
+    )
+    state = empty_state(NOW)
+    state.pairs["academy"] = {"u:100": PairRec(first_seen="2026-09-01T10:00:00+00:00",
+                                               last_seen="2026-09-20T10:00:00+00:00", info={})}
+    state.pairs["sas"] = {
+        "n:matched": PairRec(first_seen="2026-09-05T10:00:00+00:00",
+                             last_seen="2026-09-20T10:00:00+00:00", info={}),
+        "n:unmatched": PairRec(first_seen="2026-09-06T10:00:00+00:00",
+                               last_seen="2026-09-20T10:00:00+00:00", info={}),
+    }
+    state.shop_matches["n:matched"] = ShopMatchRec(untappd_beer_id=100)
+    state.shop_matches["n:unmatched"] = ShopMatchRec(untappd_beer_id=None)
+
+    log = []
+    cid = 1
+    for i in range(505):
+        username = f"user{i:03d}"
+        log.append(CheckinLogEntry(id=cid, time="2026-09-19T15:00:00+00:00", venue_id=10,
+                                   username=username, beer_id=100, brewery="Dargett", rating=4.0))
+        log.append(CheckinLogEntry(id=cid + 1, time="2026-09-19T16:00:00+00:00", venue_id=11,
+                                   username=username, beer_id=100, brewery="Dargett", rating=4.0))
+        log.append(CheckinLogEntry(id=cid + 2, time="2026-09-19T17:00:00+00:00", venue_id=10,
+                                   username=username, beer_id=100, brewery="Dargett", rating=4.0))
+        cid += 3
+
+    year = build_stats_data(state, multi_cfg, log, NOW)["year"]
+    # u:100 in bar + n:matched -> u:100 in shop = 1 unique beer; plus n:unmatched = 2 total
+    assert year["summary"]["catalog_beers"] == 2
+    # Both venue IDs 10 and 11 belong to Beer Academy -> 1 place in summary, top_venues, and per-user cards
+    assert year["summary"]["venues"] == 1
+    assert len(year["top_venues"]) == 1 and year["top_venues"][0]["name"] == "Beer Academy"
+    assert year["top_venues"][0]["checkins"] == 505 * 3
+    assert len(year["people"]) == 505
+    assert year["people"][0]["venues"] == 1
+

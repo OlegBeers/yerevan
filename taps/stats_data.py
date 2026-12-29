@@ -15,7 +15,6 @@ PERIOD_DAYS = {"30d": 30, "90d": 90}
 TOP_N = 20                        # cap on each "top" ranking (venues, beers, breweries, styles)
 LEADERBOARD_MIN_CHECKINS = 3
 LEADERBOARD_MAX = 100
-YEAR_PEOPLE_MAX = 500
 YEAR_TOP_N = 3
 YEAR_BEER_MIN_RATINGS = 3
 YEAR_BEER_MIN_RATINGS_FALLBACK = 2
@@ -219,9 +218,42 @@ def _catalog_beers_in_year(state: State, config: Config, year: int) -> int:
             years = {to_local(parse_iso(ts), tz).year for ts in (rec.first_seen, rec.last_seen) if ts}
             if year in years:
                 match = state.shop_matches.get(key)
-                canonical = f"u:{match.untappd_id}" if match and match.untappd_id else key
+                canonical = f"u:{match.untappd_beer_id}" if match and match.untappd_beer_id else key
                 keys.add(canonical)
     return len(keys)
+
+
+def _year_place_key_name(venue_id: int, config: Config, state: State) -> tuple[tuple, str]:
+    place = config.place_by_venue(venue_id)
+    if place is not None:
+        return ("p", place.id), place.name
+    rec = state.venues.get(str(venue_id))
+    return ("v", venue_id), rec.name if rec else str(venue_id)
+
+
+def _year_venues(entries: list[CheckinLogEntry], config: Config, state: State,
+                 beer_lookup: dict) -> tuple[int, list[dict]]:
+    by_key: dict[tuple, list[CheckinLogEntry]] = defaultdict(list)
+    names: dict[tuple, str] = {}
+    first_vid: dict[tuple, int] = {}
+    for e in entries:
+        key, name = _year_place_key_name(e.venue_id, config, state)
+        by_key[key].append(e)
+        names[key] = name
+        first_vid.setdefault(key, e.venue_id)
+    out = []
+    for key, es in by_key.items():
+        top_beer_id, _ = Counter(e.beer_id for e in es).most_common(1)[0]
+        out.append({
+            "venue_id": first_vid[key],
+            "name": names[key],
+            "checkins": len(es),
+            "unique_visitors": len({e.username for e in es}),
+            "avg_rating": _avg([e.rating for e in es if e.rating is not None]),
+            "top_beer": {"beer_id": top_beer_id, "name": beer_lookup.get(top_beer_id, {}).get("name")},
+        })
+    out.sort(key=lambda v: (-v["checkins"], v["name"]))
+    return len(by_key), out[:YEAR_TOP_N]
 
 
 def _year_best_beers(entries: list[CheckinLogEntry], beer_lookup: dict) -> tuple[list[dict], int]:
@@ -292,7 +324,7 @@ def _year_brewery_split(entries: list[CheckinLogEntry], beer_lookup: dict,
     return top_local, top_imp
 
 
-def _year_people(entries: list[CheckinLogEntry], beer_lookup: dict) -> list[dict]:
+def _year_people(entries: list[CheckinLogEntry], beer_lookup: dict, config: Config, state: State) -> list[dict]:
     """Privacy-safe personal cards: only aggregate counts, taste (style/brewery) and avg rating,
     never per-user venue names or IDs (spec privacy rule in checkin_log.py)."""
     by_user: dict[str, list[CheckinLogEntry]] = defaultdict(list)
@@ -310,11 +342,12 @@ def _year_people(entries: list[CheckinLogEntry], beer_lookup: dict) -> list[dict
         brews = Counter(e.brewery for e in es if e.brewery)
         top_style = min(styles, key=lambda s: (-styles[s], s)) if styles else None
         top_brewery = min(brews, key=lambda b: (-brews[b], b)) if brews else None
+        place_keys = {_year_place_key_name(e.venue_id, config, state)[0] for e in es}
         rows.append({
             "username": username,
             "checkins": len(es),
             "unique_beers": len({e.beer_id for e in es}),
-            "venues": len({e.venue_id for e in es}),
+            "venues": len(place_keys),
             "avg_rating": _avg([e.rating for e in es if e.rating is not None]),
             "top_style": top_style,
             "top_brewery": top_brewery,
@@ -332,7 +365,7 @@ def _year_people(entries: list[CheckinLogEntry], beer_lookup: dict) -> list[dict
             "top_style": r["top_style"],
             "top_brewery": r["top_brewery"],
         }
-        for i, r in enumerate(rows[:YEAR_PEOPLE_MAX], 1)
+        for i, r in enumerate(rows, 1)
     ]
 
 
@@ -344,6 +377,7 @@ def _year_data(all_entries: list[CheckinLogEntry], now: datetime, config: Config
     entries = [e for e in all_entries if to_local(parse_iso(e.time), tz).year == target_year]
     if not entries:
         return None
+    places_count, top_venues = _year_venues(entries, config, state, beer_lookup)
     best_beers, best_min = _year_best_beers(entries, beer_lookup)
     top_local, top_imported = _year_brewery_split(entries, beer_lookup, config)
     known_styles = [s for s in _top_styles(entries, beer_lookup) if s["style"] is not None]
@@ -353,17 +387,19 @@ def _year_data(all_entries: list[CheckinLogEntry], now: datetime, config: Config
     for e in entries:
         weekday_counts[to_local(parse_iso(e.time), tz).weekday()] += 1
     busiest = max(range(7), key=lambda d: (weekday_counts[d], -d))
+    summary = {**_summary(entries), "venues": places_count,
+               "catalog_beers": _catalog_beers_in_year(state, config, target_year)}
     return {
         "year": target_year,
-        "summary": {**_summary(entries), "catalog_beers": _catalog_beers_in_year(state, config, target_year)},
-        "top_venues": _venues_ranking(entries, config, state, beer_lookup)[:YEAR_TOP_N],
+        "summary": summary,
+        "top_venues": top_venues,
         "best_beers": best_beers,
         "best_beers_min": best_min,
         "top_local_brewery": top_local,
         "top_imported_brewery": top_imported,
         "top_style": top_style,
         "weekdays": {"busiest": busiest, "checkins": weekday_counts[busiest], "counts": weekday_counts},
-        "people": _year_people(entries, beer_lookup),
+        "people": _year_people(entries, beer_lookup, config, state),
     }
 
 

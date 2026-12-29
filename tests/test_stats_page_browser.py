@@ -291,3 +291,55 @@ def test_year_tab_renders_awards_personal_card_deep_link_and_translations(open_p
     assert problems == []
 
 
+def test_year_personal_card_wraps_long_taste_chips_at_320px_and_protects_async_share_and_focus(open_page):
+    data = make_year_stats()
+    data["year"]["people"].append({
+        "rank": 2,
+        "username": "longtaste",
+        "profile_url": "https://untappd.com/user/longtaste",
+        "checkins": 12,
+        "unique_beers": 10,
+        "venues": 4,
+        "avg_rating": 4.0,
+        "top_style": "Бельгийский крепкий тёмный эль",
+        "top_brewery": "Медоварня Традиции Предков и Экспериментальная Пивоварня",
+    })
+    page, problems = open_page(data, locale="ru-RU", width=320)
+    page.click("#tab-year")
+    page.fill("#year-user", "longtaste")
+    assert "Медоварня Традиции Предков" in text(page, "#my-year-result")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+    # Switching handle before async clipboard resolves never shows copied status on the new user
+    page.evaluate("""() => {
+      window.__resolveClip = null;
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => new Promise((resolve) => { window.__resolveClip = resolve; }) },
+        configurable: true,
+      });
+    }""")
+    page.click("[data-share-card]")
+    page.fill("#year-user", "annadrinks")
+    page.evaluate("() => window.__resolveClip()")
+    page.wait_for_timeout(30)
+    assert text(page, "[data-share-card]") == "Поделиться карточкой"
+
+    # When copy succeeds and user moves focus to @username profile link, timer reset does not drop focus
+    page.evaluate("""() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.resolve() },
+        configurable: true,
+      });
+    }""")
+    page.click("[data-share-card]")
+    page.wait_for_function("() => document.querySelector('[data-share-card]')?.textContent.includes('скопирована')")
+    profile_link = page.locator(".my-year-card a")
+    profile_link.focus()
+    assert page.evaluate("document.activeElement === document.querySelector('.my-year-card a')")
+    page.wait_for_timeout(2650)
+    assert text(page, "[data-share-card]") == "Поделиться карточкой"
+    assert page.evaluate("document.activeElement === document.querySelector('.my-year-card a')")
+    assert problems == []
+
+
+

@@ -1287,7 +1287,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
     try:
         checkin_log = record_checkins(load_checkin_log(repo / CHECKINS_FILE),
                                       [c for r in results for c in r.checkins],
-                                      local_venue_ids, corrections.hide_users, now)
+                                      local_venue_ids, corrections.hide_users, now, tz=tz)
     except Exception as e:
         alerter.alert("checkins:load", f"data/checkins.json не читается: {type(e).__name__}: {e}",
                       dedupe_by_key=True)

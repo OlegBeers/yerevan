@@ -181,5 +181,5 @@ def build_yearly(state: State, config: Config, log: list[CheckinLogEntry], year:
         fav_lines.append(f"Стиль года: {esc(top_style)} ({styles[top_style]})")
     fav_lines.append(f"Самый активный день: {WEEKDAYS_RU[busiest]}")
     blocks.append("<b>Фавориты сцены</b>\n" + "\n".join(fav_lines))
-    blocks.append("Личная карточка по вашему нику Untappd доступна во вкладке «2026» на странице статистики.")
+    blocks.append(f"Личная карточка по вашему нику Untappd доступна во вкладке «{year}» на странице статистики.")
     return "\n\n".join(blocks)

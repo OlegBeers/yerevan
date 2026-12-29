@@ -214,5 +214,13 @@ def test_build_yearly_summarizes_places_best_beers_and_scene_highlights():
     assert "Местная пивоварня: Dargett (3)" in text
     assert "Импорт года: Zagovor (2)" in text
     assert "Стиль года: IPA (3)" in text
+    assert "во вкладке «2026»" in text
     assert "—" not in text and "–" not in text
     assert build_yearly(s, CONFIG, log, 2025) is None
+
+    log_2025 = [ck(yv(10, 3, year=2025), venue=1, user="u1", beer_id=10, rating=4.5, brewery="Dargett")]
+    text_2025 = build_yearly(s, CONFIG, log_2025, 2025)
+    assert "Пивные итоги 2025 года" in text_2025
+    assert "во вкладке «2025»" in text_2025
+    assert "2026" not in text_2025
+
