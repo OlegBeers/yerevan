@@ -382,3 +382,44 @@ def test_bad_price_does_not_discard_other_servings():
     assert _parse_price_number("1,200,000", 2) is None
     assert _parse_price_number("3,50", 2) == 3.5
     assert _parse_price_number("2,900", 0) == 2900
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("1 800 AMD", 1800), ("AMD 2,50", None), ("1,2,00 AMD", None),
+    ("2500 AMD 1800 AMD", None), ("-1500 AMD", None), ("2.50 AMD", None),
+])
+def test_price_must_be_one_unambiguous_amount(text, expected):
+    item = with_price_rows(price_row("33cl Bottle", text))
+    assert (item.price_amd, item.container, item.volume_ml) == (expected, "bottle", 330)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("€ 3,5", 3.5), ("4.99 EUR", 4.99), ("1.234 €", None), ("1,234 EUR", None),
+    ("3 5 €", None), ("4 - 6 €", None), ("5 € / 7 €", None), ("5. €", None),
+])
+def test_euro_price_rejects_ranges_and_ambiguous_separators(text, expected):
+    from taps.config import CurrencyConfig
+    eur = CurrencyConfig(code="EUR", symbol="€", decimals=2, pattern=r"EUR|€")
+    html = with_prices(price_row("33cl", text) + price_row("50cl", "5,75 €"))
+    item = parse_menu_page(html, eur).items[0]
+    assert [(s.volume_ml, s.price_amd) for s in item.servings] == [(330, expected), (500, 5.75)]
+
+
+@pytest.mark.parametrize("tab, section, expected", [
+    ("BEERS ON TAP", "IPA", "draft"), ("Barril", "IPA", "draft"),
+    ("On Tap", "Botellas", "bottle"), ("BEERS ON TAP", "Cans and bottles", None),
+    ("On tap and bottles", "IPA", None), ("Nevera", "IPA", None),
+])
+def test_explicit_draft_tab_is_only_a_fallback(tab, section, expected):
+    from taps.config import CurrencyConfig
+    eur = CurrencyConfig(code="EUR", symbol="€", decimals=2, pattern=r"EUR|€")
+    html = f"""
+    <select class="menu-selector"><option value="1" selected>{tab}</option></select>
+    <div class="menu-section"><div class="menu-section-header"><h4>{section}</h4></div>
+    <li class="menu-item"><h5><a href="/b/test/1">IPA</a></h5>
+    {price_row("33cl", "4 €")}{price_row("Bottle", "6 €")}</li>
+    <li class="menu-item"><h5><a href="/b/test/2">Other</a></h5></li></div>"""
+    result = fetch_menu(FakeClient({GARGOYLE_URL: html}), GARGOYLE, NOW, {}, eur)
+    ipa, other = result.sightings
+    assert [s.container for s in ipa.servings] == [expected, "bottle"]
+    assert other.container == expected

@@ -19,8 +19,7 @@ ABV_RE = re.compile(r"(\d+(?:\.\d+)?)\s*%\s*ABV", re.I)
 IBU_RE = re.compile(r"(\d+(?:\.\d+)?)\s*IBU", re.I)
 NUMBERING_RE = re.compile(r"^\d+\.\s+")   # "1. Hell" in numbered sections
 SECTION_COUNT_RE = re.compile(r"\s*\(\s*\d+\s*items?\s*\)$", re.I)
-AMD_RE = re.compile(r"AMD|֏|դր", re.I)
-PRICE_RE = re.compile(r"\d[\d\s,.]*")
+DRAFT_TAB_RE = re.compile(r"(?:beers?\s+)?on\s+tap|barril|grifos?", re.I)
 VOLUME_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ml|cl|l)\b")
 CONTAINER_RE = re.compile(r"\b(draft|draught|tap|barril|grifo|pinta|pint|teku|tulip|caña|cana|can|lata|latas|bottle|botella|botell[ií]n|keg)\b")
 CONTAINER_MAP = {
@@ -88,53 +87,48 @@ def _tabs(soup: BeautifulSoup) -> tuple[list[tuple[str, str]], str | None]:
     return tabs, matches[0] if len(matches) == 1 else None
 
 
-def _section_container(section: str) -> str | None:
-    if not section:
-        return None
-    if SECTION_DRAFT_RE.search(section):
+def _section_container(section: str, draft_tab: bool = False) -> str | None:
+    hints = [kind for kind, pattern in (("draft", SECTION_DRAFT_RE), ("can", SECTION_CAN_RE),
+                                        ("bottle", SECTION_BOTTLE_RE)) if pattern.search(section)]
+    if not hints and draft_tab:
         return "draft"
-    has_can = bool(SECTION_CAN_RE.search(section))
-    has_bottle = bool(SECTION_BOTTLE_RE.search(section))
-    if has_can and not has_bottle:
-        return "can"
-    if has_bottle and not has_can:
-        return "bottle"
-    return None
+    return hints[0] if len(hints) == 1 else None
 
 
 def _parse_price_number(raw: str, decimals: int) -> int | float | None:
-    cleaned = re.sub(r"\s+", "", raw).rstrip(".,")
+    # A range, discount or broken separator must never turn into one invented price.
+    raw = raw.strip()
     if decimals == 0:
-        cleaned = cleaned.replace(",", "")
-    elif "," in cleaned and "." in cleaned:
-        if cleaned.rfind(",") > cleaned.rfind("."):
-            cleaned = cleaned.replace(".", "").replace(",", ".")
-        else:
-            cleaned = cleaned.replace(",", "")
-    elif "," in cleaned:
-        cleaned = cleaned.replace(",", ".")
-    try:
-        price = float(cleaned)
-        if 0 < price < float("inf"):
-            return round(price, decimals) if decimals else round(price)
-    except ValueError:
-        pass
-    return None
+        if not re.fullmatch(r"(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)(?:\.0{1,2})?", raw):
+            return None
+        cleaned = raw.replace(",", "").replace(" ", "")
+    else:
+        if not re.fullmatch(r"\d+(?:[,.]\d+)?", raw):
+            return None
+        cleaned = raw.replace(",", ".")
+        if len(cleaned.partition(".")[2]) > decimals:
+            return None
+    price = float(cleaned)
+    if not 0 < price < float("inf"):
+        return None
+    return price if decimals else int(price)
 
 
-def _serving_from_row(row: Tag, currency_re: re.Pattern[str], decimals: int, section: str) -> Serving:
+def _serving_from_row(row: Tag, currency_re: re.Pattern[str], decimals: int, fallback: str | None) -> Serving:
     price_text = _text(row.select_one("span.price"))
-    m = PRICE_RE.search(price_text) if currency_re.search(price_text) else None
-    price = _parse_price_number(m.group(), decimals) if m else None
+    marker = currency_re.search(price_text)
+    price = None
+    if marker and (marker.start() == 0 or marker.end() == len(price_text)):
+        price = _parse_price_number(price_text[:marker.start()] + price_text[marker.end():], decimals)
     size = _text(row.select_one("span.size")).lower()
     v = VOLUME_RE.search(size)
     volume = round(float(v.group(1).replace(",", ".")) * ML_PER_UNIT[v.group(2)]) if v else None
     c = CONTAINER_RE.search(size)
-    container = CONTAINER_MAP[c.group(1)] if c else _section_container(section)
+    container = CONTAINER_MAP[c.group(1)] if c else fallback
     return Serving(container=container, price_amd=price, volume_ml=volume)
 
 
-def _servings(li: Tag, currency: CurrencyConfig, section: str) -> tuple[Serving, ...]:
+def _servings(li: Tag, currency: CurrencyConfig, fallback: str | None) -> tuple[Serving, ...]:
     """Every price row matching the city currency, else the first price row without a price."""
     rows = li.select("div.beer-prices p")
     if not rows:
@@ -142,10 +136,10 @@ def _servings(li: Tag, currency: CurrencyConfig, section: str) -> tuple[Serving,
     currency_re = re.compile(currency.pattern, re.I)
     matched = [p for p in rows if currency_re.search(_text(p.select_one("span.price")))]
     chosen = matched if matched else rows[:1]
-    return tuple(_serving_from_row(p, currency_re, currency.decimals, section) for p in chosen)
+    return tuple(_serving_from_row(p, currency_re, currency.decimals, fallback) for p in chosen)
 
 
-def _item(li: Tag, section: str, currency: CurrencyConfig = DEFAULT_CURRENCY) -> MenuItem | None:
+def _item(li: Tag, section: str, currency: CurrencyConfig, fallback: str | None) -> MenuItem | None:
     link = li.select_one("h5 a[href]")
     m = BEER_HREF_RE.match(link["href"]) if link else None
     if m is None:
@@ -160,8 +154,8 @@ def _item(li: Tag, section: str, currency: CurrencyConfig = DEFAULT_CURRENCY) ->
         brewery = next((p for p in reversed(parts) if p and "ABV" not in p and "IBU" not in p), "")
     bm = BREWERY_HREF_RE.match(brewery_link["href"]) if brewery_link else None
     abv, ibu = ABV_RE.search(stats_text), IBU_RE.search(stats_text)
-    servings = _servings(li, currency, section)
-    first = servings[0] if servings else Serving(container=_section_container(section) if currency.code == "EUR" else None)
+    servings = _servings(li, currency, fallback)
+    first = servings[0] if servings else Serving(container=fallback if currency.code == "EUR" else None)
     logo = li.select_one("div.beer-label img[src]")
     return MenuItem(
         beer_id=int(m.group(1)),
@@ -185,10 +179,12 @@ def _item(li: Tag, section: str, currency: CurrencyConfig = DEFAULT_CURRENCY) ->
 def parse_menu_page(html: str, currency: CurrencyConfig = DEFAULT_CURRENCY) -> MenuPage:
     soup = BeautifulSoup(html, "html.parser")
     tabs, active = _tabs(soup)
+    draft_tab = currency.code == "EUR" and bool(DRAFT_TAB_RE.fullmatch(dict(tabs).get(active, "")))
     items = []
     for sec in soup.select("div.menu-section"):
         section = SECTION_COUNT_RE.sub("", _text(sec.select_one(".menu-section-header h4")))
-        items += [item for li in sec.select("li.menu-item") if (item := _item(li, section, currency))]
+        fallback = _section_container(section, draft_tab)
+        items += [item for li in sec.select("li.menu-item") if (item := _item(li, section, currency, fallback))]
     return MenuPage(tabs=tabs, active_menu_id=active, updated_at=_updated_at(soup), items=items)
 
 

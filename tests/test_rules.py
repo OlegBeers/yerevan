@@ -1087,3 +1087,16 @@ def test_the_product_link_and_page_data_follow_the_first_serving_and_a_checked_p
     info = state.pairs["beer-city"]["n:bitburger"].info
     assert info["shop_item_id"] == "2" and info["shop_url"] == "https://bc.test/small" and info["volume_ml"] == 330
     assert info["brewery"] == "Bitburger" and info["country_checked"] is True and "country" not in info   # off country_todo
+
+
+def test_menu_replaces_missing_price_volume_and_container_only_on_success():
+    state = ready("untappd_menu:gargoyle")
+    merge(state, menu(two_servings()), now=NOW - 12 * H)
+    info = state.pairs["gargoyle"]["u:1"].info
+    merge(state, replace(menu(), ok=False, error="network"))
+    assert info["servings"] == [TAP_INFO, BOTTLE_INFO]
+    merge(state, menu(beer(1, container="bottle")), now=NOW + 12 * H)
+    assert info["container"] == "bottle"
+    assert not {"servings", "price_amd", "volume_ml"} & info.keys()
+    merge(state, menu(beer(1)), now=NOW + DAY)
+    assert "container" not in info

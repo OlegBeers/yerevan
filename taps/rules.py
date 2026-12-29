@@ -307,6 +307,10 @@ class _Merger:
         if not refresh:   # a partial Beer City resighting of a known item: seen again, but not re-trusted
             return
         old_checkin = rec.info.get("checkin_at")
+        if s.source == "untappd_menu":
+            # A complete menu replaces its pours. Never attach yesterday's pint price to today's bottle.
+            for field_name in SERVING_FIELDS:
+                rec.info.pop(field_name, None)
         rec.info.update({f: getattr(s, f) for f in INFO_FIELDS
                          if getattr(s, f) is not None and (base or f not in ITEM_BASE_FIELDS)})
         if table is not None:
