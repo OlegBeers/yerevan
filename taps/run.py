@@ -29,12 +29,16 @@ from taps.fetch import (
 )
 from taps.gitsync import CheckoutError, GitError, commit_and_push, pull_ff
 from taps.model import SourceResult
-from taps.monthly import BUTTON_TEXT as MONTHLY_BUTTON, build_monthly, month_pending, monthly_due, previous_month
+from taps.monthly import (
+    BUTTON_TEXT as MONTHLY_BUTTON, build_monthly, build_yearly, month_pending, monthly_due, previous_month,
+)
 from taps.rules import CHECKIN_KEEP_DAYS, MergeOutcome, merge_results
 from taps.site_data import UNTAPPD_BEER_RE, build_site_data, write_site_data
 from taps.stats_data import build_stats_data, write_stats_data
 from taps.sources.beercity import fetch_beercity
 from taps.sources.carrefour import fetch_carrefour
+from taps.sources.cervezasonline import fetch_cervezasonline
+from taps.sources.estucerveza import fetch_estucerveza
 from taps.sources.buyam import fetch_buyam
 from taps.sources.local_match import (
     KnownBeer, clean_query, clean_query_fallback, has_russian_name, local_match_with_confidence,
@@ -321,7 +325,7 @@ def _items_to_reread(state: State, place_id: str) -> set[str]:
 
 def collect_shops(state: State, config: Config, corrections: Corrections, now: datetime,
                   http: Http) -> list[SourceResult]:
-    """Every run: Beer City, Yerevan City, Parma, SAS, Carrefour, then buy.am."""
+    """Every run: the configured shops, then buy.am."""
     ba = corrections.brewery_aliases
 
     def known(p) -> set[str]:
@@ -347,6 +351,8 @@ def collect_shops(state: State, config: Config, corrections: Corrections, now: d
         "parma": lambda p: fetch_parma(http, p, known(p), country_todo(p), now, ba),
         "sas": lambda p: fetch_sas(http, p, known(p), now, ba),
         "carrefour": lambda p: fetch_carrefour(http, p, known_brands(p), now, ba),
+        "estucerveza": lambda p: fetch_estucerveza(http, p, now, ba),
+        "cervezasonline": lambda p: fetch_cervezasonline(http, p, now, ba),
         "buyam": lambda p: fetch_buyam(http, p, now, ba),
     }
     return [_guard(f"{name}:{p.id}", p.id, lambda: fetch(p))
@@ -1273,7 +1279,6 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         untappd_results, client = collect_untappd_topup(state, config, corrections, now, deps, alerter)
     results = [*untappd_results, *collect_shops(state, config, corrections, now, deps.http),
                manual_result(corrections, config, now)]
-    record_venues(state, results, now, config.known_venue_ids)
     # Phase 1: the check-in log (data/checkins.json) -- local-city venues only (our places, plus any
     # discovered venue the city check has confirmed is in the configured country), opted-out usernames purged.
     # Non-essential to the core run: a load/merge failure alerts and leaves the file untouched (never
@@ -1285,28 +1290,34 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
     try:
         checkin_log = record_checkins(load_checkin_log(repo / CHECKINS_FILE),
                                       [c for r in results for c in r.checkins],
-                                      local_venue_ids, corrections.hide_users, now)
+                                      local_venue_ids, corrections.hide_users, now, tz=tz)
     except Exception as e:
         alerter.alert("checkins:load", f"data/checkins.json не читается: {type(e).__name__}: {e}",
                       dedupe_by_key=True)
     else:
         alerter.resolve("checkins:load")
+    # Keep the city of a confirmed venue while its check-ins can still contribute to the year.
+    logged_venues = {entry.venue_id for entry in checkin_log or []}
+    record_venues(state, results, now, config.known_venue_ids | logged_venues)
     outcome = merge_results(state, results, config, corrections, now)
     apply_shop_matches(state)   # v1.1 §3: overlay this run's (or an earlier) Untappd match onto shop rows
     apply_known_beer_info(state)   # hand-entered beers borrow label/rating from the same beer elsewhere
     apply_untappd_country(state)   # Untappd's country (beer page / same brewery) beats a shop's own
     prune(state, now)
     update_alerts(alerter, state, outcome, client, load.errors)
-    site_data = build_site_data(state, config, now)
-    write_site_data(repo / SITE_DATA, site_data)
+    review_year = None
     if checkin_log is not None:   # Phase 3: also non-essential -- an alert, never a broken run
         try:
-            write_stats_data(repo / STATS_DATA, build_stats_data(state, config, checkin_log, now))
+            stats = build_stats_data(state, config, checkin_log, now)
+            write_stats_data(repo / STATS_DATA, stats)
+            review_year = (stats.get("year") or {}).get("year")
         except Exception as e:
             alerter.alert("stats:build", f"не удалось собрать site/stats.json: {type(e).__name__}: {e}",
                           dedupe_by_key=True)
         else:
             alerter.resolve("stats:build")
+    site_data = build_site_data(state, config, now, review_year=review_year)
+    write_site_data(repo / SITE_DATA, site_data)
 
     polled_ok = True   # getUpdates outcome this run; False (a failure) blocks deletion below regardless of replies
     if not dry_run and not no_digest and telegram_enabled:
@@ -1322,7 +1333,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         preview = build_digest(announced, config, config.settings, now, tz)
         if preview:
             mark_sent(announced, preview, now, tz)
-            write_site_data(repo / SITE_DATA, build_site_data(announced, config, now))
+            write_site_data(repo / SITE_DATA, build_site_data(announced, config, now, review_year=review_year))
     if dry_run:   # the digest that would go out now, ignoring the time gate; nothing saved or sent
         print(digest.html if digest else "нет сводки")
         month = month_pending(state, now, tz) if telegram_enabled else None
@@ -1360,7 +1371,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         if pushed is None:
             return 1
         # the marks are settled now: rebuild so the rows just announced carry 🆕/⭐
-        write_site_data(repo / SITE_DATA, build_site_data(state, config, now))
+        write_site_data(repo / SITE_DATA, build_site_data(state, config, now, review_year=review_year))
     return _finish(repo, state, deps, alerter, to_admin, pushed, now)
 
 
@@ -1562,6 +1573,22 @@ def monthly_preview(repo: Path, month: str | None) -> int:
     return 0
 
 
+def yearly_preview(repo: Path, year: int | None) -> int:
+    """CLI: print the «итоги года» HTML for `year` (default: current year, or previous year in January). Read-only."""
+    try:
+        now = utcnow()
+        config = load_config(repo / "places.yaml")
+        state = load_state(repo / STATE_FILE, now)
+        local_now = to_local(now, config.city.tz)
+        target_year = year if year is not None else (local_now.year - 1 if local_now.month == 1 else local_now.year)
+        text = build_yearly(state, config, load_checkin_log(repo / CHECKINS_FILE), target_year)
+    except (ValueError, ConfigError) as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    print(text or f"нет чекинов за {target_year}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m taps")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -1578,6 +1605,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     preview_cmd = commands.add_parser("monthly-preview", help="показать итоги месяца, ничего не отправляя")
     preview_cmd.add_argument("--month", default=None, help="месяц YYYY-MM (иначе прошлый)")
     preview_cmd.add_argument("--repo", type=Path, default=Path("."), help="папка репозитория")
+    year_cmd = commands.add_parser("yearly-preview", help="показать итоги года, ничего не отправляя")
+    year_cmd.add_argument("--year", type=int, default=None, help="год YYYY (иначе текущий, в январе прошлый)")
+    year_cmd.add_argument("--repo", type=Path, default=Path("."), help="папка репозитория")
     args = parser.parse_args(argv)
     if args.command == "run":
         return run(args.repo, utcnow(), os.environ, Deps(), dry_run=args.dry_run, no_digest=args.no_digest)
@@ -1585,4 +1615,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return send_digest(args.repo, utcnow(), os.environ, Deps())
     if args.command == "monthly-preview":
         return monthly_preview(args.repo, args.month)
+    if args.command == "yearly-preview":
+        return yearly_preview(args.repo, args.year)
     return edit_last_digest(args.repo, args.message_id, os.environ)

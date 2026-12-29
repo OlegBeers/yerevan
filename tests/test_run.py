@@ -698,6 +698,7 @@ def test_stats_json_is_written_next_to_data_json(world):
 
     stats = json.loads((world.repo / "site" / "stats.json").read_text(encoding="utf-8"))
     assert stats["generated_at"] == iso(FIXTURE_NOW)
+    assert json.loads((world.repo / "site/data.json").read_text())["review_year"] == stats["year"]["year"]
     assert stats["periods"]["all"]["summary"]["checkins"] == 28   # same log as the test above
 
 
@@ -737,6 +738,7 @@ def test_stats_build_failure_alerts_and_does_not_break_the_run(world, monkeypatc
     assert world.run(FIXTURE_NOW) == 0
 
     assert (world.repo / "site" / "data.json").exists()
+    assert "review_year" not in json.loads((world.repo / "site/data.json").read_text())
     assert not (world.repo / "site" / "stats.json").exists()   # never written this run
     assert [p["paths"] for p in world.pushes] == [["state.json", "data/checkins.json"]]
     admin_alerts = [s for s in world.sends if s["chat"] == ENV["TELEGRAM_ADMIN_CHAT_ID"]]
@@ -4119,3 +4121,33 @@ def test_city_disables_telegram_during_pull(world):
     assert send_digest(world.repo, NOW, ENV, deps) == 0
     assert run_mod.edit_last_digest(world.repo, 1, ENV, edit=world.send) == 2
     assert not world.sends and not world.get_updates_calls
+
+
+def test_publish_snapshot_uses_saved_time_and_respects_hidden_users_without_saving(world):
+    from taps.publish_snapshot import publish_snapshot
+
+    assert world.run(FIXTURE_NOW) == 0
+    saved = {path: (world.repo / path).read_bytes() for path in ("state.json", "data/checkins.json")}
+    (world.repo / "corrections.yaml").write_text("hide_users: [user16]\n")
+    publish_snapshot(world.repo)
+    stats = json.loads((world.repo / "site/stats.json").read_text())
+    data = json.loads((world.repo / "site/data.json").read_text())
+    assert stats["generated_at"] == data["generated_at"] == iso(FIXTURE_NOW)
+    assert stats["periods"]["all"]["summary"]["checkins"] == 27
+    assert data["review_year"] == stats["year"]["year"]
+    assert all((world.repo / path).read_bytes() == before for path, before in saved.items())
+
+
+def test_keep_location_for_annual_statistics_after_short_venue_window(world):
+    first_run(world)
+    world.edit_state(lambda s: s.venues.__setitem__(
+        "77777", VenueRec(name="Quiet Pub", url="u", city="Yerevan", country="Armenia",
+                          checkins=[{"id": 1, "at": iso(NOW - timedelta(days=70))}])))
+    log = world.repo / "data/checkins.json"
+    log.parent.mkdir(exist_ok=True)
+    log.write_text(json.dumps(dict(id=1, time=iso(NOW - timedelta(days=70)), venue_id=77777, username="ann",
+                                   beer_id=123, brewery="Brewery", rating=None)) + "\n")
+    world.next_run()
+    assert world.run(NEXT_EVENING) == 0
+    assert world.state().venues["77777"].checkins == []
+    assert world.state().venues["77777"].city == "Yerevan"

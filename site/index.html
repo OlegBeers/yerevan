@@ -93,6 +93,7 @@
   }
   .cities a:hover { border-color: var(--accent); color: var(--text); text-decoration: none; }
   .cities a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .cities a.year-link { margin-left: auto; border-color: var(--accent); color: var(--text); }
   .tabs { display: flex; gap: var(--s2); margin-bottom: var(--s4); }
   .tab {
     flex: 1 1 0; max-width: 220px; font: inherit; font-weight: 700; cursor: pointer;
@@ -289,6 +290,7 @@
       <nav class="cities" id="city-switch" aria-label="Города" data-i18n-aria-label="cities.label">
         <a href="https://olegbeers.github.io/yerevan/" data-city-link="yerevan" aria-current="page" data-i18n="city.yerevan">Ереван</a>
         <a href="https://olegbeers.github.io/valencia/" data-city-link="valencia" data-i18n="city.valencia">Валенсия</a>
+        <a href="stats.html?tab=year" class="year-link" id="year-link" hidden></a>
       </nav>
     </header>
     <div class="tabs" role="group" aria-label="Раздел" data-i18n-aria-label="tabs.label">
@@ -502,6 +504,7 @@ const I18N = {
     "cities.label": "Города",
     "city.yerevan": "Ереван",
     "city.valencia": "Валенсия",
+    "year.link": "🎄 Итоги {year}",
     "fav.button": "Избранное",
     "fav.add": "Добавить в избранное: {name}",
     "fav.remove": "Убрать из избранного: {name}",
@@ -638,6 +641,7 @@ const I18N = {
     "cities.label": "Cities",
     "city.yerevan": "Yerevan",
     "city.valencia": "Valencia",
+    "year.link": "🎄 {year} Review",
     "fav.button": "Saved",
     "fav.add": "Save {name}",
     "fav.remove": "Remove {name} from saved",
@@ -774,6 +778,7 @@ const I18N = {
     "cities.label": "Ciudades",
     "city.yerevan": "Ereván",
     "city.valencia": "Valencia",
+    "year.link": "🎄 Resumen {year}",
     "fav.button": "Favoritas",
     "fav.add": "Guardar {name}",
     "fav.remove": "Quitar {name} de favoritas",
@@ -871,6 +876,13 @@ function renderCitySwitch() {
     link.href = `${city.url}?lang=${lang}`;
     if (id === active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
+  }
+  const yearLink = $("year-link");
+  const year = ui.data?.review_year;
+  yearLink.hidden = !Number.isInteger(year);
+  if (!yearLink.hidden) {
+    yearLink.textContent = t("year.link", { year });
+    yearLink.href = `stats.html?tab=year&lang=${ui.lang}`;
   }
 }
 const t = (key, vars) => {   // the text under `key` in the current language, with {name} taken from vars
@@ -1177,8 +1189,11 @@ function groupBeers(rows) {   // one beer can be on the menu at several places; 
 // "where is it cheaper": shop offers (a row, or each entry of its `servings`) with a price and a volume, compared per litre;
 // a bar's draught price is another thing and is left out
 function shopOffers(rows) {
+  // Multiply integer cents before dividing so equal unit prices stay tied.
+  const scale = 10 ** (ui.data?.city?.currency?.decimals || 0);
   return rows.filter((r) => r.section === "shops").flatMap((r) => r.servings || [r])
-    .filter((s) => s.price_amd != null && s.volume_ml > 0).map((s) => ({ s, litre: s.price_amd * 1000 / s.volume_ml }));
+    .filter((s) => s.price_amd > 0 && s.volume_ml > 0)
+    .map((s) => ({ s, litre: Math.round(s.price_amd * scale) * 1000 / (s.volume_ml * scale) }));
 }
 function cheapestOffers(offers) {   // the offers at the lowest litre price, once there are two prices to tell apart
   const lowest = Math.min(...offers.map((o) => o.litre));
@@ -1226,7 +1241,8 @@ function sourceBadge(r) {   // where the sighting comes from; a shop row matched
   if (!label) return null;
   const kids = [SOURCE_ICON[r.badge] ? iconSpan(SOURCE_ICON[r.badge]) : null, label];
   const shop = safeUrl(r.shop_url);
-  return r.badge === "shop" && shop && shop !== r.url
+  // An unmatched Valencia beer can have several shops but only one link in its heading.
+  return r.badge === "shop" && shop && (shop !== r.url || ui.data.city?.id === "valencia")
     ? el("a", { class: "chip chip-source", href: shop, target: "_blank", rel: "noopener noreferrer" }, ...kids)
     : el("span", { class: "chip chip-source" }, ...kids);
 }
@@ -1239,7 +1255,11 @@ function seenNote(r) {   // a check-in has no price: what it says instead is whe
 function servingChips(r, cheapest) {   // the cheapest litre among the shops gets a second pill beside its serving
   return (r.servings || [r]).flatMap((s) => {
     const text = servingText(s);
-    return text ? [el("span", { class: "chip chip-serving" }, text),
+    const product = r.badge === "shop" && r.servings && safeUrl(s.shop_url);
+    const chip = product
+      ? el("a", { class: "chip chip-serving", href: product, target: "_blank", rel: "noopener noreferrer" }, text)
+      : el("span", { class: "chip chip-serving" }, text);
+    return text ? [chip,
       ...(cheapest.has(s) ? [el("span", { class: "chip chip-cheap" }, t("badge.cheapest"))] : [])] : [];
   });
 }
@@ -1693,10 +1713,12 @@ function applyCity() {
   if (city && city.id && city.id !== "yerevan") {
     const src = $("footer-sources");
     if (src) {
-      const links = ui.data.places
+      const links = ui.data.places.filter((p) => p.section !== "shops")
         .map((p) => (safeUrl(p.untappd_url) ? el("a", { href: p.untappd_url }, p.name) : p.name))
         .flatMap((n, i) => (i ? [", ", n] : [n]));
+      const shops = ui.data.places.filter((p) => p.section === "shops").map((p) => p.name);
       src.replaceChildren(el("span", { "data-i18n": "src.untappd" }, t("src.untappd")), " ", ...links, " (", el("a", { href: "https://untappd.com/" }, "untappd.com"), ").");
+      if (shops.length) src.append(" ", el("span", { "data-i18n": "src.shops" }, t("src.shops")), " ", shops.join(", "), ".");
     }
   }
   applyLang();

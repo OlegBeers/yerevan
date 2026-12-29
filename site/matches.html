@@ -534,6 +534,7 @@ const PICK_LIMIT = 30;   // cards drawn at once: the rest is found by typing
 
 // every row keyed by a shop's own name (n:), linked to Untappd already or not: same_as takes n: keys only
 function shopItems(data) {
+  const currency = data.city?.currency || { symbol: "֏", decimals: 0 };
   const places = Object.fromEntries((data.places || []).map((p) => [p.id, p.name]));
   return (data.rows || []).filter((r) => String(r.beer_key).startsWith("n:")).map((r) => {
     const place = places[r.place_id] || String(r.place_id);
@@ -542,7 +543,8 @@ function shopItems(data) {
     const brewery = linked ? r.shop_brewery : r.brewery;
     return {
       place_id: r.place_id, key: r.beer_key, place, linked, name, brewery,
-      abv: r.abv, price_amd: r.price_amd, photo: r.beer_logo,
+      abv: r.abv, photo: r.beer_logo,
+      price: r.price_amd ? `${Number(r.price_amd).toFixed(currency.decimals)} ${currency.symbol}` : null,
       hay: [name, brewery, place, r.beer_key.slice(2)].filter(Boolean).join(" ").toLowerCase(),   // what the card says, and the key
     };
   }).sort((a, b) => a.linked - b.linked || a.place.localeCompare(b.place, "ru") || a.name.localeCompare(b.name, "ru"));
@@ -554,7 +556,7 @@ function foundItems() {   // every word typed must be found somewhere in the ite
 function pickCard(it) {
   const box = el("input", { type: "checkbox" });
   box.checked = ui.picked.has(idOf(it));
-  const meta = [it.place, it.abv != null ? `${it.abv}%` : null, it.price_amd ? `${it.price_amd} ֏` : null].filter(Boolean).join(" · ");
+  const meta = [it.place, it.abv != null ? `${it.abv}%` : null, it.price].filter(Boolean).join(" · ");
   const card = el("label", { class: "pick" }, box, thumb(it.photo),
     el("span", { class: "text" },
       el("span", { class: "name" }, it.name),

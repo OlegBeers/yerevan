@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import Collection
 
 from taps.sources.untappd_checkins import Checkin
-from taps.timeutil import age_days, iso, parse_iso
+from taps.timeutil import age_days, iso, parse_iso, to_local
+from zoneinfo import ZoneInfo
 
 LOG_KEEP_DAYS = 120   # a check-in older than this is pruned every run
 USER_URL_RE = re.compile(r"^https?://(?:www\.)?untappd\.com/user/([^/?#]+)", re.IGNORECASE)
@@ -58,11 +59,12 @@ def _entry(c: Checkin) -> CheckinLogEntry:
 
 
 def record_checkins(log: list[CheckinLogEntry], checkins: Collection[Checkin], armenia_venue_ids: Collection[int],
-                    hidden_users: Collection[str], now: datetime) -> list[CheckinLogEntry]:
+                    hidden_users: Collection[str], now: datetime, *, tz: ZoneInfo | None = None) -> list[CheckinLogEntry]:
     """Merge newly seen check-ins into the log: kept only at an Armenian venue, with a username, not
     at-home, and not from an opted-out user (corrections.yaml hide_users) -- which also purges that
     user's existing entries. Deduped by check-in id (across venue and brewery-page sources), pruned to
-    LOG_KEEP_DAYS, sorted by id (spec: small git diffs)."""
+    LOG_KEEP_DAYS (plus the active review year when `tz` is given: current year, and previous year
+    through January), sorted by id (spec: small git diffs)."""
     armenia = set(armenia_venue_ids)
     hidden = {normalize_username(u) for u in hidden_users}
     by_id = {e.id: e for e in log if normalize_username(e.username) not in hidden}
@@ -72,5 +74,13 @@ def record_checkins(log: list[CheckinLogEntry], checkins: Collection[Checkin], a
         if c.venue_id not in armenia or normalize_username(c.username) in hidden:
             continue
         by_id[c.checkin_id] = _entry(c)
-    kept = [e for e in by_id.values() if age_days(parse_iso(e.time), now) <= LOG_KEEP_DAYS]
+    min_year = None
+    if tz is not None:
+        local_now = to_local(now, tz)
+        min_year = local_now.year - 1 if local_now.month == 1 else local_now.year
+    kept = []
+    for e in by_id.values():
+        ts = parse_iso(e.time)
+        if age_days(ts, now) <= LOG_KEEP_DAYS or (min_year is not None and to_local(ts, tz).year >= min_year):
+            kept.append(e)
     return sorted(kept, key=lambda e: e.id)

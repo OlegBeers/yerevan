@@ -240,7 +240,7 @@ def _matches_order(m: dict) -> tuple:
     return (not m["weak"], MATCH_VIA_ORDER.get(m["via"], len(MATCH_VIA_ORDER)), m["place_id"], m["shop_name"])
 
 
-def build_site_data(state: State, config: Config, now: datetime) -> dict:
+def build_site_data(state: State, config: Config, now: datetime, *, review_year: int | None = None) -> dict:
     city = config.city
     tz = city.tz
     rows, matches = [], []
@@ -261,6 +261,8 @@ def build_site_data(state: State, config: Config, now: datetime) -> dict:
         "venues": _venues(state, config, now),
         "matches": sorted(matches, key=_matches_order),
     }
+    if review_year is not None:
+        data["review_year"] = review_year
     if city.id != "yerevan":
         data["city"] = {
             "id": city.id,

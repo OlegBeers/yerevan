@@ -69,7 +69,11 @@ def _set_list(info: dict, name: str, values: list) -> None:
 
 
 def _set_servings(info: dict, s: Sighting) -> None:
-    _set_list(info, "servings", [asdict(serving) for serving in s.servings])
+    rows = [asdict(serving) for serving in s.servings]
+    for row in rows:
+        if not row["shop_url"]:
+            del row["shop_url"]
+    _set_list(info, "servings", rows)
 
 
 def _refresh_board_servings(rec: PairRec, s: Sighting) -> None:
@@ -240,6 +244,8 @@ class _Merger:
         for s in items:
             prev = old.get(s.shop_item_id, {})
             known = {f: getattr(s, f) if getattr(s, f) is not None else prev.get(f) for f in SERVING_FIELDS}
+            if s.source in ("cervezasonline", "estucerveza"):
+                known["shop_url"] = s.shop_url
             table[s.shop_item_id] = {**known, "in_stock": s.in_stock}
         live = {i: e for i, e in table.items() if e["in_stock"]} or table
         order = sorted(live, key=lambda i: (live[i]["volume_ml"] is None, live[i]["volume_ml"] or 0,
@@ -251,7 +257,8 @@ class _Merger:
                 for f in ("brewery", "abv", "country")}
         merged = replace(base, in_stock=any(flags) if flags else None, **fill,
                          country_checked=True if any(s.country_checked for s in items) else base.country_checked)
-        servings = [Serving(live[i]["container"], live[i]["price_amd"], live[i]["volume_ml"]) for i in order]
+        servings = [Serving(live[i]["container"], live[i]["price_amd"], live[i]["volume_ml"],
+                            live[i].get("shop_url")) for i in order]
         return with_servings(merged, servings), key, table, order[0] in by_id
 
     def _ignored_checkin(self, s: Sighting, place: Place, key: str) -> bool:

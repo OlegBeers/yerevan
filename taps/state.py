@@ -324,7 +324,7 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
     """v1.1: state.venues from every fetch's venue_meta (own venue: logo/verified) and venue_checkins
     (every venue seen in check-ins, tracked or not); check-ins deduped by id, pruned to VENUE_KEEP_DAYS (60) days.
 
-    known_venue_ids: every place's venue id from places.yaml, enabled or disabled (Config.known_venue_ids).
+    known_venue_ids: configured venue ids plus those still represented in the retained check-in log.
     A venue record left with no check-in in the last VENUE_KEEP_DAYS days is dropped unless its id is known, so that
     worldwide venues surfacing on brewery pages don't accumulate in state.json forever, while a disabled
     place's own venue (kept for its logo/verified badge) survives a quiet spell."""

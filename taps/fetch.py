@@ -75,6 +75,9 @@ class Http:
             try:
                 raw = getattr(self.session, method)(url, headers={"User-Agent": UA, **(headers or {})},
                                                     timeout=TIMEOUT, **kw)
+                if urlsplit(url).path == "/robots.txt":
+                    # RFC 9309 requires UTF-8. requests defaults text/plain to ISO-8859-1.
+                    raw.encoding = "utf-8-sig"
                 resp = HttpResponse(raw.status_code, {k.lower(): v for k, v in raw.headers.items()}, raw.text)
                 break
             except requests.RequestException as e:
@@ -84,8 +87,11 @@ class Http:
         _check(resp, url)
         return raw, resp
 
-    def get(self, url: str, headers: Mapping[str, str] | None = None) -> HttpResponse:
-        return self._request("get", url, headers)[1]
+    def get(self, url: str, headers: Mapping[str, str] | None = None, *, allow_redirects: bool = True) -> HttpResponse:
+        resp = self._request("get", url, headers, allow_redirects=allow_redirects)[1]
+        if not allow_redirects and 300 <= resp.status < 400:
+            raise FetchError("blocked", url)   # the redirect target has not passed the robots check
+        return resp
 
     def post_json(self, url: str, payload: Any, headers: Mapping[str, str] | None = None) -> Any:
         raw, _ = self._request("post", url, headers, json=payload)

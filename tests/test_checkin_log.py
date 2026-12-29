@@ -91,3 +91,19 @@ def test_save_and_load_checkin_log_roundtrip(tmp_path):
 
 def test_load_checkin_log_missing_file_is_empty(tmp_path):
     assert load_checkin_log(tmp_path / "missing.json") == []
+
+
+def test_record_checkins_with_tz_retains_full_review_year_through_january_then_prunes_to_120_days():
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("Asia/Yerevan")
+    early_2026 = CheckinLogEntry(id=1, time="2026-09-01T10:00:00+00:00", venue_id=12281551,
+                                 username="u", beer_id=1, brewery="Dargett", rating=4.0)
+    late_2026 = CheckinLogEntry(id=2, time="2026-12-20T10:00:00+00:00", venue_id=12281551,
+                                username="u", beer_id=2, brewery="Dargett", rating=4.5)
+    jan_end = datetime(2027, 1, 31, 18, 0, tzinfo=timezone.utc)
+    kept_in_jan = record_checkins([early_2026, late_2026], [], ARMENIA, set(), jan_end, tz=tz)
+    assert [e.id for e in kept_in_jan] == [1, 2]
+
+    feb_start = datetime(2027, 2, 1, 10, 0, tzinfo=timezone.utc)
+    kept_in_feb = record_checkins([early_2026, late_2026], [], ARMENIA, set(), feb_start, tz=tz)
+    assert [e.id for e in kept_in_feb] == [2]
