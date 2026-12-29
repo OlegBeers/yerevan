@@ -76,7 +76,10 @@ UNTAPPD_PAGES = {
     "https://untappd.com/brewery/265165": fixture_text("untappd/dargett_brewery.html"),
     "https://untappd.com/v/craft-story/12281551": fixture_text("untappd/craftstory_checkins.html"),
 }
-WITH_EXTRA_BEER = {**UNTAPPD_PAGES, BEATLES: BEATLES_HTML.replace(FIRST_LI, EXTRA_LI + FIRST_LI, 1)}
+WITH_EXTRA_BEER = {
+    **UNTAPPD_PAGES,
+    BEATLES: BEATLES_HTML.replace("(21 Items)", "(22 Items)", 1).replace(FIRST_LI, EXTRA_LI + FIRST_LI, 1),
+}
 CHALLENGE = HttpResponse(403, {"cf-mitigated": "challenge", "server": "cloudflare"},
                          fixture_text("untappd/cloudflare_challenge.html"))
 CLOUDFLARE_BODY = fixture_text("untappd/cloudflare_challenge.html")   # a 200 page whose body is the challenge

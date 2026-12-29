@@ -190,9 +190,11 @@ def test_beer_tab_names(name):
 
 
 def test_fetch_gargoyle_reads_every_beer_tab():
+    bottles = ('<select class="menu-selector"><option selected value="203568">Bottles And Cans</option></select>'
+               + BEATLES_MENU.replace(BEATLES_URL, GARGOYLE_URL))
     client = FakeClient({
         GARGOYLE_URL: TAP_LIST,
-        GARGOYLE_URL + "?menu_id=203568": BEATLES_MENU,   # stand-in for "Bottles And Cans"
+        GARGOYLE_URL + "?menu_id=203568": bottles,
     })
     result = fetch_menu(client, GARGOYLE, NOW, {})
     # On Tap is the venue page itself; Food by Kruzhok and Wine are skipped.
@@ -459,3 +461,17 @@ def test_separate_price_spans_in_one_pour_are_ambiguous(code, symbol, decimals):
     html = with_prices(f'<div class="beer-prices"><p><span class="size">33cl Bottle</span>'
                        f'<span class="price">5 {symbol}</span><span class="price">7 {symbol}</span></p></div>')
     assert parse_menu_page(html, cur).items[0].servings == (Serving("bottle", None, 330),)
+
+
+def test_unidentified_secondary_tab_cannot_replace_the_requested_menu():
+    client = FakeClient({GARGOYLE_URL: TAP_LIST, GARGOYLE_URL + "?menu_id=203568": BEATLES_MENU})
+    result = fetch_menu(client, GARGOYLE, NOW, {})
+    assert not result.ok and result.error == "incomplete" and not result.sightings
+
+
+def test_explicitly_empty_tab_allows_the_rest_of_the_menu():
+    html = ('<select class="menu-selector"><option selected value="203568">Bottles</option></select>'
+            '<div class="menu-section"><div class="menu-section-header"><h4>Beer (0 Items)</h4></div></div>')
+    client = FakeClient({GARGOYLE_URL: TAP_LIST, GARGOYLE_URL + "?menu_id=203568": html})
+    result = fetch_menu(client, GARGOYLE, NOW, {})
+    assert result.ok and len(result.sightings) == 3

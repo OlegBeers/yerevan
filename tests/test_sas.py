@@ -366,3 +366,10 @@ def test_lost_quantity_markup_does_not_mark_the_entire_shop_sold_out():
 def test_missing_pagination_or_stock_is_not_a_valid_sas_page(page, broken):
     result, _ = fetch(pages={**catalog(), list_url("armyanskoe", page): broken})
     assert (result.ok, result.error, result.sightings) == (False, "incomplete", [])
+
+
+def test_partial_pagination_is_not_the_last_page():
+    marker = 'class="pagination__link active"'
+    cut = ARM_P1[:ARM_P1.index("</a>", ARM_P1.index(marker)) + 4]
+    result, _ = fetch(pages=catalog(armenian=(cut,)))
+    assert not result.ok and result.error == "incomplete"

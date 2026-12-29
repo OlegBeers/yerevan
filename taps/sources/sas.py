@@ -102,6 +102,9 @@ def _cards(products: list[Tag], section: str) -> list[SasCard]:
 
 
 def _listing_page(html: str, section: str, url: str) -> tuple[list[SasCard], bool]:
+    # Check before BeautifulSoup repairs a response cut off inside the pager.
+    if "</html>" not in html.lower():
+        raise FetchError("incomplete")
     soup = BeautifulSoup(html, "html.parser")
     products = soup.select("div.product.js-product")
     cards = _cards(products, section)

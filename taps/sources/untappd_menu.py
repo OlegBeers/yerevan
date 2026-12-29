@@ -222,7 +222,7 @@ def fetch_menu(client: UntappdClient, place: Place, now: datetime,
                 continue
             page = first if menu_id == first.active_menu_id else parse_menu_page(
                 client.get(f"{url}?menu_id={menu_id}"), currency)
-            if not page.complete or (page.active_menu_id is not None and page.active_menu_id != menu_id):
+            if not page.complete or page.active_menu_id != menu_id:
                 raise FetchError("incomplete")
             pages.append((menu_id, page))
         if not first.tabs and first.items and not first.complete:
