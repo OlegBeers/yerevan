@@ -1036,6 +1036,7 @@ def test_delivery_never_uses_a_taproom_menu_date(open_page):
     data = make_data()
     data["rows"][0].update(source="buyam", menu_updated_at="2026-11-27T21:00:00Z")
     page, problems = open_page(data, query="?lang=ru")
+    assert "Наличие сейчас не подтверждено" in text(page, '[data-i18n="legend.checkin"]')
     assert "доставка buy.am" in text(page, "#rows")
     assert "27.11.2026" not in text(page, "#rows")
     assert problems == []

@@ -42,7 +42,7 @@ class CurrencyConfig:
     code: str = "AMD"
     symbol: str = "֏"
     decimals: int = 0
-    pattern: str = r"AMD|֏|դր"
+    pattern: str = r"AMD|֏|դր\.?"
 
 
 @dataclass(frozen=True)

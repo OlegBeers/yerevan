@@ -181,6 +181,16 @@ class _Merger:
             for key, pair in self.state.pairs.get(result.place_id, {}).items():
                 if pair.info.get("source") == result.source:
                     pair.last_in_result = (result.place_id, key) in touched
+                    if result.source == "untappd_menu" and not pair.last_in_result:
+                        # Keep the first removal boundary across refreshes. If the tab date is missing
+                        # or predates our last sighting, only the successful read confirms removal.
+                        if "menu_removed_at" not in pair.info:
+                            changed = result.menu_updated_at
+                            if not changed or not parse_iso(pair.last_seen) < changed <= self.now:
+                                changed = self.now
+                            pair.info["menu_removed_at"] = iso(changed)
+                        if pair.event_at is not None and pair.notified_at is None:
+                            pair.notified_at = "suppressed"
 
     def _per_beer(self, sightings: list[Sighting], partial: bool,
                   trusted: Callable[[Sighting], bool]) -> list[tuple[Sighting, str, dict | None, bool]]:
@@ -246,11 +256,11 @@ class _Merger:
             return False
         if s.at_home or age_days(s.seen_at, self.now) > CHECKIN_KEEP_DAYS:
             return True
-        return place.menu_is_authoritative and self._on_current_menu(place, key)
-
-    def _on_current_menu(self, place: Place, key: str) -> bool:
         rec = self.state.pairs.get(place.id, {}).get(key)
-        return rec is not None and rec.info.get("kind") == "menu" and rec.last_in_result
+        if rec and rec.info.get("source") == "untappd_menu" and not rec.last_in_result:
+            removed_at = rec.info.get("menu_removed_at")
+            return not removed_at or s.seen_at <= parse_iso(removed_at)
+        return bool(place.menu_is_authoritative and rec and rec.info.get("kind") == "menu" and rec.last_in_result)
 
     def _key(self, s: Sighting) -> str:
         key = resolve_alias(s.beer_key, self.corrections.aliases)
@@ -289,7 +299,8 @@ class _Merger:
         # can then show it as a sighting without inheriting the old menu's price.
         removed = s.kind == "checkin" and rec.info.get("source") == "untappd_menu" and not rec.last_in_result
         if removed:
-            for name in (*SERVING_FIELDS, "servings", "menu_id", "menu_updated_at"):
+            for name in (*SERVING_FIELDS, "servings", "menu_id", "menu_updated_at", "serving", "checkin_at",
+                         "menu_removed_at"):
                 rec.info.pop(name, None)
         if removed or owner is None or _rank(s.kind) >= _rank(owner):
             self._update_info(rec, s, key, refresh, table, base)
@@ -315,7 +326,7 @@ class _Merger:
         old_checkin = rec.info.get("checkin_at")
         if s.source == "untappd_menu":
             # A complete menu replaces its pours. Never attach yesterday's pint price to today's bottle.
-            for field_name in (*SERVING_FIELDS, "menu_id", "serving", "checkin_at"):
+            for field_name in (*SERVING_FIELDS, "menu_id", "serving", "checkin_at", "menu_removed_at"):
                 rec.info.pop(field_name, None)
             if s.menu_updated_at is None:
                 rec.info.pop("menu_updated_at", None)

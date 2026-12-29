@@ -387,7 +387,7 @@ def test_bad_price_does_not_discard_other_servings():
 
 
 @pytest.mark.parametrize("text, expected", [
-    ("1 800 AMD", 1800), ("AMD 2,50", None), ("1,2,00 AMD", None),
+    ("1800 դր.", 1800), ("1 800 AMD", 1800), ("AMD 2,50", None), ("1,2,00 AMD", None),
     ("2500 AMD 1800 AMD", None), ("-1500 AMD", None), ("2.50 AMD", None),
 ])
 def test_price_must_be_one_unambiguous_amount(text, expected):
@@ -408,6 +408,7 @@ def test_euro_price_rejects_ranges_and_ambiguous_separators(text, expected):
 
 
 @pytest.mark.parametrize("tab, section, expected", [
+    ("Carta de grifos", "IPA", "draft"), ("Cervezas de barril", "IPA", "draft"),
     ("BEERS ON TAP", "IPA", "draft"), ("Barril", "IPA", "draft"),
     ("On Tap", "Botellas", "bottle"), ("BEERS ON TAP", "Cans and bottles", None),
     ("On tap and bottles", "IPA", None), ("Nevera", "IPA", None),

@@ -473,7 +473,7 @@ def test_checkin_of_a_beer_that_fell_off_the_menu_is_not_ignored():
     merge(state, menu(beer(1), beer(2)), now=NOW - 12 * H)
     merge(state, menu(beer(1)))                              # beer 2 fell off the menu
     stale_last_seen = state.pairs["gargoyle"]["u:2"].last_seen
-    merge(state, venue_checkins(checkin(2, "gargoyle", serving=None), place="gargoyle"), now=NOW + 12 * H)
+    merge(state, venue_checkins(checkin(2, "gargoyle", seen_at=NOW + 6 * H, serving=None), place="gargoyle"), now=NOW + 12 * H)
     assert state.pairs["gargoyle"]["u:2"].last_seen != stale_last_seen
 
 
@@ -1115,7 +1115,7 @@ def test_checkin_after_removal_is_visible_without_old_menu_price_and_yields_when
     from taps.site_data import build_site_data
     state = empty_state(NOW - 5 * DAY)
     merge(state, menu(beer(1), two_servings(2, menu_id="12", menu_updated_at=NOW - DAY)), now=NOW - DAY)
-    removed = menu(beer(1))
+    removed = menu(beer(1), menu_updated_at=NOW - H)
     seen = venue_checkins(checkin(2, "gargoyle", days=0, serving="Can"), place="gargoyle")
     out = merge(state, removed, seen)
     assert out.events == []
@@ -1139,7 +1139,37 @@ def test_checkin_serving_belongs_to_the_latest_observation_after_removal(newer_f
     latest = checkin(2, "gargoyle", days=0, serving=serving)
     older = checkin(2, "gargoyle", days=4, serving="Draft")
     observations = (latest, older) if newer_first else (older, latest)
-    merge(state, menu(beer(1)), venue_checkins(*observations, place="gargoyle"))
+    merge(state, menu(beer(1), menu_updated_at=NOW - 4 * DAY - H), venue_checkins(*observations, place="gargoyle"))
     info = state.pairs["gargoyle"]["u:2"].info
     assert info["checkin_at"] == iso(NOW)
     assert info.get("serving") == serving
+
+
+@pytest.mark.parametrize("updated", [None, NOW - H, NOW - 5 * DAY])
+def test_old_checkins_do_not_revive_removed_beer_or_announce_it(updated):
+    from taps.site_data import build_site_data
+    state = ready("untappd_menu:gargoyle", "untappd_checkins:gargoyle")
+    merge(state, menu(beer(1), two_servings(2)), now=NOW - DAY)
+    rec = state.pairs["gargoyle"]["u:2"]
+    assert rec.event_at and rec.notified_at is None
+    old = venue_checkins(checkin(2, "gargoyle", days=2), checkin(2, "gargoyle", seen_at=NOW - H),
+                         place="gargoyle")
+    merge(state, menu(beer(1), menu_updated_at=updated), old)
+    assert rec.info["kind"] == "menu" and not rec.last_in_result
+    assert rec.notified_at == "suppressed"
+    assert {r["beer_key"] for r in build_site_data(state, CONFIG, NOW)["rows"]} == {"u:1"}
+    # Later menu refreshes do not move the removal boundary.
+    fresh = venue_checkins(checkin(2, "gargoyle", seen_at=NOW + H, serving="Bottle"), place="gargoyle")
+    out = merge(state, menu(beer(1), menu_updated_at=NOW + 2 * H), fresh, now=NOW + 3 * H)
+    assert rec.info["kind"] == "checkin" and rec.info["serving"] == "Bottle" and not out.events
+
+
+def test_removed_legacy_menu_forgets_its_previous_checkin():
+    state = empty_state(NOW - 2 * DAY)
+    merge(state, menu(beer(1), two_servings(2)), now=NOW - DAY)
+    info = state.pairs["gargoyle"]["u:2"].info
+    info.update(checkin_at=iso(NOW - H), serving="Draft")
+    merge(state, menu(beer(1), menu_updated_at=NOW - 3 * H),
+          venue_checkins(checkin(2, "gargoyle", seen_at=NOW - 2 * H, serving=None), place="gargoyle"))
+    assert info["kind"] == "checkin" and info["checkin_at"] == iso(NOW - 2 * H)
+    assert "serving" not in info

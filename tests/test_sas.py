@@ -373,3 +373,14 @@ def test_partial_pagination_is_not_the_last_page():
     cut = ARM_P1[:ARM_P1.index("</a>", ARM_P1.index(marker)) + 4]
     result, _ = fetch(pages=catalog(armenian=(cut,)))
     assert not result.ok and result.error == "incomplete"
+
+
+def test_sas_trims_quantity_and_uses_small_image_if_middle_is_invalid():
+    html = """<div class="product js-product">
+        <a class="product__cover-link" href="/en/catalog/armyanskoe/135838/"></a>
+        <div class="product__name">Dargett</div>
+        <div class="price__new"><span class="price__text">600 AMD</span></div>
+        <div class="js-basket-counter-field" data-max-quantity=" 7 "></div>
+        <v-picture :sources='{"middle":42,"small":"/upload/label.webp"}'></v-picture></div>"""
+    card, = parse_listing(html, "armyanskoe")
+    assert card.in_stock and card.photo == "https://www.sas.am/upload/label.webp"

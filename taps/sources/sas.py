@@ -56,9 +56,10 @@ def _photo(card) -> str | None:
     try:
         sources = json.loads(picture[":sources"]) if picture else {}
         if isinstance(sources, dict):
-            src = sources.get("middle") or sources.get("small")
-            if isinstance(src, str):
-                return shop_photo(src, BASE, PHOTO_HOSTS)
+            for key in ("middle", "small"):
+                src = sources.get(key)
+                if isinstance(src, str) and (photo := shop_photo(src, BASE, PHOTO_HOSTS)):
+                    return photo
     except ValueError:
         pass  # malformed JSON or URL in an optional image
     return None
@@ -83,7 +84,7 @@ def _cards(products: list[Tag], section: str) -> list[SasCard]:
         match = re.fullmatch(r"(\d+|\d{1,3}(?: \d{3})+)\s*(?:AMD|֏)?", amount, re.I)
         value = int(match.group(1).replace(" ", "")) if match else None
         counter = card.select_one(".js-basket-counter-field[data-max-quantity]")
-        quantity = counter["data-max-quantity"] if counter else ""
+        quantity = counter["data-max-quantity"].strip() if counter else ""
         unavailable = card.select_one(".card__available")
         sold_out = unavailable and _text(unavailable).casefold() == "not available"
         if not counter and not sold_out:
