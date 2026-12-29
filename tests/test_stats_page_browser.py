@@ -214,3 +214,12 @@ def test_the_people_tab_shows_the_opt_out_note(open_page):
     assert problems == []
 
 
+def test_city_switch_links_to_stats_pages_and_respects_language(open_page):
+    page, problems = open_page(locale="ru-RU")
+    assert page.get_attribute('#city-switch [data-city-link="yerevan"]', "aria-current") == "page"
+    assert page.get_attribute('#city-switch [data-city-link="valencia"]', "href") == "https://olegbeers.github.io/valencia/stats.html?lang=ru"
+    page.click(".lang [data-lang=en]")
+    assert page.get_attribute('#city-switch [data-city-link="valencia"]', "href") == "https://olegbeers.github.io/valencia/stats.html?lang=en"
+    assert problems == []
+
+

@@ -75,7 +75,15 @@
   .lang button.is-mid { border-radius: 0; margin-left: -1px; }
   .lang button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .lang button[aria-pressed="true"], .lang button:focus-visible { z-index: 1; }
-  .sub { margin: var(--s2) 0 var(--s4); color: var(--muted); }
+  .sub { margin: var(--s2) 0 var(--s3); color: var(--muted); }
+  .cities { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s4); }
+  .cities a {
+    display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 var(--s3);
+    border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+    color: var(--muted); font-size: .85rem; font-weight: 700; text-decoration: none;
+  }
+  .cities a:hover { border-color: var(--accent); color: var(--text); text-decoration: none; }
+  .cities a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   @media (max-width: 560px) {
     .head { flex-wrap: nowrap; align-items: flex-start; }
     h1 { min-width: 0; font-size: 1.3rem; }
@@ -141,6 +149,10 @@
         </div>
       </div>
       <p class="sub" data-i18n="sub">Пульс пивной сцены Еревана по чекинам Untappd</p>
+      <nav class="cities" id="city-switch" aria-label="Города" data-i18n-aria-label="cities.label">
+        <a href="https://olegbeers.github.io/yerevan/stats.html" data-city-link="yerevan" aria-current="page" data-i18n="city.yerevan">Ереван</a>
+        <a href="https://olegbeers.github.io/valencia/stats.html" data-city-link="valencia" data-i18n="city.valencia">Валенсия</a>
+      </nav>
     </header>
 
     <div class="periods" role="group" aria-label="Период" data-i18n-aria-label="periods.label">
@@ -243,6 +255,9 @@ const I18N = {
     "footnote": "В журнале есть отметки с {date}.",
     "coverage": "Учитываем только видимые чекины с именем пользователя и местом. Короткие списки без имён в статистику не попадают.",
     "error.load": "Не удалось загрузить статистику. Обновите страницу через минуту.",
+    "cities.label": "Города",
+    "city.yerevan": "Ереван",
+    "city.valencia": "Валенсия",
   },
   en: {
     "title": "Stats — Yerevan on Tap",
@@ -294,6 +309,9 @@ const I18N = {
     "footnote": "The earliest check-in in the current log is from {date}.",
     "coverage": "Only visible check-ins with a username and a venue count. Short lists without usernames are excluded.",
     "error.load": "Could not load the stats. Please refresh the page in a minute.",
+    "cities.label": "Cities",
+    "city.yerevan": "Yerevan",
+    "city.valencia": "Valencia",
   },
   es: {
     "title": "Estadísticas — Ereván de grifo",
@@ -345,7 +363,14 @@ const I18N = {
     "footnote": "El primer check-in del registro actual es del {date}.",
     "coverage": "Solo contamos los check-ins visibles con usuario y local. Las listas breves sin nombres de usuario quedan fuera.",
     "error.load": "No se pudieron cargar las estadísticas. Actualiza la página en un minuto.",
+    "cities.label": "Ciudades",
+    "city.yerevan": "Ereván",
+    "city.valencia": "Valencia",
   },
+};
+const CITIES = {
+  yerevan: { url: "https://olegbeers.github.io/yerevan/stats.html", langs: ["ru", "en"] },
+  valencia: { url: "https://olegbeers.github.io/valencia/stats.html", langs: ["ru", "en", "es"] },
 };
 const LANGS = Object.keys(I18N);
 const ui = { data: null, lang: "ru", section: "bars", period: "30d", failed: false };
@@ -394,6 +419,16 @@ function applyLang() {
     for (const node of document.querySelectorAll(`[data-i18n-${attr}]`)) node.setAttribute(attr, t(node.getAttribute(`data-i18n-${attr}`)));
   }
   for (const b of document.querySelectorAll(".lang button")) b.setAttribute("aria-pressed", String(b.dataset.lang === ui.lang));
+  const active = ui.data?.city?.id || initialCity?.id || "yerevan";
+  for (const link of document.querySelectorAll("[data-city-link]")) {
+    const id = link.dataset.cityLink;
+    const city = CITIES[id];
+    if (!city) continue;
+    const lang = city.langs.includes(ui.lang) ? ui.lang : "en";
+    link.href = `${city.url}?lang=${lang}`;
+    if (id === active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
 }
 function setLang(lang) {
   ui.lang = lang;
