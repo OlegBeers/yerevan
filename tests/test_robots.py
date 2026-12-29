@@ -70,3 +70,18 @@ def test_read_robots_failure_is_a_fetch_error():
 
     with pytest.raises(FetchError):
         read_robots(Http(), "https://www.sas.am")
+
+
+def test_bom_does_not_hide_the_first_group():
+    rules = "\ufeffUser-agent: *\nDisallow: /private\nUser-agent: Other\nAllow: /"
+    assert Robots.parse(rules).disallow == ("/private",)
+
+
+@pytest.mark.parametrize("status", [204, 206, 302])
+def test_only_complete_robots_responses_are_accepted(status):
+    class Http:
+        def get(self, url):
+            return HttpResponse(status, {}, "User-agent: *\nAllow: /")
+
+    with pytest.raises(FetchError):
+        read_robots(Http(), "https://x.test")

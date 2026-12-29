@@ -226,7 +226,7 @@ def test_city_switch_links_to_stats_pages_and_respects_language(open_page):
 def make_year_stats():
     data = make_stats()
     data["year"] = {
-        "year": 2026,
+        "year": 2026, "first_record_at": "2026-09-23T12:00:00+00:00",
         "summary": {"checkins": 120, "people": 25, "venues": 8, "beers": 60, "breweries": 18,
                     "avg_rating": 4.05, "catalog_beers": 410},
         "top_venues": [{"venue_id": 1, "name": "Dors Bar", "checkins": 45, "unique_visitors": 15,
@@ -256,6 +256,7 @@ def test_year_tab_renders_awards_personal_card_deep_link_and_translations(open_p
     assert page.get_attribute("#tab-year", "aria-pressed") == "true"
     assert page.is_hidden("#summary") and page.is_visible("#year-section")
     assert "Пивные итоги 2026 года" in text(page, "#year-title")
+    assert "23.09.2026" in text(page, "#year-sample")
     assert "410" in text(page, "#year-summary")
     assert "суббота" in text(page, "#year-weekdays")
 

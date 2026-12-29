@@ -1224,3 +1224,16 @@ def test_valencia_shop_cent_prices_ties_servings_and_sort(open_page, lang, label
     assert page.eval_on_selector_all(".chip-cheap", "els => els.map(e => e.previousElementSibling.textContent.slice(-6))") == [
         "1.34 €", "2.01 €"]
     assert problems == []
+
+
+@pytest.mark.parametrize("lang,label", [("ru", "Итоги 2027"), ("en", "2027 Review"), ("es", "Resumen 2027")])
+def test_only_link_to_a_published_review_in_its_language(open_page, lang, label):
+    data = make_data()
+    data["city"] = {"id": "valencia", "languages": ["ru", "en", "es"]}
+    page, problems = open_page(data, query=f"?lang={lang}", spanish_city=True)
+    assert not page.is_visible("#year-link") and not problems
+    data["review_year"] = 2027
+    page, problems = open_page(data, query=f"?lang={lang}", width=320, spanish_city=True)
+    assert page.is_visible("#year-link") and label in text(page, "#year-link")
+    assert page.get_attribute("#year-link", "href") == f"stats.html?tab=year&lang={lang}"
+    assert not problems

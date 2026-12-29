@@ -1303,16 +1303,19 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
     apply_untappd_country(state)   # Untappd's country (beer page / same brewery) beats a shop's own
     prune(state, now)
     update_alerts(alerter, state, outcome, client, load.errors)
-    site_data = build_site_data(state, config, now)
-    write_site_data(repo / SITE_DATA, site_data)
+    review_year = None
     if checkin_log is not None:   # Phase 3: also non-essential -- an alert, never a broken run
         try:
-            write_stats_data(repo / STATS_DATA, build_stats_data(state, config, checkin_log, now))
+            stats = build_stats_data(state, config, checkin_log, now)
+            write_stats_data(repo / STATS_DATA, stats)
+            review_year = (stats.get("year") or {}).get("year")
         except Exception as e:
             alerter.alert("stats:build", f"не удалось собрать site/stats.json: {type(e).__name__}: {e}",
                           dedupe_by_key=True)
         else:
             alerter.resolve("stats:build")
+    site_data = build_site_data(state, config, now, review_year=review_year)
+    write_site_data(repo / SITE_DATA, site_data)
 
     polled_ok = True   # getUpdates outcome this run; False (a failure) blocks deletion below regardless of replies
     if not dry_run and not no_digest and telegram_enabled:
@@ -1328,7 +1331,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         preview = build_digest(announced, config, config.settings, now, tz)
         if preview:
             mark_sent(announced, preview, now, tz)
-            write_site_data(repo / SITE_DATA, build_site_data(announced, config, now))
+            write_site_data(repo / SITE_DATA, build_site_data(announced, config, now, review_year=review_year))
     if dry_run:   # the digest that would go out now, ignoring the time gate; nothing saved or sent
         print(digest.html if digest else "нет сводки")
         month = month_pending(state, now, tz) if telegram_enabled else None
@@ -1366,7 +1369,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         if pushed is None:
             return 1
         # the marks are settled now: rebuild so the rows just announced carry 🆕/⭐
-        write_site_data(repo / SITE_DATA, build_site_data(state, config, now))
+        write_site_data(repo / SITE_DATA, build_site_data(state, config, now, review_year=review_year))
     return _finish(repo, state, deps, alerter, to_admin, pushed, now)
 
 

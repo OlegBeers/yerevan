@@ -391,6 +391,7 @@ def _year_data(all_entries: list[CheckinLogEntry], now: datetime, config: Config
                "catalog_beers": _catalog_beers_in_year(state, config, target_year)}
     return {
         "year": target_year,
+        "first_record_at": min(entries, key=lambda e: parse_iso(e.time)).time,
         "summary": summary,
         "top_venues": top_venues,
         "best_beers": best_beers,

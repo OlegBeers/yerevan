@@ -563,3 +563,12 @@ def test_a_browser_that_blocks_local_storage_still_gets_a_working_merge(open_pag
     page.click("#reset-merge")
     assert page.input_value("#untappd-link") == "" and not page.is_visible("#output")
     assert problems == []
+
+
+def test_merge_prices_use_the_city_currency(open_page):
+    data = make_data()
+    data["city"] = {"currency": {"symbol": "€", "decimals": 2}}
+    data["rows"][0] = dict(WOLF_IPA, price_amd=2.5)
+    page, problems = open_page(data, mode="merge")
+    assert "2.50 €" in text(page, "#pick-list") and "֏" not in text(page, "#pick-list")
+    assert problems == []

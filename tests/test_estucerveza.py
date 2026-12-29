@@ -23,7 +23,7 @@ def small_catalog(monkeypatch):
 
 
 def fetch(spain=SPAIN, ipa=IPA, robots=ROBOTS):
-    http, session, _ = make_http(FakeRaw(text=robots), FakeRaw(text=spain), FakeRaw(text=ipa))
+    http, session, _ = make_http(FakeRaw(text=robots) if isinstance(robots, str) else robots, FakeRaw(text=spain), FakeRaw(text=ipa))
     result = shop.fetch_estucerveza(http, PLACE, NOW, {})
     assert all(not kwargs["allow_redirects"] for _, _, kwargs in session.calls)
     return result, [url for _, url, _ in session.calls]
@@ -71,3 +71,9 @@ def test_robots_blocks_the_second_section_before_request():
     result, urls = fetch(robots=ROBOTS + "\nDisallow: /ipa-")
     assert not result.ok and result.error == "blocked" and not result.sightings
     assert urls == [shop.BASE + "/robots.txt", f"{shop.BASE}/{shop.SECTIONS[0]}/"]
+
+
+@pytest.mark.parametrize("rules", [FakeRaw(206, text=ROBOTS), "\ufeffUser-agent: *\nDisallow: /\nUser-agent: Other\nAllow: /"])
+def test_partial_or_bom_prefixed_restrictive_rules_stop_before_the_catalog(rules):
+    result, urls = fetch(robots=rules)
+    assert result.error == "blocked" and not result.sightings and urls == [shop.BASE + "/robots.txt"]

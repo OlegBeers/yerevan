@@ -15,7 +15,7 @@ class Robots:
         rules: list[str] = []
         agents: list[str] = []
         in_rules = False   # the previous line was a rule, so the next User-agent starts a new group
-        for line in text.splitlines():
+        for line in text.lstrip("\ufeff").splitlines():
             field, _, value = line.split("#", 1)[0].partition(":")
             field, value = field.strip().lower(), value.strip()
             if field == "user-agent":
@@ -41,7 +41,10 @@ def _pattern(rule: str) -> str:
 
 def read_robots(http: Http, base: str, **options) -> Robots:
     """FetchError when robots.txt cannot be read: the run waits rather than guess."""
-    text = http.get(f"{base}/robots.txt", **options).text
+    response = http.get(f"{base}/robots.txt", **options)
+    if response.status != 200:
+        raise FetchError("blocked", base)
+    text = response.text.lstrip("\ufeff")
     if not re.search(r"^\s*user-agent\s*:", text, re.I | re.M):
         raise FetchError("blocked", base)
     return Robots.parse(text)

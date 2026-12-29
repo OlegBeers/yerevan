@@ -230,6 +230,7 @@
 
     <section id="year-section" hidden>
       <h2 id="year-title"></h2>
+      <p class="meta" id="year-sample"></p>
       <div id="year-summary" class="summary-grid"></div>
       <div class="my-year-box" id="my-year-box">
         <h2 id="my-year-title"></h2>
@@ -314,6 +315,7 @@ const I18N = {
     "city.valencia": "Валенсия",
     "tab.year": "Итоги",
     "year.title": "Пивные итоги {year} года",
+    "year.sample": "Часть открытых чекинов с {date}. Рейтинг рассчитан по этой выборке.",
     "summary.catalog": "в каталоге",
     "year.my.title": "Мой {year} по нику Untappd",
     "year.my.label": "Ник в Untappd",
@@ -406,6 +408,7 @@ const I18N = {
     "city.valencia": "Valencia",
     "tab.year": "Review",
     "year.title": "{year} Beer Year in Review",
+    "year.sample": "Rankings are based on a sample of public check-ins from {date} onwards.",
     "summary.catalog": "in catalog",
     "year.my.title": "My {year} by Untappd username",
     "year.my.label": "Untappd username",
@@ -498,6 +501,7 @@ const I18N = {
     "city.valencia": "Valencia",
     "tab.year": "Resumen",
     "year.title": "Resumen cervecero de {year}",
+    "year.sample": "Clasificación basada en una muestra de check-ins públicos desde el {date}.",
     "summary.catalog": "en catálogo",
     "year.my.title": "Mi {year} por usuario de Untappd",
     "year.my.label": "Usuario de Untappd",
@@ -836,6 +840,7 @@ function renderYear() {
   }
   $("tab-year-label").textContent = String(y.year);
   $("year-title").textContent = t("year.title", { year: y.year });
+  $("year-sample").textContent = y.first_record_at ? t("year.sample", { date: fullDate(y.first_record_at) }) : "";
   $("my-year-title").textContent = t("year.my.title", { year: y.year });
   const s = y.summary;
   const summaryTiles = [

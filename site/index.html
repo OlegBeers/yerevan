@@ -290,7 +290,7 @@
       <nav class="cities" id="city-switch" aria-label="Города" data-i18n-aria-label="cities.label">
         <a href="https://olegbeers.github.io/yerevan/" data-city-link="yerevan" aria-current="page" data-i18n="city.yerevan">Ереван</a>
         <a href="https://olegbeers.github.io/valencia/" data-city-link="valencia" data-i18n="city.valencia">Валенсия</a>
-        <a href="stats.html?tab=year" class="year-link" id="year-link" data-i18n="year.link">🎄 Итоги 2026</a>
+        <a href="stats.html?tab=year" class="year-link" id="year-link" hidden></a>
       </nav>
     </header>
     <div class="tabs" role="group" aria-label="Раздел" data-i18n-aria-label="tabs.label">
@@ -504,7 +504,7 @@ const I18N = {
     "cities.label": "Города",
     "city.yerevan": "Ереван",
     "city.valencia": "Валенсия",
-    "year.link": "🎄 Итоги 2026",
+    "year.link": "🎄 Итоги {year}",
     "fav.button": "Избранное",
     "fav.add": "Добавить в избранное: {name}",
     "fav.remove": "Убрать из избранного: {name}",
@@ -641,7 +641,7 @@ const I18N = {
     "cities.label": "Cities",
     "city.yerevan": "Yerevan",
     "city.valencia": "Valencia",
-    "year.link": "🎄 2026 Review",
+    "year.link": "🎄 {year} Review",
     "fav.button": "Saved",
     "fav.add": "Save {name}",
     "fav.remove": "Remove {name} from saved",
@@ -778,7 +778,7 @@ const I18N = {
     "cities.label": "Ciudades",
     "city.yerevan": "Ereván",
     "city.valencia": "Valencia",
-    "year.link": "🎄 Resumen 2026",
+    "year.link": "🎄 Resumen {year}",
     "fav.button": "Favoritas",
     "fav.add": "Guardar {name}",
     "fav.remove": "Quitar {name} de favoritas",
@@ -878,7 +878,12 @@ function renderCitySwitch() {
     else link.removeAttribute("aria-current");
   }
   const yearLink = $("year-link");
-  if (yearLink) yearLink.href = `stats.html?tab=year&lang=${ui.lang}`;
+  const year = ui.data?.review_year;
+  yearLink.hidden = !Number.isInteger(year);
+  if (!yearLink.hidden) {
+    yearLink.textContent = t("year.link", { year });
+    yearLink.href = `stats.html?tab=year&lang=${ui.lang}`;
+  }
 }
 const t = (key, vars) => {   // the text under `key` in the current language, with {name} taken from vars
   const city = ui.data?.city || initialCity;

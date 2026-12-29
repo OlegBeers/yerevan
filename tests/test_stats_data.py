@@ -191,6 +191,8 @@ def test_year_review_uses_previous_year_in_january_and_current_year_otherwise():
     assert build_stats_data(empty_state(jan_now), CONFIG, log, jan_now)["year"]["year"] == 2026
     feb_now = datetime(2027, 2, 1, 10, 0, tzinfo=timezone.utc)
     assert build_stats_data(empty_state(feb_now), CONFIG, log, feb_now)["year"] is None
+    log.append(CheckinLogEntry(2, "2027-01-10T11:00:00+00:00", 1, "ann", 101, "Dargett"))
+    assert build_stats_data(empty_state(feb_now), CONFIG, log, feb_now)["year"]["year"] == 2027
 
 
 def test_year_review_computes_awards_weekdays_and_privacy_safe_personal_cards():

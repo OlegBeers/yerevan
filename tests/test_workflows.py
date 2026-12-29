@@ -260,3 +260,14 @@ def test_readme_lists_every_setting_the_run_workflow_reads():
     for command in ("python -m taps run --dry-run", "--no-digest", "pytest"):
         assert command in readme
     assert "github.com/hopandshot/hopsandshot" in readme
+
+
+def test_snapshot_publication_is_manual_read_only_and_has_no_digest():
+    wf = load("publish.yml")
+    assert triggers(wf) == "workflow_dispatch"
+    assert wf["permissions"]["contents"] == "read"
+    assert wf["concurrency"] == load("run.yml")["concurrency"]
+    job = only_job(wf)
+    assert job["if"] == "github.ref == 'refs/heads/main'"
+    assert "TELEGRAM" not in str(job) and "digest" not in str(job)
+    assert step_index(job["steps"], run="python -m taps.publish_snapshot") < step_index(job["steps"], uses="actions/deploy-pages")
