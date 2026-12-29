@@ -37,6 +37,8 @@ from taps.site_data import UNTAPPD_BEER_RE, build_site_data, write_site_data
 from taps.stats_data import build_stats_data, write_stats_data
 from taps.sources.beercity import fetch_beercity
 from taps.sources.carrefour import fetch_carrefour
+from taps.sources.cervezasonline import fetch_cervezasonline
+from taps.sources.estucerveza import fetch_estucerveza
 from taps.sources.buyam import fetch_buyam
 from taps.sources.local_match import (
     KnownBeer, clean_query, clean_query_fallback, has_russian_name, local_match_with_confidence,
@@ -323,7 +325,7 @@ def _items_to_reread(state: State, place_id: str) -> set[str]:
 
 def collect_shops(state: State, config: Config, corrections: Corrections, now: datetime,
                   http: Http) -> list[SourceResult]:
-    """Every run: Beer City, Yerevan City, Parma, SAS, Carrefour, then buy.am."""
+    """Every run: the configured shops, then buy.am."""
     ba = corrections.brewery_aliases
 
     def known(p) -> set[str]:
@@ -349,6 +351,8 @@ def collect_shops(state: State, config: Config, corrections: Corrections, now: d
         "parma": lambda p: fetch_parma(http, p, known(p), country_todo(p), now, ba),
         "sas": lambda p: fetch_sas(http, p, known(p), now, ba),
         "carrefour": lambda p: fetch_carrefour(http, p, known_brands(p), now, ba),
+        "estucerveza": lambda p: fetch_estucerveza(http, p, now, ba),
+        "cervezasonline": lambda p: fetch_cervezasonline(http, p, now, ba),
         "buyam": lambda p: fetch_buyam(http, p, now, ba),
     }
     return [_guard(f"{name}:{p.id}", p.id, lambda: fetch(p))
