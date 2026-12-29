@@ -25,6 +25,7 @@ class Serving:
     container: str | None = None  # "can" | "bottle" | "keg" | "draft"
     price_amd: int | float | None = None
     volume_ml: int | None = None
+    shop_url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,8 @@ MAX_SERVINGS = 6   # a bad menu must not bloat state.json
 
 def _same_serving(a: Serving, b: Serving) -> bool:
     """The same container and volume; without a volume, another price tells two pours apart."""
+    if a.shop_url != b.shop_url:
+        return False
     return (a.container, a.volume_ml) == (b.container, b.volume_ml) and (
         a.volume_ml is not None or None in (a.price_amd, b.price_amd) or a.price_amd == b.price_amd)
 

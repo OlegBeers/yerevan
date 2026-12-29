@@ -75,6 +75,9 @@ class Http:
             try:
                 raw = getattr(self.session, method)(url, headers={"User-Agent": UA, **(headers or {})},
                                                     timeout=TIMEOUT, **kw)
+                if urlsplit(url).path == "/robots.txt":
+                    # RFC 9309 requires UTF-8. requests defaults text/plain to ISO-8859-1.
+                    raw.encoding = "utf-8-sig"
                 resp = HttpResponse(raw.status_code, {k.lower(): v for k, v in raw.headers.items()}, raw.text)
                 break
             except requests.RequestException as e:

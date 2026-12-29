@@ -7,6 +7,8 @@ from pathlib import Path
 from taps.checkin_log import CheckinLogEntry
 from taps.config import Config
 from taps.model import style_family
+from taps.site_data import _group_key
+from taps.sources.untappd_checkins import is_target_city
 from taps.state import State
 from taps.timeutil import iso, parse_iso, to_local
 
@@ -218,7 +220,7 @@ def _catalog_beers_in_year(state: State, config: Config, year: int) -> int:
             years = {to_local(parse_iso(ts), tz).year for ts in (rec.first_seen, rec.last_seen) if ts}
             if year in years:
                 match = state.shop_matches.get(key)
-                canonical = f"u:{match.untappd_beer_id}" if match and match.untappd_beer_id else key
+                canonical = f"u:{match.untappd_beer_id}" if match and match.untappd_beer_id else _group_key(key, rec.info)
                 keys.add(canonical)
     return len(keys)
 
@@ -369,12 +371,20 @@ def _year_people(entries: list[CheckinLogEntry], beer_lookup: dict, config: Conf
     ]
 
 
+def _city_year_entries(log: list[CheckinLogEntry], state: State, config: Config, year: int) -> list[CheckinLogEntry]:
+    # Older logs include other cities and disabled venues with incorrect Untappd addresses.
+    local = {vid for p in config.places.values() for vid in p.venue_ids}
+    local.update(int(vid) for vid, rec in state.venues.items()
+                 if int(vid) not in config.known_venue_ids and is_target_city(rec.city, config.city, rec.country))
+    return [e for e in log if e.venue_id in local and to_local(parse_iso(e.time), config.city.tz).year == year]
+
+
 def _year_data(all_entries: list[CheckinLogEntry], now: datetime, config: Config, state: State,
                beer_lookup: dict) -> dict | None:
     tz = config.city.tz
     local_now = to_local(now, tz)
     target_year = local_now.year - 1 if local_now.month == 1 else local_now.year
-    entries = [e for e in all_entries if to_local(parse_iso(e.time), tz).year == target_year]
+    entries = _city_year_entries(all_entries, state, config, target_year)
     if not entries:
         return None
     places_count, top_venues = _year_venues(entries, config, state, beer_lookup)

@@ -1255,7 +1255,11 @@ function seenNote(r) {   // a check-in has no price: what it says instead is whe
 function servingChips(r, cheapest) {   // the cheapest litre among the shops gets a second pill beside its serving
   return (r.servings || [r]).flatMap((s) => {
     const text = servingText(s);
-    return text ? [el("span", { class: "chip chip-serving" }, text),
+    const product = r.badge === "shop" && r.servings && safeUrl(s.shop_url);
+    const chip = product
+      ? el("a", { class: "chip chip-serving", href: product, target: "_blank", rel: "noopener noreferrer" }, text)
+      : el("span", { class: "chip chip-serving" }, text);
+    return text ? [chip,
       ...(cheapest.has(s) ? [el("span", { class: "chip chip-cheap" }, t("badge.cheapest"))] : [])] : [];
   });
 }

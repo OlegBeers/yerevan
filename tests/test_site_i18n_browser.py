@@ -1218,8 +1218,11 @@ def test_valencia_shop_cent_prices_ties_servings_and_sort(open_page, lang, label
     assert list(cheapest_chips(page)) == ["Solo Ale", "Pair Ale"]
     assert "Beer City, Parma" in text(page, "#footer-sources")
     assert problems == []
-    b["servings"] = [{"price_amd": 2.01, "volume_ml": 375}, {"price_amd": 2.70, "volume_ml": 500}]
+    b["servings"] = [{"price_amd": 2.01, "volume_ml": 375, "shop_url": "https://two.test/375"},
+                     {"price_amd": 2.70, "volume_ml": 500, "shop_url": "https://two.test/500"}]
     page, problems = open_page(data, width=375, query=f"?lang={lang}", spanish_city=True)
+    assert page.eval_on_selector_all("#rows a.chip-serving", "els => els.map(e => e.href)") == [
+        "https://two.test/375", "https://two.test/500"]
     assert page.locator(".chip-cheap").all_text_contents() == [label, label]
     assert page.eval_on_selector_all(".chip-cheap", "els => els.map(e => e.previousElementSibling.textContent.slice(-6))") == [
         "1.34 €", "2.01 €"]

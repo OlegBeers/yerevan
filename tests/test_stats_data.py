@@ -197,6 +197,7 @@ def test_year_review_uses_previous_year_in_january_and_current_year_otherwise():
 
 def test_year_review_computes_awards_weekdays_and_privacy_safe_personal_cards():
     state = empty_state(NOW)
+    state.venues["2"] = VenueRec("Pub", "url", city="Yerevan", country="Armenia")
     state.beers["u:100"] = BeerRec(first_seen_city=NOW.isoformat(timespec="seconds"),
                                    name="Apricot Ale", style="Fruit Beer", country="Armenia")
     state.beers["u:200"] = BeerRec(first_seen_city=NOW.isoformat(timespec="seconds"),
@@ -277,3 +278,21 @@ def test_year_review_dedupes_shop_match_rec_merges_multi_venue_places_and_keeps_
     assert len(year["people"]) == 505
     assert year["people"][0]["venues"] == 1
 
+
+
+def test_year_excludes_other_cities_disabled_and_unknown_venues_and_merges_bottle_keys():
+    from dataclasses import replace
+    from taps.monthly import build_yearly
+
+    state = empty_state(NOW)
+    config = replace(CONFIG, known_venue_ids=frozenset({1, 3}))
+    for vid, city in [(2, "Dilijan"), (3, "Yerevan"), (4, "Yerevan")]:
+        state.venues[str(vid)] = VenueRec("Pub", "url", city=city, country="Armenia")
+    state.pairs["dors"] = {k: PairRec(NOW.isoformat(), NOW.isoformat(), info={})
+                           for k in ("n:lager", "n:lager g b")}
+    log = [entry(i, venue_id=i) for i in range(1, 6)]
+    year = build_stats_data(state, config, log, NOW)["year"]
+    assert year["summary"]["catalog_beers"] == 1
+    assert year["summary"]["checkins"] == year["summary"]["venues"] == 2
+    assert not year["people"]
+    assert "Чекинов: 2 · людей: 1 · мест: 2" in build_yearly(state, config, log, 2026)

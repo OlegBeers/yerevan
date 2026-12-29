@@ -4136,3 +4136,18 @@ def test_publish_snapshot_uses_saved_time_and_respects_hidden_users_without_savi
     assert stats["periods"]["all"]["summary"]["checkins"] == 27
     assert data["review_year"] == stats["year"]["year"]
     assert all((world.repo / path).read_bytes() == before for path, before in saved.items())
+
+
+def test_keep_location_for_annual_statistics_after_short_venue_window(world):
+    first_run(world)
+    world.edit_state(lambda s: s.venues.__setitem__(
+        "77777", VenueRec(name="Quiet Pub", url="u", city="Yerevan", country="Armenia",
+                          checkins=[{"id": 1, "at": iso(NOW - timedelta(days=70))}])))
+    log = world.repo / "data/checkins.json"
+    log.parent.mkdir(exist_ok=True)
+    log.write_text(json.dumps(dict(id=1, time=iso(NOW - timedelta(days=70)), venue_id=77777, username="ann",
+                                   beer_id=123, brewery="Brewery", rating=None)) + "\n")
+    world.next_run()
+    assert world.run(NEXT_EVENING) == 0
+    assert world.state().venues["77777"].checkins == []
+    assert world.state().venues["77777"].city == "Yerevan"

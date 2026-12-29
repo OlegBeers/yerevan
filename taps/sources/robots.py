@@ -25,14 +25,23 @@ class Robots:
             elif field in ("disallow", "allow"):
                 in_rules = True
                 if field == "disallow" and value and "*" in agents:
-                    rules.append(value)
+                    rules.append(_normalize(value))
         return cls(tuple(rules))
 
     def allowed(self, url: str) -> bool:
         """Path plus query against every rule: a prefix match where "*" is any text and a final "$" the end."""
         parts = urlsplit(url)
-        target = parts.path + (f"?{parts.query}" if parts.query else "")
+        target = _normalize(parts.path + (f"?{parts.query}" if parts.query else ""))
         return not any(re.match(_pattern(rule), target) for rule in self.disallow)
+
+
+def _normalize(path: str) -> str:
+    """Compare unreserved octets equally, preserving escaped delimiters and wildcards."""
+    def replace(match):
+        char = chr(int(match[1], 16))
+        return char if char.isascii() and (char.isalnum() or char in "-._~") else match[0].upper()
+
+    return re.sub(r"%([a-fA-F0-9]{2})", replace, path)
 
 
 def _pattern(rule: str) -> str:
@@ -45,7 +54,7 @@ def read_robots(http: Http, base: str, **options) -> Robots:
     if response.status != 200:
         raise FetchError("blocked", base)
     text = response.text.lstrip("\ufeff")
-    if not re.search(r"^\s*user-agent\s*:", text, re.I | re.M):
+    if "\ufffd" in text or not re.search(r"^\s*user-agent\s*:", text, re.I | re.M):
         raise FetchError("blocked", base)
     return Robots.parse(text)
 

@@ -225,7 +225,7 @@
     <section id="people-section" hidden>
       <h2 data-i18n="people.title">Рейтинг по чекинам</h2>
       <ol id="people-list" class="cards"></ol>
-      <p class="intro" id="people-note" data-i18n="people.note">Не хотите быть в рейтинге? Скройте профиль в Untappd или напишите @oleg_sorokin — уберём.</p>
+      <p class="intro" id="people-note" data-i18n="people.note">Чтобы убрать свой ник из рейтинга и скрыть карточку, напишите @oleg_sorokin. Закрытие профиля в Untappd не удаляет прежние отметки.</p>
     </section>
 
     <section id="year-section" hidden>
@@ -239,6 +239,7 @@
           <input type="search" id="year-user" placeholder="Ваш ник или ссылка Untappd" data-i18n-placeholder="year.my.placeholder" autocomplete="off">
         </div>
         <div id="my-year-result"></div>
+        <p class="meta" data-i18n="people.note"></p>
       </div>
       <h2 data-i18n="year.venues_title">Главные места года</h2>
       <ul id="year-venues" class="cards"></ul>
@@ -306,7 +307,7 @@ const I18N = {
     "people.checkins": "{n} чекинов",
     "people.beers": "{n} сортов",
     "people.venues": "{n} мест",
-    "people.note": "Не хотите быть в рейтинге? Скройте профиль в Untappd или напишите @oleg_sorokin — уберём.",
+    "people.note": "Чтобы убрать свой ник из рейтинга и скрыть карточку, напишите @oleg_sorokin. Закрытие профиля в Untappd не удаляет прежние отметки.",
     "footnote": "В журнале есть отметки с {date}.",
     "coverage": "Учитываем только видимые чекины с именем пользователя и местом. Короткие списки без имён в статистику не попадают.",
     "error.load": "Не удалось загрузить статистику. Обновите страницу через минуту.",
@@ -399,7 +400,7 @@ const I18N = {
     "people.checkins": "{n} check-ins",
     "people.beers": "{n} beers",
     "people.venues": "{n} venues",
-    "people.note": "Don't want to be listed? Make your Untappd profile private, or message @oleg_sorokin to be removed.",
+    "people.note": "Message @oleg_sorokin to remove your username and card. Making your Untappd profile private does not remove earlier check-ins.",
     "footnote": "The earliest check-in in the current log is from {date}.",
     "coverage": "Only visible check-ins with a username and a venue count. Short lists without usernames are excluded.",
     "error.load": "Could not load the stats. Please refresh the page in a minute.",
@@ -492,7 +493,7 @@ const I18N = {
     "people.checkins": "{n} check-ins",
     "people.beers": "{n} cervezas",
     "people.venues": "{n} locales",
-    "people.note": "¿No quieres aparecer en el ranking? Haz privado tu perfil de Untappd o escribe a @oleg_sorokin para quitarte.",
+    "people.note": "Para retirar tu usuario y tu tarjeta, escribe a @oleg_sorokin. Hacer privado tu perfil de Untappd no elimina los registros anteriores.",
     "footnote": "El primer check-in del registro actual es del {date}.",
     "coverage": "Solo contamos los check-ins visibles con usuario y local. Las listas breves sin nombres de usuario quedan fuera.",
     "error.load": "No se pudieron cargar las estadísticas. Actualiza la página en un minuto.",

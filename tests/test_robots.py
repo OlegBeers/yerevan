@@ -85,3 +85,24 @@ def test_only_complete_robots_responses_are_accepted(status):
 
     with pytest.raises(FetchError):
         read_robots(Http(), "https://x.test")
+
+
+def test_decode_robots_as_utf8_even_for_plain_text_without_a_charset():
+    from requests import Response
+    from tests.test_fetch import make_http
+
+    response = Response()
+    response.status_code = 200
+    response.headers["Content-Type"] = "text/plain"
+    response.encoding = "ISO-8859-1"
+    response._content = "User-agent: *\nDisallow: /\nUser-agent: Other\nAllow: /".encode("utf-8-sig")
+    http, _, _ = make_http(response)
+    assert not read_robots(http, "https://x.test").allowed("https://x.test/catalog")
+
+
+def test_robots_normalizes_unreserved_characters_in_paths_and_rules():
+    rules = Robots.parse("User-agent: *\nDisallow: /%33%39%31-cervezas\nDisallow: /%2f\nDisallow: /only%2A$")
+    assert not rules.allowed("https://x.test/391-cervezas")
+    assert not rules.allowed("https://x.test/391-%63ervezas?page=2")
+    assert not rules.allowed("https://x.test/%2F")
+    assert rules.allowed("https://x.test/onlybeer")

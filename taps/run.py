@@ -1279,7 +1279,6 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         untappd_results, client = collect_untappd_topup(state, config, corrections, now, deps, alerter)
     results = [*untappd_results, *collect_shops(state, config, corrections, now, deps.http),
                manual_result(corrections, config, now)]
-    record_venues(state, results, now, config.known_venue_ids)
     # Phase 1: the check-in log (data/checkins.json) -- local-city venues only (our places, plus any
     # discovered venue the city check has confirmed is in the configured country), opted-out usernames purged.
     # Non-essential to the core run: a load/merge failure alerts and leaves the file untouched (never
@@ -1297,6 +1296,9 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
                       dedupe_by_key=True)
     else:
         alerter.resolve("checkins:load")
+    # Keep the city of a confirmed venue while its check-ins can still contribute to the year.
+    logged_venues = {entry.venue_id for entry in checkin_log or []}
+    record_venues(state, results, now, config.known_venue_ids | logged_venues)
     outcome = merge_results(state, results, config, corrections, now)
     apply_shop_matches(state)   # v1.1 §3: overlay this run's (or an earlier) Untappd match onto shop rows
     apply_known_beer_info(state)   # hand-entered beers borrow label/rating from the same beer elsewhere

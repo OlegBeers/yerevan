@@ -92,3 +92,11 @@ def test_page_limit_and_minimum_catalog_size(monkeypatch):
 def test_partial_or_bom_prefixed_restrictive_rules_stop_before_the_catalog(rules):
     result, urls = fetch(robots=rules)
     assert result.error == "blocked" and not result.sightings and urls == [shop.BASE + "/robots.txt"]
+
+
+def test_mixed_stock_for_excluded_kegs_counts_toward_pagination_only():
+    variant = FIRST.replace("38artículos", "Artículos mixtos").replace("0981.html", "0981.html#")
+    assert fetch(first=variant)[0].error == "incomplete"  # never assume a beer is available
+    result, urls = fetch(first=variant.replace("Althaia Costa Este Lata 44cl", "Barril Franziskaner 6L Perfect Draft"))
+    assert result.ok and len(urls) == 3 and len(result.sightings) == 5
+    assert "9809" not in {s.shop_item_id for s in result.sightings}

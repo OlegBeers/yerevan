@@ -12,7 +12,7 @@ from taps.config import Config
 from taps.digest import DAY_END, DAY_START, _shorten_brewery, _shorten_name
 from taps.model import style_family
 from taps.state import MARKERS, State
-from taps.stats_data import _beer_lookup, _catalog_beers_in_year, _year_brewery_split
+from taps.stats_data import _beer_lookup, _catalog_beers_in_year, _city_year_entries, _year_brewery_split
 from taps.timeutil import YEREVAN, parse_iso, to_local
 
 MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня",
@@ -129,7 +129,7 @@ def build_monthly(state: State, config: Config, log: list[CheckinLogEntry], mont
 def build_yearly(state: State, config: Config, log: list[CheckinLogEntry], year: int) -> str | None:
     """The festive «итоги года» Telegram HTML for `year`, or None when the log has no check-ins in `year`."""
     tz = config.city.tz
-    entries = [e for e in log if to_local(parse_iso(e.time), tz).year == year]
+    entries = _city_year_entries(log, state, config, year)
     if not entries:
         return None
     lookup = _beer_lookup(state)

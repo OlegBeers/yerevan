@@ -73,6 +73,8 @@ def test_euro_prices_survive_repeat_collection_merge_and_json_roundtrip(tmp_path
         assert rows["n:althaia mistral"]["price_amd"] == 4.35
         assert rows["n:3 monts"]["volume_ml"] == 750 and rows["n:3 monts"]["price_amd"] == 5.33
         assert rows["n:averbode"]["servings"] == [
-            {"container": "bottle", "volume_ml": 330, "price_amd": float(price.replace(",", "."))},
-            {"container": "bottle", "volume_ml": 750, "price_amd": 9.27},
+            {"container": "bottle", "volume_ml": 330, "price_amd": float(price.replace(",", ".")),
+             "shop_url": cervezasonline.BASE + "/ale/7360-averbode-33cl-5412186003013.html"},
+            {"container": "bottle", "volume_ml": 750, "price_amd": 9.27,
+             "shop_url": cervezasonline.BASE + "/ale/7361-averbode-75cl-5412186007370.html"},
         ]

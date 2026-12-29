@@ -9,7 +9,7 @@ from taps.config import Place
 from taps.fetch import FetchError, Http, shop_photo
 from taps.model import SourceResult
 from taps.sources.robots import guarded_get, read_robots
-from taps.sources.spanish_shop import Card, euros, shop_result, text
+from taps.sources.spanish_shop import EXCLUDE, Card, euros, shop_result, text
 
 BASE = "https://www.cervezasonline.com"
 CATEGORY = BASE + "/391-cervezas"
@@ -40,14 +40,18 @@ def parse_listing(html: str, page: int, previous_count: int) -> tuple[list[Card]
         item_id = product.get("data-id-product", "")
         link = product.select_one(".product-title a[href]")
         title = text(link)
-        stock = re.fullmatch(r"(-?\d+)\s*artículos?", text(product.select_one(".tv-items")))
-        if (not item_id.isdecimal() or not title or not stock
-                or not re.fullmatch(rf"{re.escape(BASE)}/[\w-]+/{item_id}-[^/?#]+\.html", link["href"])):
+        stock_text = text(product.select_one(".tv-items"))
+        stock = re.fullmatch(r"(-?\d+)\s*artículos?", stock_text)
+        # Kegs with variants count toward pagination, but never become offers.
+        excluded_variant = stock_text == "Artículos mixtos" and EXCLUDE.search(title)
+        href = link["href"].removesuffix("#") if link else ""
+        if (not item_id.isdecimal() or not title or not (stock or excluded_variant)
+                or not re.fullmatch(rf"{re.escape(BASE)}/[\w-]+/{item_id}-[^/?#]+\.html", href)):
             raise FetchError("incomplete")
         image = product.select_one("img[itemprop=image][src]")
         cards.append(Card(
             item_id, title, euros(text(product.select_one(".product-price-and-shipping .price"))),
-            int(stock[1]) > 0 and not product.select_one(".tvproduct-out-of-stock"), link["href"],
+            bool(stock and int(stock[1]) > 0 and not product.select_one(".tvproduct-out-of-stock")), href,
             shop_photo(image["src"], BASE, ("www.cervezasonline.com",)) if image else None,
             text(product.select_one(".tvproduct-cat-name")),
         ))
