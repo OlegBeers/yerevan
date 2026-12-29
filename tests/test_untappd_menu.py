@@ -444,6 +444,7 @@ def test_each_beer_uses_its_own_menu_timestamp_or_none_if_tabs_disagree():
     assert stamps == {"u:1": datetime(2026, 11, 27, 12, tzinfo=timezone.utc),
                       "u:2": datetime(2026, 12, 18, 12, tzinfo=timezone.utc), "u:3": None}
     assert result.menu_updated_at == stamps["u:2"]
+    assert result.menu_tab_updates == {"1": stamps["u:1"], "2": stamps["u:2"]}
 
 
 @pytest.mark.parametrize("bad", ["<html>Unavailable</html>", TAP_LIST,
@@ -476,3 +477,10 @@ def test_explicitly_empty_tab_allows_the_rest_of_the_menu():
     client = FakeClient({GARGOYLE_URL: TAP_LIST, GARGOYLE_URL + "?menu_id=203568": html})
     result = fetch_menu(client, GARGOYLE, NOW, {})
     assert result.ok and len(result.sightings) == 3
+
+
+def test_two_tabs_with_the_same_date_still_have_no_single_origin_for_removal():
+    client = FakeClient({GARGOYLE_URL: TAP_LIST, GARGOYLE_URL + "?menu_id=203568": gargoyle_tab(TAP_LIST)})
+    result = fetch_menu(client, GARGOYLE, NOW, {})
+    assert result.ok and result.menu_updated_at is not None
+    assert all(s.menu_updated_at is None for s in result.sightings)

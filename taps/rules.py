@@ -180,17 +180,29 @@ class _Merger:
         elif result.full and result.place_id is not None:
             for key, pair in self.state.pairs.get(result.place_id, {}).items():
                 if pair.info.get("source") == result.source:
-                    pair.last_in_result = (result.place_id, key) in touched
-                    if result.source == "untappd_menu" and not pair.last_in_result:
-                        # Keep the first removal boundary across refreshes. If the tab date is missing
-                        # or predates our last sighting, only the successful read confirms removal.
-                        if "menu_removed_at" not in pair.info:
-                            changed = result.menu_updated_at
-                            if not changed or not parse_iso(pair.last_seen) < changed <= self.now:
-                                changed = self.now
-                            pair.info["menu_removed_at"] = iso(changed)
-                        if pair.event_at is not None and pair.notified_at is None:
-                            pair.notified_at = "suppressed"
+                    present = (result.place_id, key) in touched
+                    if result.source == "untappd_menu" and not present:
+                        self._remove_from_menu(pair, result, rec.last_ok)
+                    pair.last_in_result = present
+
+    def _remove_from_menu(self, pair: PairRec, result: SourceResult, last_ok: str | None) -> None:
+        if pair.event_at is not None and pair.notified_at is None:
+            pair.notified_at = "suppressed"
+        if "menu_removed_at" in pair.info:
+            return
+        if not pair.last_in_result and last_ok:
+            # Older state already confirmed absence but did not store the first removal.
+            pair.info["menu_removed_at"] = last_ok
+            return
+        # Never borrow the most recent timestamp of an unrelated tab. A missing
+        # or ambiguous origin leaves only the current successful read as evidence.
+        changed = result.menu_updated_at
+        if result.menu_tab_updates or pair.info.get("menu_id"):
+            tab = pair.info.get("menu_id") if pair.info.get("menu_updated_at") else None
+            changed = result.menu_tab_updates.get(tab)
+        if not changed or not parse_iso(pair.last_seen) < changed <= self.now:
+            changed = self.now
+        pair.info["menu_removed_at"] = iso(changed)
 
     def _per_beer(self, sightings: list[Sighting], partial: bool,
                   trusted: Callable[[Sighting], bool]) -> list[tuple[Sighting, str, dict | None, bool]]:
@@ -259,6 +271,9 @@ class _Merger:
         rec = self.state.pairs.get(place.id, {}).get(key)
         if rec and rec.info.get("source") == "untappd_menu" and not rec.last_in_result:
             removed_at = rec.info.get("menu_removed_at")
+            if not removed_at:  # first run after upgrade may be check-ins only
+                menu = self.state.sources.get(f"untappd_menu:{place.id}")
+                removed_at = menu.last_ok if menu else None
             return not removed_at or s.seen_at <= parse_iso(removed_at)
         return bool(place.menu_is_authoritative and rec and rec.info.get("kind") == "menu" and rec.last_in_result)
 

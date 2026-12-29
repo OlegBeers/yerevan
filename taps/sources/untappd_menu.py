@@ -240,7 +240,7 @@ def fetch_menu(client: UntappdClient, place: Place, now: datetime,
     for beer_rows in rows.values():
         # listed twice (on tap and in bottles, or in two sections): the first row gives the beer, every row a serving
         menu_id, it, updated_at = beer_rows[0]
-        if any(stamp != updated_at for _, _, stamp in beer_rows):
+        if any(tab != menu_id for tab, _, _ in beer_rows):
             updated_at = None
         all_servings = [
             s for _, row, _ in beer_rows
@@ -257,5 +257,6 @@ def fetch_menu(client: UntappdClient, place: Place, now: datetime,
         key=key, source="untappd_menu", ok=bool(sightings), sightings=sightings,
         error=None if sightings else "empty", place_id=place.id,
         menu_updated_at=max((p.updated_at for _, p in pages if p.updated_at), default=None),
+        menu_tab_updates={tab: page.updated_at for tab, page in pages if tab is not None},
         venue_meta=venue_meta,
     )

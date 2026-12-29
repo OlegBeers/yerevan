@@ -61,7 +61,7 @@ class Sighting:
     manual_date: str | None = None  # "YYYY-MM-DD"
     servings: tuple[Serving, ...] = ()   # all of them, only when several; the first is also container/price/volume
     manual_ids: tuple[str, ...] = ()     # ids of all merged entries, only when several; the first is manual_id
-    menu_updated_at: datetime | None = None  # only if all tabs listing this beer agree
+    menu_updated_at: datetime | None = None  # only if the beer belongs to one identified menu
 
     @property
     def kind(self) -> str:
@@ -105,6 +105,7 @@ class SourceResult:
     venue_checkins: list[VenueCheckin] = field(default_factory=list)   # every venue seen in check-ins (v1.1)
     checkins: "list[Checkin]" = field(default_factory=list)   # every raw check-in on the page (untappd_checkins/
                                                                # untappd_brewery only): schedule overflow + the check-in log
+    menu_tab_updates: dict[str, datetime | None] = field(default_factory=dict)
 
 
 MAX_SERVINGS = 6   # a bad menu must not bloat state.json

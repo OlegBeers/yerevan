@@ -1115,7 +1115,7 @@ def test_checkin_after_removal_is_visible_without_old_menu_price_and_yields_when
     from taps.site_data import build_site_data
     state = empty_state(NOW - 5 * DAY)
     merge(state, menu(beer(1), two_servings(2, menu_id="12", menu_updated_at=NOW - DAY)), now=NOW - DAY)
-    removed = menu(beer(1), menu_updated_at=NOW - H)
+    removed = menu(beer(1), menu_updated_at=NOW - H, menu_tab_updates={"12": NOW - H})
     seen = venue_checkins(checkin(2, "gargoyle", days=0, serving="Can"), place="gargoyle")
     out = merge(state, removed, seen)
     assert out.events == []
@@ -1173,3 +1173,31 @@ def test_removed_legacy_menu_forgets_its_previous_checkin():
           venue_checkins(checkin(2, "gargoyle", seen_at=NOW - 2 * H, serving=None), place="gargoyle"))
     assert info["kind"] == "checkin" and info["checkin_at"] == iso(NOW - 2 * H)
     assert "serving" not in info
+
+
+@pytest.mark.parametrize("tap_date, other_date, expected", [
+    (None, NOW - 2 * H, "menu"),
+    (NOW - 3 * H, NOW - H, "checkin"),
+    (NOW - H, NOW - 3 * H, "menu"),
+])
+def test_removed_beer_uses_only_its_own_tab_date(tap_date, other_date, expected):
+    state = empty_state(NOW - 5 * DAY)
+    merge(state, menu(beer(1), beer(2, menu_id="taps", menu_updated_at=NOW - 2 * DAY)), now=NOW - DAY)
+    changed = menu(beer(1, menu_id="bottles"), menu_updated_at=max(t for t in (tap_date, other_date) if t),
+                   menu_tab_updates={"taps": tap_date, "bottles": other_date})
+    seen = venue_checkins(checkin(2, "gargoyle", seen_at=NOW - 2 * H + H / 2), place="gargoyle")
+    merge(state, changed, seen)
+    assert state.pairs["gargoyle"]["u:2"].info["kind"] == expected
+
+
+@pytest.mark.parametrize("refresh", [True, False])
+def test_legacy_removed_beer_recognizes_checkin_since_last_successful_menu(refresh):
+    state = empty_state(NOW - 5 * DAY)
+    merge(state, menu(beer(1), beer(2)), now=NOW - 2 * DAY)
+    merge(state, menu(beer(1)), now=NOW - DAY)
+    rec = state.pairs["gargoyle"]["u:2"]
+    rec.info.pop("menu_removed_at", None)  # simulate the pre-upgrade state
+    seen = venue_checkins(checkin(2, "gargoyle", seen_at=NOW - 6 * H), place="gargoyle")
+    updates = [menu(beer(1), menu_updated_at=NOW - 4 * DAY)] if refresh else []
+    merge(state, *updates, seen)
+    assert rec.info["kind"] == "checkin" and rec.info["checkin_at"] == iso(NOW - 6 * H)
