@@ -1136,3 +1136,41 @@ def test_city_switch_preserves_supported_language_and_falls_back_from_es_to_en(o
     assert page_es.get_attribute('#city-switch [data-city-link="valencia"]', "href") == "https://olegbeers.github.io/valencia/?lang=es"
     assert page_es.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     assert problems == [] and problems_es == []
+
+
+def test_favorites_cross_tab_sync_focus_share_failure_and_layout(open_page):
+    data = fav_data()
+    data["rows"][0].update(name="Franziskaner Premium Weissbier Naturtrüb", new=True, star=True, rating=4.12)
+    page, problems = open_page(data, width=320, query="?lang=ru&fav=u:102")
+
+    # 320px card with long German name + 2 flags + rating keeps readable title width and height
+    metrics = page.evaluate("""() => {
+      const card = document.querySelector('.card');
+      const name = card.querySelector('.card-name');
+      return { cardH: card.getBoundingClientRect().height, nameW: name.getBoundingClientRect().width,
+               overflow: document.documentElement.scrollWidth > window.innerWidth };
+    }""")
+    assert not metrics["overflow"] and metrics["nameW"] >= 60 and metrics["cardH"] < 260, metrics
+
+    # Cross-tab storage addition before clicking "Сохранить себе" is preserved (not overwritten)
+    page.evaluate("localStorage.setItem('yerevan.favs', JSON.stringify(['u:103']))")
+    page.get_by_role("button", name="Сохранить себе").click()
+    assert sorted(page.evaluate("JSON.parse(localStorage.getItem('yerevan.favs'))")) == ["u:102", "u:103"]
+
+    # When clipboard is denied and execCommand fails, shows honest failure without dirtying location.href
+    page.evaluate("""() => {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+      document.execCommand = () => false;
+    }""")
+    page.get_by_role("button", name="Поделиться").click()
+    assert "Не удалось скопировать ссылку" in text(page, "#fav-bar")
+    assert "fav=" not in page.url
+
+    # Keyboard Space activation on a heart keeps focus on that beer's heart button (not body)
+    page.click("#fav-toggle")
+    target = page.locator('.fav-btn[data-fav-key="u:103"]')
+    target.focus()
+    page.keyboard.press("Space")
+    focused_key = page.evaluate("document.activeElement && document.activeElement.dataset.favKey")
+    assert focused_key == "u:103"
+    assert problems == []

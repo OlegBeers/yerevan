@@ -144,15 +144,15 @@
   .fav-action-accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .fav-where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
   .fav-where-label { font-size: .8rem; font-weight: 700; color: var(--muted); }
-  .beer-title { display: inline-flex; align-items: center; gap: var(--s1); max-width: 100%; }
+  .beer-title { display: inline; }
   .fav-btn {
-    position: relative; z-index: 1; flex: 0 0 auto;
+    position: relative; z-index: 2;
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: var(--hit); min-height: var(--hit); padding: 0;
-    margin: calc(var(--s2) * -1) calc(var(--s2) * -1) calc(var(--s2) * -1) 0;
+    width: 18px; height: 18px; padding: 0; margin-left: var(--s1); vertical-align: middle;
     border: 0; border-radius: 999px; background: transparent;
-    color: var(--muted); font: inherit; font-size: 1.15rem; line-height: 1; cursor: pointer;
+    color: var(--muted); font: inherit; line-height: 1; cursor: pointer;
   }
+  .fav-btn::after { content: ""; position: absolute; inset: -13px; }
   .fav-btn:hover, .fav-btn[aria-pressed="true"] { color: var(--accent); }
   .filters-badge {
     display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
@@ -508,6 +508,7 @@ const I18N = {
     "fav.where": "Куда пойти:",
     "fav.share": "Поделиться",
     "fav.copied": "Ссылка скопирована",
+    "fav.copy_failed": "Не удалось скопировать ссылку",
     "fav.clear": "Очистить",
     "fav.shared.banner": "Открыт чужой список ({count})",
     "fav.shared.save": "Сохранить себе",
@@ -643,6 +644,7 @@ const I18N = {
     "fav.where": "Where to go:",
     "fav.share": "Share",
     "fav.copied": "Link copied",
+    "fav.copy_failed": "Could not copy link",
     "fav.clear": "Clear",
     "fav.shared.banner": "Viewing a shared list ({count})",
     "fav.shared.save": "Save to mine",
@@ -778,6 +780,7 @@ const I18N = {
     "fav.where": "Dónde ir:",
     "fav.share": "Compartir",
     "fav.copied": "Enlace copiado",
+    "fav.copy_failed": "No se pudo copiar el enlace",
     "fav.clear": "Limpiar",
     "fav.shared.banner": "Viendo una lista compartida ({count})",
     "fav.shared.save": "Guardar en mi lista",
@@ -807,8 +810,7 @@ const CITIES = {
   yerevan: { url: "https://olegbeers.github.io/yerevan/", langs: ["ru", "en"] },
   valencia: { url: "https://olegbeers.github.io/valencia/", langs: ["ru", "en", "es"] },
 };
-const FAV_MAX = 200;
-const SHARED_FAV_MAX = 100;
+const FAV_MAX = 1000;
 const RATING_OPTIONS = ["3.5", "3.75", "4.0"];
 const FILTER_STYLE_MAX = 12;   // the style facet shows this many chips before a "more" chip expands the rest
 const wide = window.matchMedia("(min-width: 700px)");
@@ -816,7 +818,7 @@ const ui = {
   data: null, places: new Map(), section: "all", place: null, lang: "ru", failed: false,
   filters: { rating: null, serve: new Set(), style: new Set(), country: new Set() },
   filtersOpen: false, styleExpanded: false,
-  favs: new Set(), sharedFavs: null, onlyFavs: false, favCopied: false, favCopyTimer: null,
+  favs: new Set(), sharedFavs: null, onlyFavs: false, favShareStatus: null, favCopyTimer: null,
 };
 const $ = (id) => document.getElementById(id);
 
@@ -824,14 +826,21 @@ const initialCity = JSON.parse(document.body.dataset.city || "null");
 const currentCityId = () => ui.data?.city?.id || initialCity?.id || "yerevan";
 const favKey = () => `${currentCityId()}.favs`;
 const activeFavs = () => ui.sharedFavs || ui.favs;
-function loadFavs() {
+function readStoredFavs() {
   try {
     const raw = JSON.parse(localStorage.getItem(favKey()) || "[]");
     if (!Array.isArray(raw)) return new Set();
     return new Set(raw.filter((x) => typeof x === "string" && x.length > 0 && x.length <= 120).slice(0, FAV_MAX));
   } catch (err) {
-    return new Set();
+    return null;
   }
+}
+function loadFavs() {
+  return readStoredFavs() || new Set();
+}
+function syncFavsFromStorage() {
+  const stored = readStoredFavs();
+  if (stored) ui.favs = stored;
 }
 function saveFavs() {
   try {
@@ -841,7 +850,7 @@ function saveFavs() {
 function initialSharedFavs() {
   const raw = new URLSearchParams(location.search).get("fav");
   if (!raw) return null;
-  const items = raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= 120).slice(0, SHARED_FAV_MAX);
+  const items = raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= 120).slice(0, FAV_MAX);
   return items.length ? new Set(items) : null;
 }
 function clearSharedFavUrl() {
@@ -1242,7 +1251,7 @@ function placeBlock(r, name, cheapest, withServings = true) {   // one place a b
 function heartIcon(saved) {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
-  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: 18, height: 18,
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: 16, height: 16,
     fill: saved ? "currentColor" : "none", stroke: "currentColor",
     "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) {
     svg.setAttribute(k, v);
@@ -1252,18 +1261,32 @@ function heartIcon(saved) {
   svg.append(path);
   return svg;
 }
+function restoreFavFocus(key, prevIndex) {
+  const buttons = [...$("rows").querySelectorAll(".fav-btn")];
+  const same = buttons.find((b) => b.dataset.favKey === key);
+  if (same) { same.focus({ preventScroll: true }); return; }
+  if (buttons.length) {
+    buttons[Math.min(Math.max(prevIndex, 0), buttons.length - 1)].focus({ preventScroll: true });
+    return;
+  }
+  $("fav-toggle").focus({ preventScroll: true });
+}
 function favButton(g) {
   const saved = ui.favs.has(g.group_key);
   const label = saved ? t("fav.remove", { name: g.name }) : t("fav.add", { name: g.name });
-  const button = el("button", { type: "button", class: "fav-btn", "aria-pressed": String(saved),
-    "aria-label": label, title: label }, heartIcon(saved));
+  const button = el("button", { type: "button", class: "fav-btn", "data-fav-key": g.group_key,
+    "aria-pressed": String(saved), "aria-label": label, title: label }, heartIcon(saved));
   button.addEventListener("click", () => {
+    const hadFocus = document.activeElement === button;
+    const prevIndex = hadFocus ? [...$("rows").querySelectorAll(".fav-btn")].indexOf(button) : -1;
+    syncFavsFromStorage();
     if (ui.favs.has(g.group_key)) ui.favs.delete(g.group_key);
     else if (ui.favs.size < FAV_MAX) ui.favs.add(g.group_key);
     saveFavs();
-    ui.favCopied = false;
+    ui.favShareStatus = null;
     renderFavBar();
     render();
+    if (hadFocus) restoreFavFocus(g.group_key, prevIndex);
   });
   return button;
 }
@@ -1274,7 +1297,7 @@ function table(groups) {
   const head = el("tr", null, ...heads.map((h) => el("th", { scope: "col", class: columnClass[h] }, t(h))));
   const body = groups.map((g) => el("tr", null,
     el("td", null, el("div", { class: "beer-cell" }, thumbNode(g.beer_logo),
-      el("div", null, el("div", { class: "beer-title" }, nameNode(g), favButton(g)),
+      el("div", null, el("span", { class: "beer-title" }, nameNode(g), favButton(g)),
         smallNode(dot([g.brewery, countryText(g)]))))),
     el("td", null, styleNode(g)),
     el("td", { class: "num" }, abvText(g)),
@@ -1290,29 +1313,54 @@ function cardNode(g) {   // the same anatomy for every beer: header, meta line, 
   return el("li", { class: "card" },
     el("div", { class: "card-head" },
       thumbNode(g.beer_logo),
-      el("div", { class: "card-name" }, nameNode(g), favButton(g)),
+      el("div", { class: "card-name" }, el("span", { class: "beer-title" }, nameNode(g), favButton(g))),
       flags.length || rating ? el("div", { class: "rate-slot" }, ...flags, rating) : null),
     metaNode([g.brewery, styleNode(g), abvText(g), ibuText(g), countryText(g)]),
     el("div", { class: "place-blocks" }, ...g.rows.map((r) => placeBlock(r, g.name, g.cheapest))),
     since ? el("div", { class: "card-foot" }, t("appeared", { date: since })) : null);
 }
 const cards = (groups) => el("ul", { class: "cards" }, ...groups.map(cardNode));
+function legacyCopyText(text) {
+  let area = null;
+  try {
+    area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    area.style.pointerEvents = "none";
+    document.body.append(area);
+    area.select();
+    return Boolean(document.execCommand && document.execCommand("copy"));
+  } catch (err) {
+    return false;
+  } finally {
+    if (area) area.remove();
+  }
+}
 function shareFavs(keys) {
   const url = new URL(location.href);
   url.search = "";
   url.searchParams.set("lang", ui.lang);
-  url.searchParams.set("fav", keys.slice(0, SHARED_FAV_MAX).join(","));
+  url.searchParams.set("fav", keys.slice(0, FAV_MAX).join(","));
   const text = url.toString();
-  const markCopied = () => {
+  const setStatus = (status) => {
+    const keepFocus = document.activeElement && document.activeElement.dataset.favAction === "share";
     clearTimeout(ui.favCopyTimer);
-    ui.favCopied = true;
+    ui.favShareStatus = status;
     renderFavBar();
-    ui.favCopyTimer = setTimeout(() => { ui.favCopied = false; renderFavBar(); }, 2500);
+    if (keepFocus) $("fav-bar").querySelector('[data-fav-action="share"]')?.focus({ preventScroll: true });
+    ui.favCopyTimer = setTimeout(() => {
+      const stillFocused = document.activeElement && document.activeElement.dataset.favAction === "share";
+      ui.favShareStatus = null;
+      renderFavBar();
+      if (stillFocused) $("fav-bar").querySelector('[data-fav-action="share"]')?.focus({ preventScroll: true });
+    }, 2500);
   };
-  const fallback = () => { history.replaceState(null, "", url); markCopied(); };
+  const fallback = () => setStatus(legacyCopyText(text) ? "copied" : "failed");
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(markCopied, fallback);
+      navigator.clipboard.writeText(text).then(() => setStatus("copied"), fallback);
     } else {
       fallback();
     }
@@ -1343,6 +1391,7 @@ function renderFavBar() {
     titleText = t("fav.shared.banner", { count: ui.sharedFavs.size });
     const saveBtn = el("button", { type: "button", class: "fav-action fav-action-accent" }, t("fav.shared.save"));
     saveBtn.addEventListener("click", () => {
+      syncFavsFromStorage();
       for (const k of ui.sharedFavs) {
         if (ui.favs.size >= FAV_MAX) break;
         ui.favs.add(k);
@@ -1355,6 +1404,7 @@ function renderFavBar() {
     });
     const closeBtn = el("button", { type: "button", class: "fav-action" }, t("fav.shared.close"));
     closeBtn.addEventListener("click", () => {
+      syncFavsFromStorage();
       ui.sharedFavs = null;
       clearSharedFavUrl();
       if (!ui.favs.size) ui.onlyFavs = false;
@@ -1363,17 +1413,24 @@ function renderFavBar() {
     });
     actions.push(saveBtn, closeBtn);
   } else if (ui.favs.size > 0) {
-    const shareKeys = avail.length ? avail.map((g) => g.group_key) : [...ui.favs];
-    const shareBtn = el("button", { type: "button", class: "fav-action" }, ui.favCopied ? t("fav.copied") : t("fav.share"));
-    shareBtn.addEventListener("click", () => shareFavs(shareKeys));
+    const shareLabel = ui.favShareStatus === "copied" ? t("fav.copied")
+      : ui.favShareStatus === "failed" ? t("fav.copy_failed") : t("fav.share");
+    const shareBtn = el("button", { type: "button", class: "fav-action", "data-fav-action": "share" }, shareLabel);
+    shareBtn.addEventListener("click", () => {
+      syncFavsFromStorage();
+      if (!ui.favs.size) { renderFavBar(); render(); return; }
+      shareFavs([...ui.favs]);
+    });
     const clearBtn = el("button", { type: "button", class: "fav-action" }, t("fav.clear"));
     clearBtn.addEventListener("click", () => {
-      ui.favs.clear();
+      const hadFocus = document.activeElement === clearBtn;
+      ui.favs = new Set();
       saveFavs();
       ui.onlyFavs = false;
-      ui.favCopied = false;
+      ui.favShareStatus = null;
       renderFavBar();
       render();
+      if (hadFocus) $("fav-toggle").focus({ preventScroll: true });
     });
     actions.push(shareBtn, clearBtn);
   }
@@ -1389,13 +1446,17 @@ function renderFavBar() {
     const ranked = [...byPlace.entries()].sort((a, b) => b[1] - a[1]
       || String(placeObj(a[0]).name).localeCompare(String(placeObj(b[0]).name), "ru"));
     const chips = ranked.map(([pid, n]) => {
-      const button = el("button", { type: "button", class: "chip filter-chip", "aria-pressed": String(ui.place === pid) },
-        dot([placeObj(pid).name, String(n)]));
+      const button = el("button", { type: "button", class: "chip filter-chip", "data-fav-place": pid,
+        "aria-pressed": String(ui.place === pid) }, dot([placeObj(pid).name, String(n)]));
       button.addEventListener("click", () => {
+        const hadFocus = document.activeElement === button;
         ui.place = ui.place === pid ? null : pid;
         renderPlaces();
         renderFavBar();
         render();
+        if (hadFocus) {
+          [...$("fav-bar").querySelectorAll("[data-fav-place]")].find((b) => b.dataset.favPlace === pid)?.focus({ preventScroll: true });
+        }
       });
       return button;
     });
@@ -1669,9 +1730,16 @@ $("sort").addEventListener("change", render);
 $("only-new").addEventListener("change", render);
 $("fav-toggle").addEventListener("click", () => {
   ui.onlyFavs = !ui.onlyFavs;
-  ui.favCopied = false;
+  ui.favShareStatus = null;
   renderFavBar();
   render();
+});
+window.addEventListener("storage", (e) => {
+  if (!e.key || e.key === favKey()) {
+    syncFavsFromStorage();
+    renderFavBar();
+    render();
+  }
 });
 $("filters-toggle").addEventListener("click", () => { ui.filtersOpen = !ui.filtersOpen; renderFilters(); });
 $("filters-reset").addEventListener("click", () => {
