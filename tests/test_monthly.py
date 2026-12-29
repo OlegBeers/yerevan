@@ -223,4 +223,3 @@ def test_build_yearly_summarizes_places_best_beers_and_scene_highlights():
     assert "Пивные итоги 2025 года" in text_2025
     assert "во вкладке «2025»" in text_2025
     assert "2026" not in text_2025
-

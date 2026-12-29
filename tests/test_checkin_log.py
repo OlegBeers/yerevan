@@ -107,4 +107,3 @@ def test_record_checkins_with_tz_retains_full_review_year_through_january_then_p
     feb_start = datetime(2027, 2, 1, 10, 0, tzinfo=timezone.utc)
     kept_in_feb = record_checkins([early_2026, late_2026], [], ARMENIA, set(), feb_start, tz=tz)
     assert [e.id for e in kept_in_feb] == [2]
-

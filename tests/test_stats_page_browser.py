@@ -341,6 +341,3 @@ def test_year_personal_card_wraps_long_taste_chips_at_320px_and_protects_async_s
     assert text(page, "[data-share-card]") == "Поделиться карточкой"
     assert page.evaluate("document.activeElement === document.querySelector('.my-year-card a')")
     assert problems == []
-
-
-
