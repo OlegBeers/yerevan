@@ -84,7 +84,15 @@
   .lang button.is-mid { border-radius: 0; margin-left: -1px; }
   .lang button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .lang button[aria-pressed="true"], .lang button:focus-visible { z-index: 1; }
-  .sub { margin: var(--s2) 0 var(--s4); color: var(--muted); }
+  .sub { margin: var(--s2) 0 var(--s3); color: var(--muted); }
+  .cities { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s4); }
+  .cities a {
+    display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 var(--s3);
+    border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+    color: var(--muted); font-size: .85rem; font-weight: 700; text-decoration: none;
+  }
+  .cities a:hover { border-color: var(--accent); color: var(--text); text-decoration: none; }
+  .cities a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .tabs { display: flex; gap: var(--s2); margin-bottom: var(--s4); }
   .tab {
     flex: 1 1 0; max-width: 220px; font: inherit; font-weight: 700; cursor: pointer;
@@ -113,12 +121,39 @@
   .sort, .toggle { display: inline-flex; gap: var(--s2); align-items: center; }
   .toggle { cursor: pointer; min-height: var(--hit); }
   .toggle input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-  #filters-toggle {
+  #filters-toggle, #fav-toggle {
     display: inline-flex; align-items: center; gap: var(--s1); font: inherit; font-weight: 700; cursor: pointer;
     min-height: var(--hit); padding: var(--s2) var(--s3); border: 1px solid var(--border); border-radius: var(--radius);
     background: var(--surface); color: var(--text);
   }
   #filters-toggle[aria-expanded="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  #fav-toggle[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--surface-2); }
+  #fav-toggle .ico { margin-right: 0; }
+  .fav-bar {
+    display: flex; flex-direction: column; gap: var(--s2); margin-bottom: var(--s4); padding: var(--s3);
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2);
+  }
+  .fav-bar-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+  .fav-bar-title { font-size: .85rem; font-weight: 700; color: var(--text); }
+  .fav-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .fav-action {
+    min-height: var(--hit); padding: var(--s1) var(--s3); border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
+  }
+  .fav-action:hover { border-color: var(--accent); }
+  .fav-action-accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .fav-where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+  .fav-where-label { font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .beer-title { display: inline; }
+  .fav-btn {
+    position: relative; z-index: 2;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; padding: 0; margin-left: var(--s1); vertical-align: middle;
+    border: 0; border-radius: 999px; background: transparent;
+    color: var(--muted); font: inherit; line-height: 1; cursor: pointer;
+  }
+  .fav-btn::after { content: ""; position: absolute; inset: -13px; }
+  .fav-btn:hover, .fav-btn[aria-pressed="true"] { color: var(--accent); }
   .filters-badge {
     display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
     border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .7rem; font-weight: 700;
@@ -251,6 +286,10 @@
         </div>
       </div>
       <p class="sub"><span data-i18n="sub">Крафтовое пиво в барах и магазинах Еревана</span> · <span id="updated" data-i18n="updated.loading">загружаем…</span></p>
+      <nav class="cities" id="city-switch" aria-label="Города" data-i18n-aria-label="cities.label">
+        <a href="https://olegbeers.github.io/yerevan/" data-city-link="yerevan" aria-current="page" data-i18n="city.yerevan">Ереван</a>
+        <a href="https://olegbeers.github.io/valencia/" data-city-link="valencia" data-i18n="city.valencia">Валенсия</a>
+      </nav>
     </header>
     <div class="tabs" role="group" aria-label="Раздел" data-i18n-aria-label="tabs.label">
       <button type="button" class="tab" id="tab-all" data-section="all" aria-pressed="true"><span class="ico" aria-hidden="true">🔎</span><span data-i18n="tab.all">Всё пиво</span></button>
@@ -272,6 +311,7 @@
       </span>
       <button type="button" id="filters-toggle" aria-expanded="false" aria-controls="filters-panel"><span data-i18n="filters.button">Фильтры</span><span id="filters-badge" class="filters-badge" hidden>0</span></button>
       <label class="toggle"><input type="checkbox" id="only-new"><span class="ico" aria-hidden="true">🆕</span><span data-i18n="only.new">только новинки за 7 дней</span></label>
+      <button type="button" id="fav-toggle" aria-pressed="false"><span class="ico" aria-hidden="true">♥</span><span data-i18n="fav.button">Избранное</span><span id="fav-badge" class="filters-badge" hidden>0</span></button>
     </div>
     <div id="filters-panel" class="filters-panel" hidden>
       <div class="filter-group">
@@ -295,6 +335,7 @@
       <button type="button" id="filters-reset" class="filters-reset" data-i18n="filters.reset">Сбросить</button>
       <div id="active-filters" class="chips"></div>
     </div>
+    <div id="fav-bar" class="fav-bar" hidden></div>
     <div id="places" class="places" role="group" aria-label="Места" data-i18n-aria-label="places.label"></div>
     <p id="count" class="count" aria-live="polite"></p>
     <div id="rows"></div>
@@ -458,6 +499,22 @@ const I18N = {
     "serving.Can": "банка",
     "serving.Taster": "дегустационный",
     "serving.Cask": "из бочки",
+    "cities.label": "Города",
+    "city.yerevan": "Ереван",
+    "city.valencia": "Валенсия",
+    "fav.button": "Избранное",
+    "fav.add": "Добавить в избранное: {name}",
+    "fav.remove": "Убрать из избранного: {name}",
+    "fav.where": "Куда пойти:",
+    "fav.share": "Поделиться",
+    "fav.copied": "Ссылка скопирована",
+    "fav.copy_failed": "Не удалось скопировать ссылку",
+    "fav.clear": "Очистить",
+    "fav.shared.banner": "Открыт чужой список ({count})",
+    "fav.shared.save": "Сохранить себе",
+    "fav.shared.close": "К своему списку",
+    "fav.empty": "В избранном пока пусто. Нажмите ♡ рядом с нужным пивом.",
+    "fav.empty.filtered": "Избранные сорта не подходят под выбранные фильтры или сейчас отсутствуют.",
   },
   en: {
     // the static markup
@@ -578,6 +635,22 @@ const I18N = {
     "serving.Can": "can",
     "serving.Taster": "taster",
     "serving.Cask": "cask",
+    "cities.label": "Cities",
+    "city.yerevan": "Yerevan",
+    "city.valencia": "Valencia",
+    "fav.button": "Saved",
+    "fav.add": "Save {name}",
+    "fav.remove": "Remove {name} from saved",
+    "fav.where": "Where to go:",
+    "fav.share": "Share",
+    "fav.copied": "Link copied",
+    "fav.copy_failed": "Could not copy link",
+    "fav.clear": "Clear",
+    "fav.shared.banner": "Viewing a shared list ({count})",
+    "fav.shared.save": "Save to mine",
+    "fav.shared.close": "Back to mine",
+    "fav.empty": "No saved beers yet. Tap ♡ next to any beer.",
+    "fav.empty.filtered": "No saved beers match the current filters or availability.",
   },
   es: {
     // the static markup
@@ -698,6 +771,22 @@ const I18N = {
     "serving.Can": "lata",
     "serving.Taster": "cata",
     "serving.Cask": "cask",
+    "cities.label": "Ciudades",
+    "city.yerevan": "Ereván",
+    "city.valencia": "Valencia",
+    "fav.button": "Favoritas",
+    "fav.add": "Guardar {name}",
+    "fav.remove": "Quitar {name} de favoritas",
+    "fav.where": "Dónde ir:",
+    "fav.share": "Compartir",
+    "fav.copied": "Enlace copiado",
+    "fav.copy_failed": "No se pudo copiar el enlace",
+    "fav.clear": "Limpiar",
+    "fav.shared.banner": "Viendo una lista compartida ({count})",
+    "fav.shared.save": "Guardar en mi lista",
+    "fav.shared.close": "Volver a mi lista",
+    "fav.empty": "Aún no hay favoritas. Pulsa ♡ junto a una cerveza.",
+    "fav.empty.filtered": "Ninguna favorita coincide con los filtros o la disponibilidad actual.",
   },
 };
 const LANGS = Object.keys(I18N);
@@ -717,6 +806,11 @@ const SERVE_FACET = {
   Draft: "draft", Taster: "draft", Cask: "draft", Bottle: "bottle", Can: "can",
 };
 const SERVE_OPTIONS = ["draft", "bottle", "can"];
+const CITIES = {
+  yerevan: { url: "https://olegbeers.github.io/yerevan/", langs: ["ru", "en"] },
+  valencia: { url: "https://olegbeers.github.io/valencia/", langs: ["ru", "en", "es"] },
+};
+const FAV_MAX = 1000;
 const RATING_OPTIONS = ["3.5", "3.75", "4.0"];
 const FILTER_STYLE_MAX = 12;   // the style facet shows this many chips before a "more" chip expands the rest
 const wide = window.matchMedia("(min-width: 700px)");
@@ -724,10 +818,61 @@ const ui = {
   data: null, places: new Map(), section: "all", place: null, lang: "ru", failed: false,
   filters: { rating: null, serve: new Set(), style: new Set(), country: new Set() },
   filtersOpen: false, styleExpanded: false,
+  favs: new Set(), sharedFavs: null, onlyFavs: false, favShareStatus: null, favCopyTimer: null, favWriteFailed: false,
 };
 const $ = (id) => document.getElementById(id);
 
 const initialCity = JSON.parse(document.body.dataset.city || "null");
+const currentCityId = () => ui.data?.city?.id || initialCity?.id || "yerevan";
+const favKey = () => `${currentCityId()}.favs`;
+const activeFavs = () => ui.sharedFavs || ui.favs;
+function readStoredFavs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(favKey()) || "[]");
+    if (!Array.isArray(raw)) return new Set();
+    return new Set(raw.filter((x) => typeof x === "string" && x.length > 0 && x.length <= 120).slice(0, FAV_MAX));
+  } catch (err) {
+    return null;
+  }
+}
+function loadFavs() {
+  return readStoredFavs() || new Set();
+}
+function syncFavsFromStorage() {
+  if (ui.favWriteFailed) return;
+  const stored = readStoredFavs();
+  if (stored) ui.favs = stored;
+}
+function saveFavs() {
+  try {
+    localStorage.setItem(favKey(), JSON.stringify([...ui.favs].slice(0, FAV_MAX)));
+    ui.favWriteFailed = false;
+  } catch (err) {
+    ui.favWriteFailed = true;
+  }
+}
+function initialSharedFavs() {
+  const raw = new URLSearchParams(location.search).get("fav");
+  if (!raw) return null;
+  const items = raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0 && s.length <= 120).slice(0, FAV_MAX);
+  return items.length ? new Set(items) : null;
+}
+function clearSharedFavUrl() {
+  const url = new URL(location.href);
+  if (url.searchParams.has("fav")) { url.searchParams.delete("fav"); history.replaceState(null, "", url); }
+}
+function renderCitySwitch() {
+  const active = currentCityId();
+  for (const link of document.querySelectorAll("[data-city-link]")) {
+    const id = link.dataset.cityLink;
+    const city = CITIES[id];
+    if (!city) continue;
+    const lang = city.langs.includes(ui.lang) ? ui.lang : "en";
+    link.href = `${city.url}?lang=${lang}`;
+    if (id === active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
 const t = (key, vars) => {   // the text under `key` in the current language, with {name} taken from vars
   const city = ui.data?.city || initialCity;
   const over = city?.i18n?.[ui.lang];
@@ -790,6 +935,7 @@ function applyLang() {   // the static markup: <html lang>, the texts and attrib
     for (const node of document.querySelectorAll(`[data-i18n-${attr}]`)) node.setAttribute(attr, t(node.getAttribute(`data-i18n-${attr}`)));
   }
   for (const b of document.querySelectorAll(".lang button")) b.setAttribute("aria-pressed", String(b.dataset.lang === ui.lang));
+  renderCitySwitch();
 }
 function showLoadError() {
   $("updated").textContent = t("updated.none");
@@ -800,7 +946,7 @@ function setLang(lang) {   // repaint in place: the filters, the sort and the op
   saveLang(lang);
   applyLang();
   if (ui.failed) showLoadError();
-  if (ui.data) { renderHeader(); renderPlaces(); render(); renderVenues(); renderFilters(); }
+  if (ui.data) { renderHeader(); renderPlaces(); renderFavBar(); render(); renderVenues(); renderFilters(); }
   const url = new URL(location.href);   // a shared ?lang= link follows the switch, so a reload keeps the choice
   if (url.searchParams.has("lang")) { url.searchParams.set("lang", lang); history.replaceState(null, "", url); }
 }
@@ -1010,7 +1156,9 @@ function groupBeers(rows) {   // one beer can be on the menu at several places; 
     const offers = shopOffers(group);
     // v1.2 beer identity: prefer the bar's own Untappd sighting over a matched shop row's cached copy
     const r0 = group.find((r) => r.beer_key && r.beer_key.startsWith("u:")) || group[0];
+    const key = r0.group_key || r0.beer_key || `n:${(r0.brewery || "").toLowerCase()}|${(r0.name || "").toLowerCase()}`;
     return {
+      group_key: key,
       rows: group,
       name: r0.name, brewery: r0.brewery, style: r0.style, style_inferred: r0.style_inferred, style_group: r0.style_group,
       ibu: r0.ibu, url: r0.url,
@@ -1042,10 +1190,13 @@ function tabGroups() {   // every beer of the open tab, before any filter -- wha
 function matchesRating(g) {   // the group's own best rating, same value its rating chip shows
   return ui.filters.rating == null || (g.rating != null && g.rating >= Number(ui.filters.rating));
 }
+function matchesFav(g) {
+  return !ui.onlyFavs || activeFavs().has(g.group_key);
+}
 function visibleGroups() {
   const sort = $("sort").value, key = sort === "since" ? "since_at" : sort;   // newest first down to the minute
   const order = sort === "litre" ? cmpAsc : cmpDesc;   // the cheapest litre first, the rest highest first
-  return groupBeers(filteredRows()).filter(matchesRating)
+  return groupBeers(filteredRows()).filter(matchesRating).filter(matchesFav)
     .sort((a, b) => order(a[key], b[key]) || cmpDesc(a.since_at, b.since_at)
       || String(a.name).localeCompare(String(b.name), "ru"));
 }
@@ -1101,6 +1252,48 @@ function placeBlock(r, name, cheapest, withServings = true) {   // one place a b
     chipsNode([...(withServings ? servingChips(r, cheapest) : []), seenNote(r)].filter(Boolean)),
     shopNameLine(r, name));
 }
+function heartIcon(saved) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: 16, height: 16,
+    fill: saved ? "currentColor" : "none", stroke: "currentColor",
+    "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) {
+    svg.setAttribute(k, v);
+  }
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z");
+  svg.append(path);
+  return svg;
+}
+function restoreFavFocus(key, prevIndex) {
+  const buttons = [...$("rows").querySelectorAll(".fav-btn")];
+  const same = buttons.find((b) => b.dataset.favKey === key);
+  if (same) { same.focus({ preventScroll: true }); return; }
+  if (buttons.length) {
+    buttons[Math.min(Math.max(prevIndex, 0), buttons.length - 1)].focus({ preventScroll: true });
+    return;
+  }
+  $("fav-toggle").focus({ preventScroll: true });
+}
+function favButton(g) {
+  const saved = ui.favs.has(g.group_key);
+  const label = saved ? t("fav.remove", { name: g.name }) : t("fav.add", { name: g.name });
+  const button = el("button", { type: "button", class: "fav-btn", "data-fav-key": g.group_key,
+    "aria-pressed": String(saved), "aria-label": label, title: label }, heartIcon(saved));
+  button.addEventListener("click", () => {
+    const hadFocus = document.activeElement === button;
+    const prevIndex = hadFocus ? [...$("rows").querySelectorAll(".fav-btn")].indexOf(button) : -1;
+    syncFavsFromStorage();
+    if (ui.favs.has(g.group_key)) ui.favs.delete(g.group_key);
+    else if (ui.favs.size < FAV_MAX) ui.favs.add(g.group_key);
+    saveFavs();
+    ui.favShareStatus = null;
+    renderFavBar();
+    render();
+    if (hadFocus) restoreFavFocus(g.group_key, prevIndex);
+  });
+  return button;
+}
 function table(groups) {
   const heads = ["th.beer", "th.style", "th.abv", "th.ibu", "th.rating", "th.price", "th.where", "th.since"];
   const columnClass = { "th.abv": "num", "th.ibu": "num", "th.rating": "num", "th.price": "num",   // numbers on the right;
@@ -1108,7 +1301,8 @@ function table(groups) {
   const head = el("tr", null, ...heads.map((h) => el("th", { scope: "col", class: columnClass[h] }, t(h))));
   const body = groups.map((g) => el("tr", null,
     el("td", null, el("div", { class: "beer-cell" }, thumbNode(g.beer_logo),
-      el("div", null, nameNode(g), smallNode(dot([g.brewery, countryText(g)]))))),
+      el("div", null, el("span", { class: "beer-title" }, nameNode(g), favButton(g)),
+        smallNode(dot([g.brewery, countryText(g)]))))),
     el("td", null, styleNode(g)),
     el("td", { class: "num" }, abvText(g)),
     el("td", { class: "num" }, g.ibu ?? ""),
@@ -1123,20 +1317,177 @@ function cardNode(g) {   // the same anatomy for every beer: header, meta line, 
   return el("li", { class: "card" },
     el("div", { class: "card-head" },
       thumbNode(g.beer_logo),
-      el("div", { class: "card-name" }, nameNode(g)),
+      el("div", { class: "card-name" }, el("span", { class: "beer-title" }, nameNode(g), favButton(g))),
       flags.length || rating ? el("div", { class: "rate-slot" }, ...flags, rating) : null),
     metaNode([g.brewery, styleNode(g), abvText(g), ibuText(g), countryText(g)]),
     el("div", { class: "place-blocks" }, ...g.rows.map((r) => placeBlock(r, g.name, g.cheapest))),
     since ? el("div", { class: "card-foot" }, t("appeared", { date: since })) : null);
 }
 const cards = (groups) => el("ul", { class: "cards" }, ...groups.map(cardNode));
+function legacyCopyText(text) {
+  const prevFocus = document.activeElement;
+  let area = null;
+  try {
+    area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    area.style.pointerEvents = "none";
+    document.body.append(area);
+    area.select();
+    return Boolean(document.execCommand && document.execCommand("copy"));
+  } catch (err) {
+    return false;
+  } finally {
+    if (area) area.remove();
+    if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === "function") {
+      prevFocus.focus({ preventScroll: true });
+    }
+  }
+}
+function shareFavs(keys) {
+  const url = new URL(location.href);
+  url.search = "";
+  url.searchParams.set("lang", ui.lang);
+  url.searchParams.set("fav", keys.slice(0, FAV_MAX).join(","));
+  const text = url.toString();
+  const setStatus = (status) => {
+    clearTimeout(ui.favCopyTimer);
+    ui.favShareStatus = status;
+    renderFavBar();
+    ui.favCopyTimer = setTimeout(() => {
+      ui.favShareStatus = null;
+      renderFavBar();
+    }, 2500);
+  };
+  const fallback = () => setStatus(legacyCopyText(text) ? "copied" : "failed");
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => setStatus("copied"), fallback);
+    } else {
+      fallback();
+    }
+  } catch (err) {
+    fallback();
+  }
+}
+function renderFavBar() {
+  const toggle = $("fav-toggle");
+  const badge = $("fav-badge");
+  const bar = $("fav-bar");
+  const activeEl = document.activeElement;
+  const hadBarFocus = Boolean(activeEl && bar.contains(activeEl));
+  const prevAction = hadBarFocus ? activeEl.dataset.favAction || null : null;
+  const prevPlace = hadBarFocus ? activeEl.dataset.favPlace || null : null;
+  toggle.setAttribute("aria-pressed", String(ui.onlyFavs));
+  if (!ui.data) {
+    badge.hidden = true;
+    bar.hidden = true;
+    return;
+  }
+  const active = activeFavs();
+  const avail = tabGroups().filter((g) => active.has(g.group_key));
+  badge.hidden = !avail.length;
+  badge.textContent = String(avail.length);
+  const isVenues = ui.section === "venues";
+  bar.hidden = !ui.onlyFavs || isVenues;
+  if (bar.hidden) {
+    if (hadBarFocus) toggle.focus({ preventScroll: true });
+    return;
+  }
+  const actions = [];
+  let titleText = t("fav.button");
+  if (ui.sharedFavs) {
+    titleText = t("fav.shared.banner", { count: ui.sharedFavs.size });
+    const saveBtn = el("button", { type: "button", class: "fav-action fav-action-accent", "data-fav-action": "save" },
+      t("fav.shared.save"));
+    saveBtn.addEventListener("click", () => {
+      syncFavsFromStorage();
+      for (const k of ui.sharedFavs) {
+        if (ui.favs.size >= FAV_MAX) break;
+        ui.favs.add(k);
+      }
+      saveFavs();
+      ui.sharedFavs = null;
+      clearSharedFavUrl();
+      renderFavBar();
+      render();
+    });
+    const closeBtn = el("button", { type: "button", class: "fav-action", "data-fav-action": "close" },
+      t("fav.shared.close"));
+    closeBtn.addEventListener("click", () => {
+      syncFavsFromStorage();
+      ui.sharedFavs = null;
+      clearSharedFavUrl();
+      if (!ui.favs.size) ui.onlyFavs = false;
+      renderFavBar();
+      render();
+    });
+    actions.push(saveBtn, closeBtn);
+  } else if (ui.favs.size > 0) {
+    const shareLabel = ui.favShareStatus === "copied" ? t("fav.copied")
+      : ui.favShareStatus === "failed" ? t("fav.copy_failed") : t("fav.share");
+    const shareBtn = el("button", { type: "button", class: "fav-action", "data-fav-action": "share" }, shareLabel);
+    shareBtn.addEventListener("click", () => {
+      syncFavsFromStorage();
+      if (!ui.favs.size) { renderFavBar(); render(); return; }
+      shareFavs([...ui.favs]);
+    });
+    const clearBtn = el("button", { type: "button", class: "fav-action", "data-fav-action": "clear" }, t("fav.clear"));
+    clearBtn.addEventListener("click", () => {
+      ui.favs = new Set();
+      saveFavs();
+      ui.onlyFavs = false;
+      ui.favShareStatus = null;
+      renderFavBar();
+      render();
+    });
+    actions.push(shareBtn, clearBtn);
+  }
+  const kids = [el("div", { class: "fav-bar-head" },
+    el("span", { class: "fav-bar-title" }, titleText),
+    actions.length ? el("div", { class: "fav-actions" }, ...actions) : null)];
+  if (avail.length) {
+    const byPlace = new Map();
+    for (const g of avail) {
+      const seen = new Set(g.rows.map((r) => r.place_id));
+      for (const pid of seen) byPlace.set(pid, (byPlace.get(pid) || 0) + 1);
+    }
+    const ranked = [...byPlace.entries()].sort((a, b) => b[1] - a[1]
+      || String(placeObj(a[0]).name).localeCompare(String(placeObj(b[0]).name), "ru"));
+    const chips = ranked.map(([pid, n]) => {
+      const button = el("button", { type: "button", class: "chip filter-chip", "data-fav-place": pid,
+        "aria-pressed": String(ui.place === pid) }, dot([placeObj(pid).name, String(n)]));
+      button.addEventListener("click", () => {
+        ui.place = ui.place === pid ? null : pid;
+        renderPlaces();
+        renderFavBar();
+        render();
+      });
+      return button;
+    });
+    kids.push(el("div", { class: "fav-where" }, el("span", { class: "fav-where-label" }, t("fav.where")), ...chips));
+  }
+  bar.replaceChildren(...kids);
+  if (hadBarFocus) {
+    const target = (prevPlace && [...bar.querySelectorAll("[data-fav-place]")].find((b) => b.dataset.favPlace === prevPlace))
+      || (prevAction && bar.querySelector(`[data-fav-action="${prevAction}"]`))
+      || bar.querySelector(".fav-action")
+      || toggle;
+    target.focus({ preventScroll: true });
+  }
+}
 function render() {
   if (!ui.data) return;
   const groups = visibleGroups();
   const total = tabGroups().length;
   $("count").textContent = groups.length === total ? t("count.all", { total }) : t("count.some", { shown: groups.length, total });
   if (!groups.length) {
-    $("rows").replaceChildren(el("p", { class: "empty" }, total ? t("empty.filtered") : t("empty.none")));
+    const emptyText = ui.onlyFavs
+      ? (activeFavs().size === 0 ? t("fav.empty") : t("fav.empty.filtered"))
+      : (total ? t("empty.filtered") : t("empty.none"));
+    $("rows").replaceChildren(el("p", { class: "empty" }, emptyText));
     return;
   }
   $("rows").replaceChildren(wide.matches ? table(groups) : cards(groups));
@@ -1248,6 +1599,7 @@ function renderPlaces() {
     button.addEventListener("click", () => {
       ui.place = ui.place === id ? null : id;
       renderPlaces();
+      renderFavBar();
       render();
     });
     return button;
@@ -1310,6 +1662,7 @@ function setSection(section) {
   $("rows").hidden = isVenues;
   $("venues-section").hidden = !isVenues;
   renderFilters();
+  renderFavBar();
   if (isVenues) renderVenues();
   else { renderPlaces(); render(); }
 }
@@ -1324,6 +1677,8 @@ function applyCity() {
       });
     }
     ui.lang = initialLang();
+    ui.favWriteFailed = false;
+    ui.favs = loadFavs();
   }
   $("legend-shop").hidden = !ui.data.places.some((p) => p.section === "shops");
   const hasShops = ui.data.places.some((p) => p.section === "shops");
@@ -1375,7 +1730,11 @@ async function load() {
 
 ui.lang = initialLang();
 ui.filters = initialFilters();
+ui.favs = loadFavs();
+ui.sharedFavs = initialSharedFavs();
+if (ui.sharedFavs) ui.onlyFavs = true;
 applyLang();
+renderFavBar();
 for (const b of document.querySelectorAll(".lang button")) b.addEventListener("click", () => setLang(b.dataset.lang));
 for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => setSection(b.dataset.section));
 const toTop = $("to-top");
@@ -1384,6 +1743,20 @@ toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smoot
 $("search").addEventListener("input", render);
 $("sort").addEventListener("change", render);
 $("only-new").addEventListener("change", render);
+$("fav-toggle").addEventListener("click", () => {
+  ui.onlyFavs = !ui.onlyFavs;
+  ui.favShareStatus = null;
+  renderFavBar();
+  render();
+});
+window.addEventListener("storage", (e) => {
+  if (!e.key || e.key === favKey()) {
+    ui.favWriteFailed = false;
+    syncFavsFromStorage();
+    renderFavBar();
+    render();
+  }
+});
 $("filters-toggle").addEventListener("click", () => { ui.filtersOpen = !ui.filtersOpen; renderFilters(); });
 $("filters-reset").addEventListener("click", () => {
   ui.filters = { rating: null, serve: new Set(), style: new Set(), country: new Set() };

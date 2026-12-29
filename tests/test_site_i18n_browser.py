@@ -1040,3 +1040,158 @@ def test_delivery_never_uses_a_taproom_menu_date(open_page):
     assert "доставка buy.am" in text(page, "#rows")
     assert "27.11.2026" not in text(page, "#rows")
     assert problems == []
+
+
+def fav_data():
+    data = make_data(rows=[])
+    now = datetime.now(timezone.utc)
+    def r(place_id, section, name, key, hours):
+        return {"place_id": place_id, "section": section, "beer_key": key, "group_key": key,
+                "name": name, "brewery": "Brew", "style": "IPA", "style_group": "IPA",
+                "abv": 6.0, "ibu": 40, "rating": 3.8, "price_amd": None, "volume_ml": None,
+                "container": "draft", "serving": None, "url": None, "beer_logo": None,
+                "shop_name": None, "shop_brewery": None, "match_via": None, "match_weak": False,
+                "shop_url": None, "country": "Spain", "servings": None, "style_inferred": False,
+                "badge": "menu", "source": "untappd_menu",
+                "since": "2026-09-20", "since_at": (now - timedelta(hours=hours)).isoformat(timespec="seconds"),
+                "seen_days_ago": None, "new": False, "star": False, "by": None}
+    data["rows"] = [
+        r("gargoyle", "bars", "Alpha IPA", "u:101", 10),
+        r("beatles", "bars", "Alpha IPA", "u:101", 12),
+        r("beatles", "bars", "Beta Stout", "u:102", 14),
+        r("dors", "bars", "Gamma Sour", "u:103", 16),
+    ]
+    return data
+
+
+def test_favorites_save_filter_and_rank_where_to_go(open_page):
+    page, problems = open_page(fav_data(), width=375, query="?lang=ru")
+    page.locator('.fav-btn[aria-label*="Alpha IPA"]').click()
+    page.locator('.fav-btn[aria-label*="Beta Stout"]').click()
+    assert text(page, "#fav-badge") == "2"
+    assert sorted(page.evaluate("JSON.parse(localStorage.getItem('yerevan.favs'))")) == ["u:101", "u:102"]
+
+    page.click("#fav-toggle")
+    assert page.get_attribute("#fav-toggle", "aria-pressed") == "true"
+    assert page.is_visible("#fav-bar")
+    assert sorted(page.eval_on_selector_all(".card .card-name", "els => els.map((e) => e.textContent.trim())")) == [
+        "Alpha IPA", "Beta Stout"]
+    where_chips = page.eval_on_selector_all(".fav-where .filter-chip", "els => els.map((e) => e.textContent.trim())")
+    assert where_chips == ["Beatles Pub · 2", "Gargoyle Bar · 1"]
+
+    page.locator(".fav-where .filter-chip").nth(1).click()
+    assert page.eval_on_selector_all(".card .card-name", "els => els.map((e) => e.textContent.trim())") == ["Alpha IPA"]
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+    # Separate storage namespace per city
+    data_es = fav_data()
+    data_es["city"] = {"id": "valencia", "timezone": "Europe/Madrid", "languages": ["ru", "en", "es"]}
+    page_es, problems_es = open_page(data_es, width=375, query="?lang=es", spanish_city=True)
+    page_es.locator('.fav-btn[aria-label*="Gamma Sour"]').click()
+    assert page_es.evaluate("JSON.parse(localStorage.getItem('valencia.favs'))") == ["u:103"]
+    assert page_es.evaluate("localStorage.getItem('yerevan.favs')") is None
+    assert problems == [] and problems_es == []
+
+
+def test_shared_favorites_url_keeps_own_storage_and_allows_saving(open_page):
+    page, problems = open_page(fav_data(), width=1280, query="?lang=ru&fav=u:101,u:102")
+    assert page.is_visible("#fav-bar")
+    assert "Открыт чужой список (2)" in text(page, "#fav-bar")
+    assert page.evaluate("localStorage.getItem('yerevan.favs')") is None
+
+    page.get_by_role("button", name="Сохранить себе").click()
+    assert sorted(page.evaluate("JSON.parse(localStorage.getItem('yerevan.favs'))")) == ["u:101", "u:102"]
+    assert "fav=" not in page.url
+
+    page2, problems2 = open_page(fav_data(), width=375, query="?lang=ru&fav=u:103")
+    page2.get_by_role("button", name="К своему списку").click()
+    assert "fav=" not in page2.url
+    assert page2.get_attribute("#fav-toggle", "aria-pressed") == "false"
+    assert page2.evaluate("localStorage.getItem('yerevan.favs')") is None
+    assert problems == [] and problems2 == []
+
+
+def test_favorites_empty_state_and_blocked_storage(open_page):
+    page, problems = open_page(fav_data(), width=375, query="?lang=ru", storage_blocked=True)
+    page.click("#fav-toggle")
+    assert "В избранном пока пусто" in text(page, "#rows")
+    page.click("#fav-toggle")
+    page.locator('.fav-btn[aria-label*="Alpha IPA"]').click()
+    assert text(page, "#fav-badge") == "1"
+    page.click("#fav-toggle")
+    assert page.eval_on_selector_all(".card .card-name", "els => els.map((e) => e.textContent.trim())") == ["Alpha IPA"]
+    assert problems == []
+
+
+def test_city_switch_preserves_supported_language_and_falls_back_from_es_to_en(open_page):
+    page, problems = open_page(fav_data(), width=375, query="?lang=ru")
+    assert page.get_attribute('#city-switch [data-city-link="yerevan"]', "aria-current") == "page"
+    assert page.get_attribute('#city-switch [data-city-link="valencia"]', "href") == "https://olegbeers.github.io/valencia/?lang=ru"
+
+    data_es = fav_data()
+    data_es["city"] = {"id": "valencia", "timezone": "Europe/Madrid", "languages": ["ru", "en", "es"]}
+    page_es, problems_es = open_page(data_es, width=375, query="?lang=es", spanish_city=True)
+    assert page_es.get_attribute('#city-switch [data-city-link="valencia"]', "aria-current") == "page"
+    assert page_es.get_attribute('#city-switch [data-city-link="yerevan"]', "href") == "https://olegbeers.github.io/yerevan/?lang=en"
+    assert page_es.get_attribute('#city-switch [data-city-link="valencia"]', "href") == "https://olegbeers.github.io/valencia/?lang=es"
+    assert page_es.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert problems == [] and problems_es == []
+
+
+def test_favorites_cross_tab_sync_focus_share_failure_and_layout(open_page):
+    data = fav_data()
+    data["rows"][0].update(name="Franziskaner Premium Weissbier Naturtrüb", new=True, star=True, rating=4.12)
+    data["rows"][1].update(name="Franziskaner Premium Weissbier Naturtrüb", new=True, star=True, rating=4.12)
+
+    # 1. Explicitly measure the Franziskaner card (u:101) at 320px with 2 flags + rating
+    page_layout, problems_layout = open_page(data, width=320, query="?lang=ru")
+    metrics = page_layout.evaluate("""() => {
+      const card = [...document.querySelectorAll('.card')].find(c => c.textContent.includes('Franziskaner'));
+      const name = card.querySelector('.card-name');
+      return { found: Boolean(card), nameH: name.getBoundingClientRect().height,
+               nameW: name.getBoundingClientRect().width,
+               overflow: document.documentElement.scrollWidth > window.innerWidth };
+    }""")
+    assert metrics["found"] and not metrics["overflow"] and metrics["nameW"] >= 60 and metrics["nameH"] < 200, metrics
+
+    # 2. Cross-tab storage addition before clicking "Сохранить себе" is preserved + focus moves inside #fav-bar
+    page, problems = open_page(data, width=320, query="?lang=ru&fav=u:102")
+    page.evaluate("localStorage.setItem('yerevan.favs', JSON.stringify(['u:103']))")
+    save_btn = page.get_by_role("button", name="Сохранить себе")
+    save_btn.focus()
+    page.keyboard.press("Space")
+    assert sorted(page.evaluate("JSON.parse(localStorage.getItem('yerevan.favs'))")) == ["u:102", "u:103"]
+    assert page.evaluate("document.activeElement && document.activeElement.dataset.favAction") == "share"
+
+    # 3. Copy failure keeps focus on Share button and does not dirty URL; timer reset while focused on Clear keeps focus on Clear
+    page.evaluate("""() => {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+      document.execCommand = () => false;
+    }""")
+    share_btn = page.locator('[data-fav-action="share"]')
+    share_btn.focus()
+    page.keyboard.press("Space")
+    assert "Не удалось скопировать ссылку" in text(page, "#fav-bar")
+    assert "fav=" not in page.url
+    assert page.evaluate("document.activeElement && document.activeElement.dataset.favAction") == "share"
+
+    # Move focus to "Очистить" and wait for the 2.5s status reset timer to fire: focus must stay on "Очистить"
+    page.locator('[data-fav-action="clear"]').focus()
+    page.wait_for_function("() => document.querySelector('[data-fav-action=\"share\"]').textContent === 'Поделиться'")
+    assert page.evaluate("document.activeElement && document.activeElement.dataset.favAction") == "clear"
+
+    # 4. Keyboard Space activation on a heart keeps focus on that beer's heart button (not body)
+    page.click("#fav-toggle")
+    target = page.locator('.fav-btn[data-fav-key="u:103"]')
+    target.focus()
+    page.keyboard.press("Space")
+    assert page.evaluate("document.activeElement && document.activeElement.dataset.favKey") == "u:103"
+
+    # 5. Readable localStorage + failing setItem (QuotaExceededError) preserves multiple in-memory toggles
+    page.evaluate("""() => {
+      Storage.prototype.setItem = () => { throw new DOMException('Quota', 'QuotaExceededError'); };
+    }""")
+    page.locator('.fav-btn[data-fav-key="u:101"]').click()
+    page.locator('.fav-btn[data-fav-key="u:103"]').click()
+    assert text(page, "#fav-badge") == "3"
+    assert problems == [] and problems_layout == []
