@@ -123,7 +123,10 @@ def item_url(section, item_id):
 
 def renumber(html, prefix):
     """Prefix every product id in the page, so a copy of a real page acts as a page of other items."""
-    return re.sub(r"(/en/catalog/[a-z_]+/)(\d+)/", lambda m: f"{m.group(1)}{prefix}{m.group(2)}/", html)
+    html = re.sub(r"(/en/catalog/[a-z_]+/)(\d+)/", lambda m: f"{m.group(1)}{prefix}{m.group(2)}/", html)
+    if int(prefix) > 1:
+        html = re.sub(r'(class="pagination__link active" href="[^"]+)"', rf'\g<1>?offset={(int(prefix)-1)*24}"', html)
+    return html
 
 
 # the real catalog on 2026-10-03: 57 Armenian and 149 imported beers; middle pages are renumbered copies
@@ -253,8 +256,9 @@ def test_fetch_any_page_failure_fails_the_whole_run(failing):
     assert (result.ok, result.error, result.sightings, result.place_id) == (False, "network", [], "sas")
 
 
-def test_fetch_too_few_cards_is_an_empty_run():
-    result, _ = fetch(pages=catalog(armenian=(ARM_LAST,), imported=(IMP_LAST,)))
+def test_fetch_too_few_cards_is_an_empty_run(monkeypatch):
+    monkeypatch.setattr("taps.sources.sas.MIN_CARDS", 208)
+    result, _ = fetch()
     assert (result.ok, result.error) == (False, "empty")
     assert MIN_CARDS > 15
 
@@ -334,6 +338,7 @@ def test_bad_picture_does_not_drop_a_sas_product(sources):
     html = f"""<div class="product js-product">
         <a class="product__cover-link" href="/en/catalog/armyanskoe/135838/"></a>
         <div class="product__name">Dargett</div>
+        <div class="card__available">Not available</div>
         <v-picture :sources='{sources}'></v-picture></div>"""
     card, = parse_listing(html, "armyanskoe")
     assert card.item_id == "135838" and card.photo is None
@@ -350,3 +355,14 @@ def test_lost_quantity_markup_does_not_mark_the_entire_shop_sold_out():
     pages = {url: html.replace("js-basket-counter-field", "new-counter") for url, html in catalog().items()}
     result, _ = fetch(pages=pages)
     assert (result.ok, result.error) == (False, "incomplete")
+
+
+@pytest.mark.parametrize("page, broken", [
+    (1, "\n".join(ARM_P1.splitlines()[:78])),
+    (3, ARM_LAST.replace("js-basket-counter-field", "new-counter", 1)),
+    (3, ARM_LAST.replace("js-basket-counter-field", "new-counter")),
+    (2, renumber(ARM_P1, "9")),
+], ids=["truncated", "one-missing-counter", "page-without-counters", "wrong-offset"])
+def test_missing_pagination_or_stock_is_not_a_valid_sas_page(page, broken):
+    result, _ = fetch(pages={**catalog(), list_url("armyanskoe", page): broken})
+    assert (result.ok, result.error, result.sightings) == (False, "incomplete", [])
