@@ -1195,3 +1195,32 @@ def test_favorites_cross_tab_sync_focus_share_failure_and_layout(open_page):
     page.locator('.fav-btn[data-fav-key="u:103"]').click()
     assert text(page, "#fav-badge") == "3"
     assert problems == [] and problems_layout == []
+
+
+@pytest.mark.parametrize("lang, label", [("es", "más barato"), ("ru", "дешевле всего")])
+def test_valencia_shop_cent_prices_ties_servings_and_sort(open_page, lang, label):
+    data = price_data()
+    data["city"] = {"id": "valencia", "languages": ["ru", "en", "es"], "timezone": "Europe/Madrid",
+                    "currency": {"code": "EUR", "symbol": "€", "decimals": 2}}
+    a, b, bar, solo = data["rows"][:4]
+    # 1.34 / 250 ml and 2.01 / 375 ml tie exactly despite rounding in binary floating point.
+    a.update(price_amd=1.34, volume_ml=250, url="https://one.test/ale", shop_url="https://one.test/ale")
+    b.update(price_amd=2.01, volume_ml=375, url="https://two.test/ale", shop_url="https://two.test/ale")
+    bar.update(price_amd=0.5, volume_ml=500)
+    solo.update(price_amd=2.6, volume_ml=500)
+    data["rows"] = [a, b, bar, solo]
+    page, problems = open_page(data, width=375, query=f"?lang={lang}", spanish_city=True)
+    assert page.locator(".chip-cheap").count() == 0
+    assert "2.60 €" in text(page, "#rows")
+    assert page.eval_on_selector_all("#rows a.chip-source", "els => els.map(e => e.href)") == [
+        "https://one.test/ale", "https://two.test/ale"]
+    page.select_option("#sort", "litre")
+    assert list(cheapest_chips(page)) == ["Solo Ale", "Pair Ale"]
+    assert "Beer City, Parma" in text(page, "#footer-sources")
+    assert problems == []
+    b["servings"] = [{"price_amd": 2.01, "volume_ml": 375}, {"price_amd": 2.70, "volume_ml": 500}]
+    page, problems = open_page(data, width=375, query=f"?lang={lang}", spanish_city=True)
+    assert page.locator(".chip-cheap").all_text_contents() == [label, label]
+    assert page.eval_on_selector_all(".chip-cheap", "els => els.map(e => e.previousElementSibling.textContent.slice(-6))") == [
+        "1.34 €", "2.01 €"]
+    assert problems == []

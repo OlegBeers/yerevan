@@ -139,6 +139,8 @@ def test_sighting_kind_for_every_source():
         "parma": "shop",
         "sas": "shop",
         "carrefour": "shop",
+        "estucerveza": "shop",
+        "cervezasonline": "shop",
         "manual": "manual",
     }
 

@@ -8,7 +8,7 @@ from taps.fetch import FetchError, Http
 
 @dataclass(frozen=True)
 class Robots:
-    disallow: tuple[str, ...]   # Disallow paths of the "User-agent: *" group; neither shop uses Allow lines
+    disallow: tuple[str, ...]   # Disallow paths of the "User-agent: *" group; ignore Allow conservatively
 
     @classmethod
     def parse(cls, text: str) -> "Robots":
@@ -39,13 +39,16 @@ def _pattern(rule: str) -> str:
     return "".join(".*" if c == "*" else "$" if c == "$" else re.escape(c) for c in rule)
 
 
-def read_robots(http: Http, base: str) -> Robots:
+def read_robots(http: Http, base: str, **options) -> Robots:
     """FetchError when robots.txt cannot be read: the run waits rather than guess."""
-    return Robots.parse(http.get(f"{base}/robots.txt").text)
+    text = http.get(f"{base}/robots.txt", **options).text
+    if not re.search(r"^\s*user-agent\s*:", text, re.I | re.M):
+        raise FetchError("blocked", base)
+    return Robots.parse(text)
 
 
-def guarded_get(http: Http, robots: Robots, url: str):
+def guarded_get(http: Http, robots: Robots, url: str, **options):
     """http.get that never leaves what robots.txt allows: FetchError("blocked") before any request is made."""
     if not robots.allowed(url):
         raise FetchError("blocked", url)
-    return http.get(url)
+    return http.get(url, **options)

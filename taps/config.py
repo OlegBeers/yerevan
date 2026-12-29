@@ -19,6 +19,8 @@ SOURCE_PARAMS: dict[str, dict[str, type]] = {
     "parma": {},
     "sas": {},
     "carrefour": {},
+    "estucerveza": {},
+    "cervezasonline": {},
 }
 ID_RE = re.compile(r"[a-z0-9][a-z0-9-]*")
 CHECKIN_VENUE_FIELDS = ("slug", "venue_id", "address")
@@ -445,6 +447,10 @@ def load_config(path: Path) -> Config:
     root = _mapping(root, "весь файл", ("places", "breweries", "settings", "city"))
     city = _city(root.get("city") or {})
     places = [_place(raw, n, city) for n, raw in enumerate(_list(root, "places", required=True))]
+    for place in places:
+        if {"estucerveza", "cervezasonline"}.intersection(place.sources) and (
+                place.kind != "shop" or city.currency.code != "EUR" or city.currency.decimals != 2):
+            raise _fail(place.id, "магазинам Валенсии нужны kind: shop и валюта EUR с decimals: 2")
     breweries = tuple(_brewery(raw, n) for n, raw in enumerate(_list(root, "breweries", required=False)))
     _check_unique([p.id for p in places], "places")
     _check_unique([b.id for b in breweries], "breweries")
