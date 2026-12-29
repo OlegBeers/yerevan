@@ -818,7 +818,7 @@ const ui = {
   data: null, places: new Map(), section: "all", place: null, lang: "ru", failed: false,
   filters: { rating: null, serve: new Set(), style: new Set(), country: new Set() },
   filtersOpen: false, styleExpanded: false,
-  favs: new Set(), sharedFavs: null, onlyFavs: false, favShareStatus: null, favCopyTimer: null,
+  favs: new Set(), sharedFavs: null, onlyFavs: false, favShareStatus: null, favCopyTimer: null, favWriteFailed: false,
 };
 const $ = (id) => document.getElementById(id);
 
@@ -839,13 +839,17 @@ function loadFavs() {
   return readStoredFavs() || new Set();
 }
 function syncFavsFromStorage() {
+  if (ui.favWriteFailed) return;
   const stored = readStoredFavs();
   if (stored) ui.favs = stored;
 }
 function saveFavs() {
   try {
     localStorage.setItem(favKey(), JSON.stringify([...ui.favs].slice(0, FAV_MAX)));
-  } catch (err) { /* storage is blocked: saved beers last until the page is reloaded */ }
+    ui.favWriteFailed = false;
+  } catch (err) {
+    ui.favWriteFailed = true;
+  }
 }
 function initialSharedFavs() {
   const raw = new URLSearchParams(location.search).get("fav");
@@ -1321,6 +1325,7 @@ function cardNode(g) {   // the same anatomy for every beer: header, meta line, 
 }
 const cards = (groups) => el("ul", { class: "cards" }, ...groups.map(cardNode));
 function legacyCopyText(text) {
+  const prevFocus = document.activeElement;
   let area = null;
   try {
     area = document.createElement("textarea");
@@ -1336,6 +1341,9 @@ function legacyCopyText(text) {
     return false;
   } finally {
     if (area) area.remove();
+    if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === "function") {
+      prevFocus.focus({ preventScroll: true });
+    }
   }
 }
 function shareFavs(keys) {
@@ -1345,16 +1353,12 @@ function shareFavs(keys) {
   url.searchParams.set("fav", keys.slice(0, FAV_MAX).join(","));
   const text = url.toString();
   const setStatus = (status) => {
-    const keepFocus = document.activeElement && document.activeElement.dataset.favAction === "share";
     clearTimeout(ui.favCopyTimer);
     ui.favShareStatus = status;
     renderFavBar();
-    if (keepFocus) $("fav-bar").querySelector('[data-fav-action="share"]')?.focus({ preventScroll: true });
     ui.favCopyTimer = setTimeout(() => {
-      const stillFocused = document.activeElement && document.activeElement.dataset.favAction === "share";
       ui.favShareStatus = null;
       renderFavBar();
-      if (stillFocused) $("fav-bar").querySelector('[data-fav-action="share"]')?.focus({ preventScroll: true });
     }, 2500);
   };
   const fallback = () => setStatus(legacyCopyText(text) ? "copied" : "failed");
@@ -1372,6 +1376,10 @@ function renderFavBar() {
   const toggle = $("fav-toggle");
   const badge = $("fav-badge");
   const bar = $("fav-bar");
+  const activeEl = document.activeElement;
+  const hadBarFocus = Boolean(activeEl && bar.contains(activeEl));
+  const prevAction = hadBarFocus ? activeEl.dataset.favAction || null : null;
+  const prevPlace = hadBarFocus ? activeEl.dataset.favPlace || null : null;
   toggle.setAttribute("aria-pressed", String(ui.onlyFavs));
   if (!ui.data) {
     badge.hidden = true;
@@ -1384,12 +1392,16 @@ function renderFavBar() {
   badge.textContent = String(avail.length);
   const isVenues = ui.section === "venues";
   bar.hidden = !ui.onlyFavs || isVenues;
-  if (bar.hidden) return;
+  if (bar.hidden) {
+    if (hadBarFocus) toggle.focus({ preventScroll: true });
+    return;
+  }
   const actions = [];
   let titleText = t("fav.button");
   if (ui.sharedFavs) {
     titleText = t("fav.shared.banner", { count: ui.sharedFavs.size });
-    const saveBtn = el("button", { type: "button", class: "fav-action fav-action-accent" }, t("fav.shared.save"));
+    const saveBtn = el("button", { type: "button", class: "fav-action fav-action-accent", "data-fav-action": "save" },
+      t("fav.shared.save"));
     saveBtn.addEventListener("click", () => {
       syncFavsFromStorage();
       for (const k of ui.sharedFavs) {
@@ -1402,7 +1414,8 @@ function renderFavBar() {
       renderFavBar();
       render();
     });
-    const closeBtn = el("button", { type: "button", class: "fav-action" }, t("fav.shared.close"));
+    const closeBtn = el("button", { type: "button", class: "fav-action", "data-fav-action": "close" },
+      t("fav.shared.close"));
     closeBtn.addEventListener("click", () => {
       syncFavsFromStorage();
       ui.sharedFavs = null;
@@ -1421,16 +1434,14 @@ function renderFavBar() {
       if (!ui.favs.size) { renderFavBar(); render(); return; }
       shareFavs([...ui.favs]);
     });
-    const clearBtn = el("button", { type: "button", class: "fav-action" }, t("fav.clear"));
+    const clearBtn = el("button", { type: "button", class: "fav-action", "data-fav-action": "clear" }, t("fav.clear"));
     clearBtn.addEventListener("click", () => {
-      const hadFocus = document.activeElement === clearBtn;
       ui.favs = new Set();
       saveFavs();
       ui.onlyFavs = false;
       ui.favShareStatus = null;
       renderFavBar();
       render();
-      if (hadFocus) $("fav-toggle").focus({ preventScroll: true });
     });
     actions.push(shareBtn, clearBtn);
   }
@@ -1449,20 +1460,23 @@ function renderFavBar() {
       const button = el("button", { type: "button", class: "chip filter-chip", "data-fav-place": pid,
         "aria-pressed": String(ui.place === pid) }, dot([placeObj(pid).name, String(n)]));
       button.addEventListener("click", () => {
-        const hadFocus = document.activeElement === button;
         ui.place = ui.place === pid ? null : pid;
         renderPlaces();
         renderFavBar();
         render();
-        if (hadFocus) {
-          [...$("fav-bar").querySelectorAll("[data-fav-place]")].find((b) => b.dataset.favPlace === pid)?.focus({ preventScroll: true });
-        }
       });
       return button;
     });
     kids.push(el("div", { class: "fav-where" }, el("span", { class: "fav-where-label" }, t("fav.where")), ...chips));
   }
   bar.replaceChildren(...kids);
+  if (hadBarFocus) {
+    const target = (prevPlace && [...bar.querySelectorAll("[data-fav-place]")].find((b) => b.dataset.favPlace === prevPlace))
+      || (prevAction && bar.querySelector(`[data-fav-action="${prevAction}"]`))
+      || bar.querySelector(".fav-action")
+      || toggle;
+    target.focus({ preventScroll: true });
+  }
 }
 function render() {
   if (!ui.data) return;
@@ -1663,6 +1677,7 @@ function applyCity() {
       });
     }
     ui.lang = initialLang();
+    ui.favWriteFailed = false;
     ui.favs = loadFavs();
   }
   $("legend-shop").hidden = !ui.data.places.some((p) => p.section === "shops");
@@ -1736,6 +1751,7 @@ $("fav-toggle").addEventListener("click", () => {
 });
 window.addEventListener("storage", (e) => {
   if (!e.key || e.key === favKey()) {
+    ui.favWriteFailed = false;
     syncFavsFromStorage();
     renderFavBar();
     render();

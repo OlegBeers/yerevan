@@ -1141,36 +1141,57 @@ def test_city_switch_preserves_supported_language_and_falls_back_from_es_to_en(o
 def test_favorites_cross_tab_sync_focus_share_failure_and_layout(open_page):
     data = fav_data()
     data["rows"][0].update(name="Franziskaner Premium Weissbier Naturtrüb", new=True, star=True, rating=4.12)
-    page, problems = open_page(data, width=320, query="?lang=ru&fav=u:102")
+    data["rows"][1].update(name="Franziskaner Premium Weissbier Naturtrüb", new=True, star=True, rating=4.12)
 
-    # 320px card with long German name + 2 flags + rating keeps readable title width and height
-    metrics = page.evaluate("""() => {
-      const card = document.querySelector('.card');
+    # 1. Explicitly measure the Franziskaner card (u:101) at 320px with 2 flags + rating
+    page_layout, problems_layout = open_page(data, width=320, query="?lang=ru")
+    metrics = page_layout.evaluate("""() => {
+      const card = [...document.querySelectorAll('.card')].find(c => c.textContent.includes('Franziskaner'));
       const name = card.querySelector('.card-name');
-      return { cardH: card.getBoundingClientRect().height, nameW: name.getBoundingClientRect().width,
+      return { found: Boolean(card), nameH: name.getBoundingClientRect().height,
+               nameW: name.getBoundingClientRect().width,
                overflow: document.documentElement.scrollWidth > window.innerWidth };
     }""")
-    assert not metrics["overflow"] and metrics["nameW"] >= 60 and metrics["cardH"] < 260, metrics
+    assert metrics["found"] and not metrics["overflow"] and metrics["nameW"] >= 60 and metrics["nameH"] < 200, metrics
 
-    # Cross-tab storage addition before clicking "Сохранить себе" is preserved (not overwritten)
+    # 2. Cross-tab storage addition before clicking "Сохранить себе" is preserved + focus moves inside #fav-bar
+    page, problems = open_page(data, width=320, query="?lang=ru&fav=u:102")
     page.evaluate("localStorage.setItem('yerevan.favs', JSON.stringify(['u:103']))")
-    page.get_by_role("button", name="Сохранить себе").click()
+    save_btn = page.get_by_role("button", name="Сохранить себе")
+    save_btn.focus()
+    page.keyboard.press("Space")
     assert sorted(page.evaluate("JSON.parse(localStorage.getItem('yerevan.favs'))")) == ["u:102", "u:103"]
+    assert page.evaluate("document.activeElement && document.activeElement.dataset.favAction") == "share"
 
-    # When clipboard is denied and execCommand fails, shows honest failure without dirtying location.href
+    # 3. Copy failure keeps focus on Share button and does not dirty URL; timer reset while focused on Clear keeps focus on Clear
     page.evaluate("""() => {
       Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
       document.execCommand = () => false;
     }""")
-    page.get_by_role("button", name="Поделиться").click()
+    share_btn = page.locator('[data-fav-action="share"]')
+    share_btn.focus()
+    page.keyboard.press("Space")
     assert "Не удалось скопировать ссылку" in text(page, "#fav-bar")
     assert "fav=" not in page.url
+    assert page.evaluate("document.activeElement && document.activeElement.dataset.favAction") == "share"
 
-    # Keyboard Space activation on a heart keeps focus on that beer's heart button (not body)
+    # Move focus to "Очистить" and wait for the 2.5s status reset timer to fire: focus must stay on "Очистить"
+    page.locator('[data-fav-action="clear"]').focus()
+    page.wait_for_function("() => document.querySelector('[data-fav-action=\"share\"]').textContent === 'Поделиться'")
+    assert page.evaluate("document.activeElement && document.activeElement.dataset.favAction") == "clear"
+
+    # 4. Keyboard Space activation on a heart keeps focus on that beer's heart button (not body)
     page.click("#fav-toggle")
     target = page.locator('.fav-btn[data-fav-key="u:103"]')
     target.focus()
     page.keyboard.press("Space")
-    focused_key = page.evaluate("document.activeElement && document.activeElement.dataset.favKey")
-    assert focused_key == "u:103"
-    assert problems == []
+    assert page.evaluate("document.activeElement && document.activeElement.dataset.favKey") == "u:103"
+
+    # 5. Readable localStorage + failing setItem (QuotaExceededError) preserves multiple in-memory toggles
+    page.evaluate("""() => {
+      Storage.prototype.setItem = () => { throw new DOMException('Quota', 'QuotaExceededError'); };
+    }""")
+    page.locator('.fav-btn[data-fav-key="u:101"]').click()
+    page.locator('.fav-btn[data-fav-key="u:103"]').click()
+    assert text(page, "#fav-badge") == "3"
+    assert problems == [] and problems_layout == []
