@@ -285,7 +285,13 @@ class _Merger:
             if refresh and s.in_stock is not None and (first or s.in_stock):   # one item in stock is enough
                 rec.in_stock = s.in_stock
         owner = rec.info.get("kind")
-        if owner is None or _rank(s.kind) >= _rank(owner):
+        # Only a successful menu read can mark a beer as removed. A subsequent check-in
+        # can then show it as a sighting without inheriting the old menu's price.
+        removed = s.kind == "checkin" and rec.info.get("source") == "untappd_menu" and not rec.last_in_result
+        if removed:
+            for name in (*SERVING_FIELDS, "servings", "menu_id", "menu_updated_at"):
+                rec.info.pop(name, None)
+        if removed or owner is None or _rank(s.kind) >= _rank(owner):
             self._update_info(rec, s, key, refresh, table, base)
         elif s.kind == "manual" and owner == "checkin":
             _refresh_board_servings(rec, s)
@@ -309,7 +315,7 @@ class _Merger:
         old_checkin = rec.info.get("checkin_at")
         if s.source == "untappd_menu":
             # A complete menu replaces its pours. Never attach yesterday's pint price to today's bottle.
-            for field_name in SERVING_FIELDS:
+            for field_name in (*SERVING_FIELDS, "menu_id", "serving", "checkin_at"):
                 rec.info.pop(field_name, None)
             if s.menu_updated_at is None:
                 rec.info.pop("menu_updated_at", None)

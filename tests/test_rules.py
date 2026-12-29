@@ -1109,3 +1109,23 @@ def test_menu_date_is_removed_when_next_menu_has_no_date():
     assert info["menu_updated_at"] == iso(NOW - 2 * DAY)
     merge(state, menu(beer(1)))
     assert "menu_updated_at" not in info
+
+
+def test_checkin_after_removal_is_visible_without_old_menu_price_and_yields_when_relisted():
+    from taps.site_data import build_site_data
+    state = empty_state(NOW - 5 * DAY)
+    merge(state, menu(beer(1), two_servings(2, menu_id="12", menu_updated_at=NOW - DAY)), now=NOW - DAY)
+    removed = menu(beer(1))
+    seen = venue_checkins(checkin(2, "gargoyle", days=0, serving="Can"), place="gargoyle")
+    out = merge(state, removed, seen)
+    assert out.events == []
+    rows = {r["beer_key"]: r for r in build_site_data(state, CONFIG, NOW)["rows"]}
+    row = rows["u:2"]
+    assert (row["badge"], row["serving"], row["seen_days_ago"]) == ("checkin", "Can", 0)
+    assert not row.get("servings") and not row.get("menu_updated_at")
+    assert row["price_amd"] is row["volume_ml"] is row["container"] is None
+    assert "menu_id" not in state.pairs["gargoyle"]["u:2"].info
+    out = merge(state, menu(beer(1), beer(2, price_amd=1000)), seen, now=NOW + DAY)
+    assert out.events == []
+    row = next(r for r in build_site_data(state, CONFIG, NOW + DAY)["rows"] if r["beer_key"] == "u:2")
+    assert (row["badge"], row["price_amd"], row["serving"]) == ("menu", 1000, None)
