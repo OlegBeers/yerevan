@@ -29,6 +29,8 @@ def resolve_fallback_authors(rows: list[Checkin], known: set[int], excluded: dic
                        if c.author_conflict or (c.username and c.exact_time and not c.fallback_author)}
     partial = {}
     for c in rows:
+        if c.conflict_users:
+            partial.setdefault(c.checkin_id, set()).update(map(normalize_username, c.conflict_users))
         if not c.exact_time and c.username:
             partial.setdefault(c.checkin_id, set()).add(normalize_username(c.username))
     seen = {}

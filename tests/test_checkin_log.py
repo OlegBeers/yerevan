@@ -178,6 +178,10 @@ def test_short_hidden_copy_survives_exact_anonymous_duplicate_and_alternate_phot
             excluded = {}
             [row] = parse_checkins(page + items + photos)
             assert row.exact_time
+            from dataclasses import replace
+            beer = replace(checkin(1, 12281551, username="Other"), from_beer_page=True, fallback_author=True)
+            for sources in ([row, beer], [beer, row]):
+                assert not record_checkins([], sources, ARMENIA, set(), NOW, excluded={})
             assert not record_checkins([], [row], ARMENIA, {"hidden"}, NOW, excluded=excluded)
             assert checkin_fingerprint(1) in excluded
             assert not record_checkins([], [checkin(1, 12281551)], ARMENIA, set(), NOW, excluded=excluded)
