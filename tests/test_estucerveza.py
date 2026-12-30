@@ -20,11 +20,14 @@ IPA = fixture_text("estucerveza/ipa.html")
 @pytest.fixture(autouse=True)
 def small_catalog(monkeypatch):
     monkeypatch.setattr(shop, "MIN_CARDS", 2)
-    monkeypatch.setattr(shop, "SECTIONS", shop.SECTIONS[:2])
 
 
-def fetch(spain=SPAIN, ipa=IPA, robots=ROBOTS):
-    http, session, _ = make_http(FakeRaw(text=robots) if isinstance(robots, str) else robots, FakeRaw(text=spain), FakeRaw(text=ipa))
+def fetch(spain=SPAIN, ipa=IPA, robots=ROBOTS, last=None):
+    more = [ipa.replace('value="114"', f'value="{n}"') for n in (100, 102, 133, 120)]
+    if last is not None:
+        more[-1] = last
+    http, session, _ = make_http(FakeRaw(text=robots) if isinstance(robots, str) else robots,
+                                 *(FakeRaw(text=h) for h in [spain, ipa, *more]))
     result = shop.fetch_estucerveza(http, PLACE, NOW, {})
     assert all(not kwargs["allow_redirects"] for _, _, kwargs in session.calls)
     return result, [url for _, url, _ in session.calls]
@@ -42,6 +45,15 @@ def test_complete_sections_deduplicate_products_and_skip_mead_and_mixed_pack():
     assert ale.logo.startswith(shop.BASE + "/productos/imagenes/")
     assert rows["1042"].in_stock is False and rows["29"].volume_ml == 330
     assert rows["4756"].volume_ml is None and ale.container is None
+
+
+def test_last_section_adds_a_beer_and_must_be_complete():
+    page = IPA.replace('value="114"', 'value="120"').replace("2915", "9011").replace("Althaia IPA", "Ale (Oud Bruin)")
+    result, urls = fetch(last=page)
+    assert len(urls) == 7 and urls[-1].endswith("/pale-ale-lp-2-50-familia-120/")
+    assert result.ok and result.sightings[-1].name == "Ale (Oud Bruin)"
+    failed, urls = fetch(last=page.split("</html>")[0])
+    assert len(urls) == 7 and not failed.ok and not failed.sightings
 
 
 @pytest.mark.parametrize("description, volume, container", [("Lata 44 cl", 440, "can"), ("Botella 0,33 L", 330, "bottle")])

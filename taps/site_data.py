@@ -189,6 +189,11 @@ def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: 
     if city.id == "valencia":
         if kind in ("shop", "menu"):
             row["checked_at"] = rec.last_seen
+            src = state.sources.get(f"{info.get('source')}:{place.id}")
+            if src and src.fail_streak:
+                row["check_failed"] = True
+        if kind == "menu" and info.get("menu_oldest_at"):
+            row["menu_updated_at"] = info["menu_oldest_at"]
         at = info.get("menu_checkin_at") if kind == "menu" else info.get("checkin_at")
         if at and 0 <= age_days(parse_iso(at), now) <= CHECKIN_KEEP_DAYS:
             row["checkin_at"] = at

@@ -69,7 +69,8 @@ def shop_result(source: str, place: Place, cards: Iterable[Card], now: datetime,
             # La Boutique uses identical size labels for cans and bottles.
             container = "bottle" if source == "cervezasonline" and volume else None
         name = PACKAGING.sub(" ", VOLUME.sub(" ", card.title))
-        name = re.sub(r"^cerve[sz]a\s+", "", " ".join(name.split()), flags=re.I).strip(" -.,()")
+        name = re.sub(r"\(\s*\)", " ", name)
+        name = re.sub(r"^cerve[sz]a\s+", "", " ".join(name.split()), flags=re.I).strip(" -.,")
         key = n_key(name, aliases)
         if key == "n:":
             continue

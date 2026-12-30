@@ -1166,10 +1166,12 @@ function matchesCountry(r) {
 }
 function recent(value, hours) {
   const at = parseTime(value);
-  const age = at ? Date.now() - at.getTime() : Infinity;
+  const now = Math.max(Date.now(), parseTime(ui.data.generated_at)?.getTime() || 0);
+  const age = at ? now - at.getTime() : Infinity;
   return age >= 0 && age <= hours * 36e5;
 }
 function freshRow(r) {
+  if (r.check_failed) return r.badge === "menu" && recent(r.checkin_at, 7 * 24);
   if (r.badge === "shop") return recent(r.checked_at, 24);
   return recent(r.checkin_at, 7 * 24) || (r.badge === "menu" && recent(r.menu_updated_at, 7 * 24));
 }
@@ -1223,7 +1225,8 @@ function groupBeers(rows) {   // one beer can be on the menu at several places; 
 function shopOffers(rows) {
   // Multiply integer cents before dividing so equal unit prices stay tied.
   const scale = 10 ** (ui.data?.city?.currency?.decimals || 0);
-  return rows.filter((r) => r.section === "shops").flatMap((r) => r.servings || [r])
+  return rows.filter((r) => r.section === "shops" && !r.check_failed && (!r.checked_at || recent(r.checked_at, 24)))
+    .flatMap((r) => r.servings || [r])
     .filter((s) => s.price_amd > 0 && s.volume_ml > 0)
     .map((s) => ({ s, litre: Math.round(s.price_amd * scale) * 1000 / (s.volume_ml * scale) }));
 }
@@ -1274,9 +1277,9 @@ function sourceLabel(r) {
 function sourceBadge(r) {   // where the sighting comes from; a shop row matched to Untappd links to the shop's own page
   const label = sourceLabel(r);
   if (!label) return null;
-  const uncertain = ui.data.city?.id === "valencia" &&
-    (r.badge === "menu" ? !recent(r.menu_updated_at, 7 * 24) : r.badge === "shop" && !freshRow(r));
-  const kids = uncertain ? [iconSpan("⚠️"), dot([label, t("fresh.check")])]
+  const uncertain = ui.data.city?.id === "valencia" && (r.check_failed ||
+    (r.badge === "menu" ? !recent(r.menu_updated_at, 7 * 24) : ["shop", "checkin"].includes(r.badge) && !freshRow(r)));
+  const kids = uncertain ? [iconSpan("⚠️"), dot([label, r.check_failed ? t("place.fail") : t("fresh.check")])]
     : [SOURCE_ICON[r.badge] ? iconSpan(SOURCE_ICON[r.badge]) : null, label];
   const cls = uncertain ? "chip chip-source uncertain" : "chip chip-source";
   const shop = safeUrl(r.shop_url);

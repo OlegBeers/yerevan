@@ -5,7 +5,7 @@ import json
 import pytest
 
 from taps import run
-from taps.config import CityConfig, Config, Place, Settings
+from taps.config import CityConfig, Config, CurrencyConfig, Place, Settings
 from taps.corrections import Corrections
 from taps.fetch import HttpResponse
 from taps.rules import merge_results
@@ -119,3 +119,41 @@ places:
     assert not calls and json.loads((tmp_path / "state.json").read_text())["untappd"]["pages_today"] == 40
     deps.push = lambda *args: True
     assert run.run(tmp_path, when, {}, deps) == 0 and not calls
+
+
+@pytest.mark.parametrize("remaining", [(), ("2",)])
+def test_disappearing_tabs_cannot_replace_a_known_menu(remaining):
+    state = morning_state()
+    results, _ = run.collect_untappd_topup(state, CFG, Corrections(), PM, fake_pages([]), run.Alerter(state))
+    both = results[0]
+    merge_results(state, [both], CFG, Corrections(), PM)
+    assert state.sources[both.key].seen_menu_ids == ["1", "2"]
+    bad = replace(both, sightings=both.sightings[1:], menu_tab_updates={i: PM for i in remaining})
+    before = state.to_dict()["pairs"]
+    outcome = merge_results(state, [bad], CFG, Corrections(), PM + timedelta(hours=1))
+    assert outcome.failed == [(both.key, "incomplete")]
+    assert state.to_dict()["pairs"] == before and state.sources[both.key].last_ok == iso(PM)
+    assert all(r.get("check_failed") for r in build_site_data(state, CFG, PM)["rows"])
+
+
+@pytest.mark.parametrize("other_date", ["2026-12-28T12:00:00Z", None])
+def test_multi_tab_date_is_for_display_only(other_date):
+    state = morning_state()
+    class Tabs:
+        def get(self, url):
+            tab = 2 if "?" in url else 1
+            at = "2026-12-29T12:00:00Z" if tab == 1 else other_date
+            stamp = f'<span class="updated-time" data-time="{at}"></span>' if at else ""
+            return (f'<select class="menu-selector"><option value="{tab}" selected>Beer</option>'
+                    f'<option value="{3-tab}">More</option></select>{stamp}'
+                    '<div class="menu-section"><li class="menu-item"><h5><a href="/b/ale/1">Ale</a></h5></li></div>')
+    eur = CurrencyConfig(code="EUR", symbol="€", decimals=2, pattern="EUR|€")
+    menu = run.fetch_menu(Tabs(), PLACES[0], PM, {}, eur)
+    assert menu.ok and menu.sightings[0].menu_updated_at is None
+    merge_results(state, [menu], CFG, Corrections(), PM)
+    row, = build_site_data(state, CFG, PM)["rows"]
+    assert row.get("menu_updated_at") == ("2026-12-28T12:00:00+00:00" if other_date else None)
+    assert "menu_updated_at" not in state.pair("bar1", "u:1").info
+    single = replace(menu.sightings[0], menu_oldest_at=None, menu_updated_at=AM)
+    merge_results(state, [replace(menu, sightings=[single])], CFG, Corrections(), PM)
+    assert build_site_data(state, CFG, PM)["rows"][0]["menu_updated_at"] == iso(AM)

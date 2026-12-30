@@ -49,17 +49,18 @@ def test_euro_prices_survive_repeat_collection_merge_and_json_roundtrip(tmp_path
     config = load_config(config_path)
     monkeypatch.setattr(cervezasonline, "MIN_CARDS", 2)
     monkeypatch.setattr(estucerveza, "MIN_CARDS", 2)
-    monkeypatch.setattr(estucerveza, "SECTIONS", estucerveza.SECTIONS[:2])
     state = empty_state(now)
     robots = "User-agent: *\nDisallow: /*?q=\nDisallow: /lp/?idsite*"
     for i, price in enumerate(["3,25", "3,19"]):
         at = now + timedelta(hours=8 * i)
         pages = [robots, fixture_text("estucerveza/espana.html"), fixture_text("estucerveza/ipa.html"),
+                 *(fixture_text("estucerveza/ipa.html").replace('value="114"', f'value="{n}"')
+                   for n in (100, 102, 133, 120)),
                  robots, fixture_text("cervezasonline/page1.html"),
                  fixture_text("cervezasonline/page2.html").replace("3,25", price)]
         http, session, _ = make_http(*(FakeRaw(text=html) for html in pages))
         results = collect_shops(state, config, Corrections(), at, http)
-        assert len(session.calls) == 6
+        assert len(session.calls) == 10
         outcome = merge_results(state, results, config, Corrections(), at)
         assert outcome.ok == ["estucerveza:boutique", "cervezasonline:mercado"] and not outcome.events
         save_state(tmp_path / "state.json", state)

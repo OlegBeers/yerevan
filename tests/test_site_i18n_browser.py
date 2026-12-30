@@ -503,7 +503,8 @@ def test_a_long_title_wraps_under_itself_and_leaves_the_switch_where_it_is(open_
 @pytest.mark.parametrize("width", [375, 1280])
 def test_every_control_is_at_least_44px_tall(open_page, width):
     page, problems = open_page(width=width)
-    for selector in ("#tab-all", "#tab-bars", "#tab-shops", "#tab-venues", "#search", "#sort", ".toggle", "#places .place"):
+    assert not page.is_visible("#fresh-toggle")
+    for selector in ("#tab-all", "#tab-bars", "#tab-shops", "#tab-venues", "#search", "#sort", ".toggle:not([hidden])", "#places .place"):
         heights = page.eval_on_selector_all(selector, "els => els.map((e) => e.getBoundingClientRect().height)")
         assert heights and min(heights) >= 44, (selector, heights)
     assert problems == []
@@ -1254,15 +1255,20 @@ def test_valencia_freshness_uses_actual_evidence_per_venue(open_page, lang, warn
     menu.update(menu_updated_at=expired, checked_at=fresh, checkin_at=fresh)
     recent.update(checkin_at=fresh)
     old.update(checkin_at=expired)
-    one.update(checked_at=fresh)
+    # The client's clock trails the just-generated snapshot by one minute.
+    data["generated_at"] = (now + timedelta(minutes=1)).isoformat()
+    one.update(checked_at=data["generated_at"])
     two.update(checked_at=(now - timedelta(hours=25)).isoformat())
     undated = dict(menu, beer_key="u:888", name="Undated", menu_updated_at=None, checkin_at=None)
-    data["rows"] = [menu, recent, old, one, two, undated]
+    failed = dict(two, name="Failed Shop", beer_key="n:failed", checked_at=fresh, check_failed=True, volume_ml=500)
+    data["rows"] = [menu, recent, old, one, two, undated, failed]
     page, problems = open_page(data, width=320, query=f"?lang={lang}", spanish_city=True)
-    assert warn in text(page, "#rows") and page.locator(".uncertain").count() == 3
+    assert box(page, "#fresh-toggle")["height"] >= 44
+    assert warn in text(page, "#rows") and page.locator(".uncertain").count() == 5
+    assert page.evaluate("shopOffers(ui.data.rows).length") == 1
     page.check("#only-fresh")
     visible = text(page, "#rows")
     assert all(name in visible for name in ("Test IPA", "Dark Stout", "Shop Pils"))
-    assert all(name not in visible for name in ("Tiny Ale", "Odd Lager", "Undated"))
+    assert all(name not in visible for name in ("Tiny Ale", "Odd Lager", "Undated", "Failed Shop"))
     assert page.locator(".chip-note").count() == 2 and page.is_visible("#fresh-help")
     assert not problems and page.evaluate("document.body.scrollWidth <= innerWidth")

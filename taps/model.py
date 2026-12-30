@@ -64,6 +64,7 @@ class Sighting:
     servings: tuple[Serving, ...] = ()   # all of them, only when several; the first is also container/price/volume
     manual_ids: tuple[str, ...] = ()     # ids of all merged entries, only when several; the first is manual_id
     menu_updated_at: datetime | None = None  # only if the beer belongs to one identified menu
+    menu_oldest_at: datetime | None = None   # display only, never infer removal from a different tab
 
     @property
     def kind(self) -> str:

@@ -43,6 +43,11 @@ def merge_results(state: State, results: Sequence[SourceResult], config: Config,
     merger = _Merger(state, config, corrections, now)
     merger.apply_hide()
     for result in results:
+        if config.city.id == "valencia" and result.ok and result.source == "untappd_menu":
+            # A missing selector can otherwise look like a valid single-tab menu.
+            previous = state.sources.get(result.key)
+            if previous and set(previous.seen_menu_ids).difference(result.menu_tab_updates):
+                result = replace(result, ok=False, error="incomplete")
         verdict = evaluate(result, state, now)
         if verdict.action == "discard":
             target = merger.out.tripped if verdict.reason in TRIP_REASONS else merger.out.failed
@@ -139,7 +144,10 @@ class _Merger:
         if result.full:
             rec.last_count = len(result_keys(result))
             rec.last_full = self.stamp
-        rec.seen_menu_ids = sorted({s.menu_id for s in result.sightings if s.menu_id})
+        tabs = {s.menu_id for s in result.sightings if s.menu_id}
+        if self.config.city.id == "valencia":
+            tabs.update(result.menu_tab_updates)
+        rec.seen_menu_ids = sorted(tabs)
         rec.menu_updated_at = iso(result.menu_updated_at) if result.menu_updated_at else None
 
     def _update_checkin_schedule(self, rec: SourceRec, checkins: Sequence, previous_read_at: str | None) -> None:
@@ -330,7 +338,7 @@ class _Merger:
         removed = s.kind == "checkin" and rec.info.get("source") == "untappd_menu" and not rec.last_in_result
         if removed:
             for name in (*SERVING_FIELDS, "servings", "menu_id", "menu_updated_at", "serving", "checkin_at", "menu_checkin_at",
-                         "menu_removed_at"):
+                         "menu_removed_at", "menu_oldest_at"):
                 rec.info.pop(name, None)
         if removed or owner is None or _rank(s.kind) >= _rank(owner):
             self._update_info(rec, s, key, refresh, table, base)
@@ -355,6 +363,9 @@ class _Merger:
             return
         old_checkin = rec.info.get("checkin_at")
         if s.source == "untappd_menu":
+            rec.info.pop("menu_oldest_at", None)
+            if s.menu_oldest_at and self.config.city.id == "valencia":
+                rec.info["menu_oldest_at"] = iso(s.menu_oldest_at)
             if old_checkin and self.config.city.id == "valencia":
                 rec.info["menu_checkin_at"] = old_checkin
             # A complete menu replaces its pours. Never attach yesterday's pint price to today's bottle.
