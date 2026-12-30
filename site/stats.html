@@ -399,7 +399,9 @@ const I18N = {
     "people.venues": "{n} мест",
     "people.note": "Чтобы убрать свой ник из рейтинга и скрыть карточку, напишите @oleg_sorokin. Закрытие профиля в Untappd не удаляет прежние отметки.",
     "footnote": "В журнале есть отметки с {date}.",
-    "coverage": "Для рейтинга баров считаем все подтверждённые чекины. Для личных итогов нужны отметки с именем пользователя и местом. Некоторые бары показывают всего пять последних отметок, поэтому часть чекинов мы не видим.",
+    "coverage": "Учитываем только открытые чекины с именем пользователя и местом. Некоторые бары показывают всего пять последних отметок, поэтому часть чекинов мы не видим.",
+    "coverage.yerevan": "В барах Еревана считаем и чекины без ника. Для личных итогов нужны отметки с именем пользователя и местом. Некоторые бары показывают всего пять последних отметок, поэтому часть чекинов мы не видим.",
+    "year.date_only": "Для {n} старых отметок известна только дата. В Ереване день мог отличаться.",
     "error.load": "Не удалось загрузить статистику. Обновите страницу через минуту.",
     "cities.label": "Города",
     "city.yerevan": "Ереван",
@@ -500,7 +502,9 @@ const I18N = {
     "people.venues": "{n} venues",
     "people.note": "Message @oleg_sorokin to remove your username and card. Making your Untappd profile private does not remove earlier check-ins.",
     "footnote": "The earliest check-in in the current log is from {date}.",
-    "coverage": "Bar rankings count all confirmed check-ins. Personal stats require a username and a venue. Some bars show just the five most recent check-ins, so we miss some.",
+    "coverage": "We only count public check-ins with a username and a venue. Some bars show just the five most recent check-ins, so we miss some.",
+    "coverage.yerevan": "Yerevan bar totals include check-ins without a username. Personal stats require a username and a venue. Some bars show just the five most recent check-ins, so we miss some.",
+    "year.date_only": "For {n} older check-ins, only the date is known. The local day in Yerevan may differ.",
     "error.load": "Could not load the stats. Please refresh the page in a minute.",
     "cities.label": "Cities",
     "city.yerevan": "Yerevan",
@@ -601,7 +605,9 @@ const I18N = {
     "people.venues": "{n} locales",
     "people.note": "Para retirar tu usuario y tu tarjeta, escribe a @oleg_sorokin. Hacer privado tu perfil de Untappd no elimina los registros anteriores.",
     "footnote": "El primer check-in del registro actual es del {date}.",
-    "coverage": "Para los bares contamos todos los check-ins confirmados. Para las estadísticas personales se necesitan un usuario y un local. Algunos bares solo muestran los cinco últimos, así que se nos escapan algunos.",
+    "coverage": "Solo contamos los check-ins públicos con usuario y local. Algunos bares solo muestran los cinco últimos, así que se nos escapan algunos.",
+    "coverage.yerevan": "En los bares de Ereván también contamos registros sin usuario. Para las estadísticas personales se necesitan un usuario y un local. Algunos bares solo muestran los cinco últimos, así que se nos escapan algunos.",
+    "year.date_only": "De {n} registros antiguos solo conocemos la fecha. El día local en Ereván podría ser distinto.",
     "error.load": "No se pudieron cargar las estadísticas. Actualiza la página en un minuto.",
     "cities.label": "Ciudades",
     "city.yerevan": "Ereván",
@@ -750,7 +756,8 @@ function periodData() {
   return ui.data.periods[ui.period];
 }
 function renderSummary() {
-  const s = periodData().summary;
+  const period = periodData();
+  const s = ui.section === "bars" ? period.summary : (period.journal_summary || period.summary);
   $("summary").replaceChildren(
     statTile(s.checkins, t("summary.checkins")),
     statTile(s.people, t("summary.people")),
@@ -1031,11 +1038,13 @@ function renderYear() {
     el("div", { class: "meta" }, t("year.busiest_day", {
       day: t(`wd_full.${y.weekdays.busiest}`),
       n: t("checkins.count", { n: y.weekdays.checkins }),
-    })));
+    })),
+    y.weekdays.date_only ? el("div", { class: "meta" }, t("year.date_only", { n: y.weekdays.date_only })) : "");
 }
 
 function renderFooter() {
   const date = ui.data.first_record_at ? fullDate(ui.data.first_record_at) : "";
+  if ((ui.data.city?.id || "yerevan") === "yerevan") $("coverage").textContent = t("coverage.yerevan");
   $("footnote").textContent = date ? t("footnote", { date }) : "";
 }
 function renderAll() {
@@ -1048,6 +1057,7 @@ function renderAll() {
 }
 function setSection(section) {
   ui.section = section;
+  if (ui.data) renderSummary();
   for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-pressed", String(b.dataset.section === section));
   const isYear = section === "year";
   document.querySelector(".periods").hidden = isYear;

@@ -52,7 +52,9 @@ def test_summary_counts_checkins_people_venues_beers_breweries_and_avg_rating():
         entry(2, username="bob", beer_id=200, brewery="Gyumri", venue_id=2, rating=3.0),
         entry(3, username="ann", beer_id=100, brewery="Dargett", venue_id=1, rating=None),
     ]
-    summary = all_period(empty_state(NOW), CONFIG, log)["summary"]
+    state = empty_state(NOW)
+    state.venues["2"] = VenueRec("Pub", "url", city="Yerevan", country="Armenia")
+    summary = all_period(state, CONFIG, log)["summary"]
     assert summary == {"checkins": 3, "people": 2, "venues": 2, "beers": 2, "breweries": 2, "avg_rating": 3.5}
 
 
@@ -70,7 +72,9 @@ def test_venues_ranking_orders_by_checkins_and_reports_visitors_rating_and_top_b
         entry(3, venue_id=1, username="bob", beer_id=100, rating=4.5),
         entry(4, venue_id=2, username="ann", beer_id=200, rating=3.0),
     ]
-    venues = all_period(empty_state(NOW), CONFIG, log)["venues"]
+    state = empty_state(NOW)
+    state.venues["2"] = VenueRec("Pub", "url", city="Yerevan", country="Armenia")
+    venues = all_period(state, CONFIG, log)["venues"]
     assert [v["venue_id"] for v in venues] == [1, 2]
     dors = venues[0]
     assert (dors["name"], dors["checkins"], dors["unique_visitors"], dors["avg_rating"]) == ("Dors Bar", 3, 2, 4.5)
@@ -79,7 +83,7 @@ def test_venues_ranking_orders_by_checkins_and_reports_visitors_rating_and_top_b
 
 def test_venue_name_falls_back_to_state_venues_for_an_untracked_venue():
     state = empty_state(NOW)
-    state.venues["99"] = VenueRec(name="Discovered Bar", url="https://untappd.com/v/x/99", country="Armenia")
+    state.venues["99"] = VenueRec(name="Discovered Bar", url="https://untappd.com/v/x/99", city="Yerevan", country="Armenia")
     venues = all_period(state, CONFIG, [entry(1, venue_id=99)])["venues"]
     assert venues[0]["name"] == "Discovered Bar"
 
@@ -352,3 +356,19 @@ def test_bar_only_counts_require_verified_city_and_respect_local_year_and_disabl
     assert data["periods"]["30d"]["summary"]["checkins"] == 0
     assert data["periods"]["all"]["summary"]["people"] == 0
     assert build_stats_data(state, replace(config, city=replace(config.city, id="valencia")), [], NOW)["year"] is None
+
+
+def test_period_bars_have_same_city_filter_as_year_and_leave_personal_ranking_alone():
+    from dataclasses import replace
+    state = empty_state(NOW)
+    config = replace(CONFIG, known_venue_ids=frozenset({1, 3}))
+    for vid, city in [(2, "Dilijan"), (3, "Yerevan"), (4, "Yerevan")]:
+        state.venues[str(vid)] = VenueRec("Pub", "url", city=city, country="Armenia")
+    state.venues["4"].checkins = [{"id": 8, "at": NOW.isoformat(), "bar_only": True, "date_only": True}]
+    log = [entry(n, venue_id=n) for n in range(1, 6)]
+    stats = build_stats_data(state, config, log, NOW)
+    for p in stats["periods"].values():
+        assert {v["venue_id"] for v in p["venues"]} == {1, 4}
+        assert p["summary"]["checkins"] == 3 and p["summary"]["venues"] == 2
+        assert p["people"][0]["checkins"] == p["journal_summary"]["checkins"] == 5
+    assert stats["year"]["weekdays"]["date_only"] == 1

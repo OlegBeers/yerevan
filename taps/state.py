@@ -321,7 +321,8 @@ def prune(state: State, now: datetime) -> int:
 
 def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
                   known_venue_ids: frozenset[int] = frozenset(), *,
-                  extra_activity: Sequence[VenueCheckin] = (), bar_only: frozenset[int] = frozenset(),
+                  extra_activity: Sequence[VenueCheckin] = (),
+                  bar_only: Mapping[tuple[int, int], datetime] | None = None,
                   attributed: frozenset[int] = frozenset(), bar_since: datetime | None = None,
                   bar_venues: frozenset[int] = frozenset()) -> None:
     """v1.1: state.venues from every fetch's venue_meta (own venue: logo/verified) and venue_checkins
@@ -343,8 +344,6 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
             ids = seen_ids.setdefault(key, {c["id"] for c in rec.checkins})
             if vc.checkin_id not in ids:
                 item = {"id": vc.checkin_id, "at": iso(vc.at)}
-                if vc.checkin_id in bar_only:
-                    item["bar_only"] = True
                 rec.checkins.append(item)
                 ids.add(vc.checkin_id)
 
@@ -363,6 +362,11 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
         for c in rec.checkins:
             if c["id"] in attributed:
                 c.pop("bar_only", None)
+                c.pop("date_only", None)
+            elif bar_only and (stamp := bar_only.get((int(vid), c["id"]))):
+                # A previous run or the first source in this run may only have supplied a date.
+                c.update(at=iso(stamp), bar_only=True)
+                c.pop("date_only", None)
             at = parse_iso(c["at"])
             if (age_days(at, now) <= VENUE_KEEP_DAYS or
                     (c.get("bar_only") and bar_since is not None and at >= bar_since and int(vid) in bar_venues)):

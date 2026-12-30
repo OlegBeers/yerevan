@@ -2224,7 +2224,8 @@ breweries: []
     assert world.run(morning + timedelta(hours=1), no_digest=True) == 0
     assert not world.untappd.urls and world.state().untappd.topup_date is None
     evening = ('<div class="venue-page" data-venue-id="12252462"></div>' + activity("eve", 100, "08")
-               + activity("anna", 101, "13") + activity("hidden", 102, "13"))
+               + activity("anna", 101, "13") + activity("hidden", 102, "13")
+               + activity("missing", 103, "13").replace("/user/missing/", "/"))
     world.next_run(untappd=FakeUntappd({GARGOYLE: evening}))
     assert world.run(NOW, no_digest=True) == 0
     assert world.untappd.urls.count(GARGOYLE) == 1
@@ -2233,6 +2234,11 @@ breweries: []
     assert by_id[100].time == "2026-09-24T05:00:00+00:00"
     venue_ids = [c["id"] for c in world.state().venues["12252462"].checkins]
     assert venue_ids.count(101) == 1 and 102 not in venue_ids
+    assert venue_ids.count(103) == 1 and 103 not in by_id
+    assert next(c for c in world.state().venues["12252462"].checkins if c["id"] == 103)["bar_only"]
+    stats = json.loads((world.repo / "site/stats.json").read_text())
+    bar = stats["periods"]["30d"]["venues"][0]
+    assert bar["checkins"] == bar["named_checkins"] + 1
     assert "u:101" not in world.state().pairs["gargoyle"] and not world.sends
     assert world.state().untappd.topup_date == "2026-09-24"
     world.next_run()

@@ -1365,7 +1365,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         alerter.resolve("checkins:load")
     # Keep the city of a confirmed venue while its check-ins can still contribute to the year.
     logged_venues = {entry.venue_id for entry in checkin_log or []}
-    bar_only, attributed, bar_venues = frozenset(), frozenset(), frozenset()
+    bar_only, attributed, bar_venues = {}, frozenset(), frozenset()
     bar_since = None
     if config.city.id == "yerevan":
         local = to_local(now, tz)
@@ -1377,14 +1377,15 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
             attributed = frozenset(known | {e.id for e in checkin_log} |
                                    {c.checkin_id for c in rows if c.username and normalize_username(c.username) in hidden})
             # Remember the number, not the author, while a new venue is waiting for its city check.
-            bar_only = frozenset(c.checkin_id for c in rows if c.venue_id is not None and not c.at_home
-                                 and c.checkin_id not in attributed and c.exact_time and c.created_at <= now)
+            bar_only = {(c.venue_id, c.checkin_id): c.created_at for c in rows
+                        if c.venue_id is not None and not c.at_home and c.checkin_id not in attributed
+                        and c.exact_time and c.created_at <= now}
     activity = []
     if stats_only and checkin_log is not None:
         # Keep only accepted IDs/times for the next activity ranking. Never merge as a beer source.
         accepted = {(e.id, e.venue_id, e.username, e.time) for e in checkin_log}
         activity = checkins_to_venue_checkins([
-            c for c in stats_only if c.checkin_id in bar_only or (c.venue_id in config.known_venue_ids
+            c for c in stats_only if (c.venue_id, c.checkin_id) in bar_only or (c.venue_id in config.known_venue_ids
             and (c.checkin_id, c.venue_id, c.username, iso(c.created_at)) in accepted)])
     record_venues(state, results, now, config.known_venue_ids | logged_venues, extra_activity=activity,
                   bar_only=bar_only, attributed=attributed, bar_since=bar_since, bar_venues=bar_venues)

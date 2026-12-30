@@ -393,6 +393,7 @@ def test_valencia_year_card_has_local_art_and_wraps_at_mobile_width(open_page):
     page.click(".lang [data-lang=es]")
     page.fill("#year-user", "annadrinks")
     assert text(page, ".year-city") == "Valencia · 2026"
+    assert "Solo contamos los check-ins públicos con usuario y local" in text(page, "#coverage")
     assert "30.09.2026" not in text(page, "#year-sample")
     assert "30.09.2026" not in text(page, ".my-year-card")
     assert page.is_visible(".my-year-art .coast") and page.is_hidden(".my-year-art .ararat")
@@ -417,4 +418,21 @@ def test_bars_show_total_named_subset_and_no_invented_visitors(open_page):
     page.click(".lang [data-lang=en]")
     assert "90 check-ins · 5 with a username" in cards.first.inner_text()
     assert "0 people" not in cards.last.inner_text()
+    assert not problems
+
+
+def test_bar_summary_is_local_and_archive_dates_are_explained(open_page):
+    data = make_year_stats()
+    period = data["periods"]["30d"]
+    period["journal_summary"] = dict(period["summary"], checkins=6)
+    data["year"]["weekdays"]["date_only"] = 38
+    page, problems = open_page(data, locale="ru-RU")
+    assert "чекины без ника" in text(page, "#coverage")
+    for tab in ["people", "beer", "bars"]:
+        page.click("#tab-" + tab)
+        assert tile_nums(page)[0] == ("3" if tab == "bars" else "6")
+    page.click("#tab-year")
+    assert "38 старых отметок" in text(page, "#year-weekdays")
+    page.click(".lang [data-lang=en]")
+    assert "38 older check-ins" in text(page, "#year-weekdays")
     assert not problems
