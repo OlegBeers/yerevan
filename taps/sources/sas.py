@@ -4,6 +4,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup, Tag
@@ -89,9 +90,10 @@ def _cards(products: list[Tag], section: str) -> list[SasCard]:
         sold_out = unavailable and _text(unavailable).casefold() == "not available"
         if not counter and not sold_out:
             continue
-        if (price and not value) or (counter and not quantity.isdecimal()):
+        if (price and not value) or (counter and not re.fullmatch(r"\d+(?:\.\d+)?", quantity)):
             continue
-        in_stock = bool(quantity) and int(quantity) > 0
+        # SAS reports fractional stock (e.g. 2050.5), but beer is sold by the piece.
+        in_stock = bool(quantity) and Decimal(quantity) >= 1
         if in_stock and (value is None or sold_out):
             continue
         cards.append(SasCard(

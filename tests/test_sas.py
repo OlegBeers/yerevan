@@ -191,6 +191,24 @@ def test_fetch_known_items_cost_no_product_page():
     assert http.product_urls() == []
 
 
+@pytest.mark.parametrize("quantity, available", [
+    ("2050.5", True), ("1.0", True), ("0.99999999999999999", False), ("0.0", False),
+])
+def test_decimal_stock_requires_one_whole_unit_and_keeps_the_catalog(quantity, available):
+    page = ARM_P1.replace('data-max-quantity="1078"', f'data-max-quantity="{quantity}"', 1)
+    result, _ = fetch(pages={**catalog(), list_url("armyanskoe", 1): page})
+    assert result.ok and len(result.sightings) == 207
+    kilikia = next(s for s in result.sightings if s.shop_item_id == "135838")
+    assert kilikia.in_stock is available and kilikia.price_amd == 560
+
+
+@pytest.mark.parametrize("quantity", ["", "-1", "1.2.3", "1.", "1e3", "NaN", "1,500"])
+def test_ambiguous_quantity_still_rejects_the_page(quantity):
+    page = ARM_P1.replace('data-max-quantity="1078"', f'data-max-quantity="{quantity}"', 1)
+    result, _ = fetch(pages={**catalog(), list_url("armyanskoe", 1): page})
+    assert (result.ok, result.error, result.sightings) == (False, "incomplete", [])
+
+
 def test_fetch_reads_the_product_page_of_each_new_item_once():
     known = all_ids() - {"135534", "682628"}
     result, http = fetch(known=known)
