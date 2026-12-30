@@ -32,6 +32,7 @@
 {"beer_id": 3416471, "brewery": "Dors", "id": 1602564592, "rating": 3.0, "time": "2026-09-19T13:55:28+00:00", "username": "beer-label-coaster", "venue_id": 9312556}
 {"beer_id": 1188254, "brewery": "Beer Academy", "id": 1602614811, "rating": 3.5, "time": "2026-09-19T15:49:40+00:00", "username": "beer-label-coaster", "venue_id": 10274653}
 {"beer_id": 745711, "brewery": "Beer Academy", "id": 1602615380, "rating": 3.5, "time": "2026-09-19T15:50:47+00:00", "username": "beer-label-coaster", "venue_id": 10274653}
+{"beer_id": 5437849, "brewery": "379 Torch & Brew", "id": 1602622201, "rating": null, "time": "2026-09-19T16:03:59+00:00", "username": "fzuerche", "venue_id": 2162817}
 {"beer_id": 1589256, "brewery": "Beer Academy", "id": 1602637746, "rating": 3.75, "time": "2026-09-19T16:30:05+00:00", "username": "Sterburg", "venue_id": 10274653}
 {"beer_id": 1589256, "brewery": "Beer Academy", "id": 1602645891, "rating": 3.25, "time": "2026-09-19T16:43:25+00:00", "username": "MaartenvS", "venue_id": 10274653}
 {"beer_id": 5817002, "brewery": "Dahook", "id": 1602693370, "rating": 4.0, "time": "2026-09-19T17:55:37+00:00", "username": "beer-label-coaster", "venue_id": 14268335}
@@ -54,8 +55,15 @@
 {"beer_id": 5771767, "brewery": "Alpenberg Yerevan", "id": 1603192431, "rating": 3.5, "time": "2026-09-21T12:10:44+00:00", "username": "elizasmirnova", "venue_id": 12574344}
 {"beer_id": 3390607, "brewery": "Dors", "id": 1603239820, "rating": 3.5, "time": "2026-09-21T18:41:37+00:00", "username": "Nika_Kamentseva", "venue_id": 9312556}
 {"beer_id": 3391972, "brewery": "Dors", "id": 1603240128, "rating": 3.5, "time": "2026-09-21T18:43:11+00:00", "username": "Nika_Kamentseva", "venue_id": 9312556}
+{"beer_id": 1518443, "brewery": "Dargett Brewery", "id": 1603598509, "rating": null, "time": "2026-09-24T09:29:01+00:00", "username": "Little_Dream", "venue_id": 4640403}
+{"beer_id": 1518441, "brewery": "Dargett Brewery", "id": 1603598959, "rating": null, "time": "2026-09-24T09:41:58+00:00", "username": "Little_Dream", "venue_id": 4640403}
+{"beer_id": 1533350, "brewery": "Dargett Brewery", "id": 1603602617, "rating": null, "time": "2026-09-24T10:57:20+00:00", "username": "Little_Dream", "venue_id": 4640403}
+{"beer_id": 3136914, "brewery": "Dargett Brewery", "id": 1603602934, "rating": null, "time": "2026-09-24T11:03:05+00:00", "username": "Little_Dream", "venue_id": 4640403}
+{"beer_id": 2244125, "brewery": "Dargett Brewery", "id": 1603603765, "rating": null, "time": "2026-09-24T11:17:30+00:00", "username": "Little_Dream", "venue_id": 4640403}
+{"beer_id": 1518447, "brewery": "Dargett Brewery", "id": 1603604272, "rating": null, "time": "2026-09-24T11:24:43+00:00", "username": "Little_Dream", "venue_id": 4640403}
 {"beer_id": 745711, "brewery": "Beer Academy", "id": 1603657331, "rating": 4.0, "time": "2026-09-24T17:40:27+00:00", "username": "Mainswiring", "venue_id": 10274653}
 {"beer_id": 1188254, "brewery": "Beer Academy", "id": 1603668307, "rating": 3.5, "time": "2026-09-24T18:17:41+00:00", "username": "Little_Dream", "venue_id": 10274653}
+{"beer_id": 2449774, "brewery": "Zagovor Brewery", "id": 1603709007, "rating": null, "time": "2026-09-24T20:29:44+00:00", "username": "Little_Dream", "venue_id": 13510969}
 {"beer_id": 1511161, "brewery": "Beer Academy", "id": 1603809675, "rating": 5.0, "time": "2026-09-25T12:44:50+00:00", "username": "hans_wurst_5832", "venue_id": 368914}
 {"beer_id": 745711, "brewery": "Beer Academy", "id": 1603809740, "rating": 3.5, "time": "2026-09-25T12:45:27+00:00", "username": "hans_wurst_5832", "venue_id": 368914}
 {"beer_id": 5849808, "brewery": "Dors", "id": 1603809818, "rating": 3.5, "time": "2026-09-25T12:46:03+00:00", "username": "Udonis", "venue_id": 9312556}
@@ -75,7 +83,10 @@
 {"beer_id": 5817007, "brewery": "Dahook", "id": 1604220231, "rating": 4.0, "time": "2026-09-26T15:10:44+00:00", "username": "PRoald", "venue_id": 2162817}
 {"beer_id": 3390727, "brewery": "Dors", "id": 1604312685, "rating": 3.5, "time": "2026-09-26T17:51:37+00:00", "username": "Larsandrehj", "venue_id": 9312556}
 {"beer_id": 3391972, "brewery": "Dors", "id": 1604316209, "rating": 3.5, "time": "2026-09-26T17:56:55+00:00", "username": "Larsandrehj", "venue_id": 9312556}
+{"beer_id": 2244125, "brewery": "Dargett Brewery", "id": 1604325543, "rating": null, "time": "2026-09-26T18:11:03+00:00", "username": "Udonis", "venue_id": 4640403}
 {"beer_id": 6810504, "brewery": "Dors", "id": 1604326589, "rating": 3.5, "time": "2026-09-26T18:12:31+00:00", "username": "Larsandrehj", "venue_id": 9312556}
+{"beer_id": 1518447, "brewery": "Dargett Brewery", "id": 1604341649, "rating": null, "time": "2026-09-26T18:34:07+00:00", "username": "Udonis", "venue_id": 4640403}
+{"beer_id": 1533350, "brewery": "Dargett Brewery", "id": 1604348330, "rating": null, "time": "2026-09-26T18:44:07+00:00", "username": "Udonis", "venue_id": 4640403}
 {"beer_id": 5953168, "brewery": "379 Torch & Brew", "id": 1604427539, "rating": 4.25, "time": "2026-09-26T20:42:53+00:00", "username": "Udonis", "venue_id": 2162817}
 {"beer_id": 3390727, "brewery": "Dors", "id": 1604585487, "rating": 3.0, "time": "2026-09-27T12:17:13+00:00", "username": "Klpetro", "venue_id": 9312556}
 {"beer_id": 3404979, "brewery": "Dors", "id": 1604586017, "rating": 3.0, "time": "2026-09-27T12:20:19+00:00", "username": "Klpetro", "venue_id": 9312556}
@@ -139,6 +150,7 @@
 {"beer_id": 1538345, "brewery": "Dargett Brewery", "id": 1605228761, "rating": 3.5, "time": "2026-10-01T15:22:32+00:00", "username": "beer-label-coaster", "venue_id": 4640403}
 {"beer_id": 1518439, "brewery": "Dargett Brewery", "id": 1605229018, "rating": 3.25, "time": "2026-10-01T15:24:15+00:00", "username": "ch55", "venue_id": 4640403}
 {"beer_id": 5817002, "brewery": "Dahook", "id": 1605229141, "rating": 3.5, "time": "2026-10-01T15:25:00+00:00", "username": "SHAMPINION", "venue_id": 8280742}
+{"beer_id": 1518441, "brewery": "Dargett Brewery", "id": 1605229751, "rating": null, "time": "2026-10-01T15:28:49+00:00", "username": "Udonis", "venue_id": 12576005}
 {"beer_id": 1547626, "brewery": "Dargett Brewery", "id": 1605230135, "rating": 3.5, "time": "2026-10-01T15:31:19+00:00", "username": "ch55", "venue_id": 4640403}
 {"beer_id": 1559917, "brewery": "Dargett Brewery", "id": 1605231689, "rating": 2.75, "time": "2026-10-01T15:41:16+00:00", "username": "ch55", "venue_id": 4640403}
 {"beer_id": 4775562, "brewery": "379 Torch & Brew", "id": 1605233098, "rating": 2.75, "time": "2026-10-01T15:49:24+00:00", "username": "Udonis", "venue_id": 12576005}
@@ -240,6 +252,7 @@
 {"beer_id": 1518447, "brewery": "Dargett Brewery", "id": 1605844625, "rating": 3.3, "time": "2026-10-03T16:32:24+00:00", "username": "jojo71_bier", "venue_id": 4640403}
 {"beer_id": 3136914, "brewery": "Dargett Brewery", "id": 1605861467, "rating": 3.3, "time": "2026-10-03T17:00:02+00:00", "username": "jojo71_bier", "venue_id": 4640403}
 {"beer_id": 5805075, "brewery": "Dargett Brewery", "id": 1605861945, "rating": 3.3, "time": "2026-10-03T17:00:53+00:00", "username": "jojo71_bier", "venue_id": 4640403}
+{"beer_id": 4993618, "brewery": "Plan B Brewery", "id": 1605863524, "rating": null, "time": "2026-10-03T17:03:32+00:00", "username": "chorzow", "venue_id": 12252462}
 {"beer_id": 2244125, "brewery": "Dargett Brewery", "id": 1605886430, "rating": 4.2, "time": "2026-10-03T17:39:33+00:00", "username": "jojo71_bier", "venue_id": 4640403}
 {"beer_id": 1518443, "brewery": "Dargett Brewery", "id": 1605908916, "rating": 3.3, "time": "2026-10-03T18:13:23+00:00", "username": "jojo71_bier", "venue_id": 4640403}
 {"beer_id": 3152548, "brewery": "Dargett Brewery", "id": 1605933606, "rating": 3.1, "time": "2026-10-03T18:48:34+00:00", "username": "jojo71_bier", "venue_id": 4640403}
@@ -284,6 +297,7 @@
 {"beer_id": 1518439, "brewery": "Dargett Brewery", "id": 1606532962, "rating": 3.5, "time": "2026-10-06T16:13:04+00:00", "username": "AndyJH76", "venue_id": 2162817}
 {"beer_id": 5351478, "brewery": "Shame", "id": 1606545409, "rating": 3.0, "time": "2026-10-06T17:25:40+00:00", "username": "Hans1979", "venue_id": 9324104}
 {"beer_id": 1533350, "brewery": "Dargett Brewery", "id": 1606568372, "rating": 4.0, "time": "2026-10-06T19:23:49+00:00", "username": "Bernd-82110", "venue_id": 4640403}
+{"beer_id": 1554084, "brewery": "Dargett Brewery", "id": 1606644819, "rating": null, "time": "2026-10-07T12:38:13+00:00", "username": "AndyJH76", "venue_id": 5837228}
 {"beer_id": 5849808, "brewery": "Dors", "id": 1606647477, "rating": 2.75, "time": "2026-10-07T13:20:17+00:00", "username": "Hans1979", "venue_id": 9312556}
 {"beer_id": 3416471, "brewery": "Dors", "id": 1606648122, "rating": 3.25, "time": "2026-10-07T13:29:12+00:00", "username": "Hans1979", "venue_id": 9312556}
 {"beer_id": 4409812, "brewery": "Dors", "id": 1606648328, "rating": 4.0, "time": "2026-10-07T13:32:03+00:00", "username": "Hans1979", "venue_id": 9312556}
@@ -406,6 +420,7 @@
 {"beer_id": 5579736, "brewery": "Moscow Brewing Company (Московская Пивоваренная Компания)", "id": 1608329948, "rating": 3.6, "time": "2026-10-14T17:05:51+00:00", "username": "ironmanjt", "venue_id": 13510969}
 {"beer_id": 2897667, "brewery": "Moscow Brewing Company (Московская Пивоваренная Компания)", "id": 1608331013, "rating": 3.6, "time": "2026-10-14T17:11:03+00:00", "username": "ironmanjt", "venue_id": 13510969}
 {"beer_id": 2449774, "brewery": "Zagovor Brewery", "id": 1608338224, "rating": 3.9, "time": "2026-10-14T17:43:26+00:00", "username": "ironmanjt", "venue_id": 13510969}
+{"beer_id": 6773460, "brewery": "Plan B Brewery", "id": 1608345973, "rating": null, "time": "2026-10-14T18:16:53+00:00", "username": "Niflxeim", "venue_id": 12252462}
 {"beer_id": 3794938, "brewery": "Panzer Brewery", "id": 1608351301, "rating": 3.6, "time": "2026-10-14T18:39:15+00:00", "username": "ironmanjt", "venue_id": 13510969}
 {"beer_id": 2507978, "brewery": "Dargett Brewery", "id": 1608352251, "rating": 4.0, "time": "2026-10-14T18:43:08+00:00", "username": "tima_popov", "venue_id": 4640403}
 {"beer_id": 745711, "brewery": "Beer Academy", "id": 1608352258, "rating": 3.75, "time": "2026-10-14T18:43:09+00:00", "username": "Bernd-82110", "venue_id": 10274653}
@@ -510,9 +525,11 @@
 {"beer_id": 5817020, "brewery": "Dahook", "id": 1609484467, "rating": 3.0, "time": "2026-10-18T14:29:53+00:00", "username": "edcook", "venue_id": 14268335}
 {"beer_id": 5817013, "brewery": "Dahook", "id": 1609484490, "rating": 3.75, "time": "2026-10-18T14:29:58+00:00", "username": "wilfcockhill98", "venue_id": 14268335}
 {"beer_id": 5817002, "brewery": "Dahook", "id": 1609485013, "rating": 3.5, "time": "2026-10-18T14:32:06+00:00", "username": "edcook", "venue_id": 14268335}
+{"beer_id": 1803102, "brewery": "Plan B Brewery", "id": 1609538133, "rating": null, "time": "2026-10-18T17:26:51+00:00", "username": "mikee88", "venue_id": 12252462}
 {"beer_id": 6166058, "brewery": "Brewlok Brewery", "id": 1609539150, "rating": 4.5, "time": "2026-10-18T17:29:41+00:00", "username": "outtaworld", "venue_id": 13510969}
 {"beer_id": 5771761, "brewery": "Alpenberg Yerevan", "id": 1609542427, "rating": 2.75, "time": "2026-10-18T17:38:34+00:00", "username": "JoeriSchinkel", "venue_id": 12574344}
 {"beer_id": 5771767, "brewery": "Alpenberg Yerevan", "id": 1609542707, "rating": 2.75, "time": "2026-10-18T17:39:23+00:00", "username": "JoeriSchinkel", "venue_id": 12574344}
+{"beer_id": 6780195, "brewery": "Selfmade Brewery", "id": 1609583017, "rating": null, "time": "2026-10-18T19:28:04+00:00", "username": "Bulaaaaaaat", "venue_id": 12252462}
 {"beer_id": 5953168, "brewery": "379 Torch & Brew", "id": 1609585194, "rating": 3.75, "time": "2026-10-18T19:34:20+00:00", "username": "edcook", "venue_id": 2162817}
 {"beer_id": 1674726, "brewery": "Dargett Brewery", "id": 1609682099, "rating": 3.75, "time": "2026-10-19T11:05:40+00:00", "username": "DanielRyanemptyglass", "venue_id": 4640403}
 {"beer_id": 5535943, "brewery": "Bever", "id": 1609682647, "rating": 3.0, "time": "2026-10-19T11:17:15+00:00", "username": "Shortly68", "venue_id": 7536407}
@@ -544,6 +561,7 @@
 {"beer_id": 5817013, "brewery": "Dahook", "id": 1609964169, "rating": null, "time": "2026-10-21T15:40:36+00:00", "username": "Eastdyke", "venue_id": 12252462}
 {"beer_id": 6266160, "brewery": "Pulpulak", "id": 1609981516, "rating": 3.75, "time": "2026-10-21T17:13:28+00:00", "username": "telebiker", "venue_id": 12734409}
 {"beer_id": 6728863, "brewery": "Pulpulak", "id": 1609983259, "rating": 3.75, "time": "2026-10-21T17:21:33+00:00", "username": "telebiker", "venue_id": 12734409}
+{"beer_id": 2396150, "brewery": "Selfmade Brewery", "id": 1609983329, "rating": null, "time": "2026-10-21T17:21:57+00:00", "username": "Eastdyke", "venue_id": 12252462}
 {"beer_id": 6936925, "brewery": "Bloom Hills", "id": 1609983740, "rating": 3.0, "time": "2026-10-21T17:23:36+00:00", "username": "telebiker", "venue_id": 12734409}
 {"beer_id": 5817002, "brewery": "Dahook", "id": 1609989638, "rating": 2.5, "time": "2026-10-21T17:50:11+00:00", "username": "Eastdyke", "venue_id": 13510969}
 {"beer_id": 30445, "brewery": "Dortmunder Actien-Brauerei", "id": 1609992128, "rating": 4.0, "time": "2026-10-21T18:01:29+00:00", "username": "kireinayuki", "venue_id": 13510969}
@@ -571,9 +589,14 @@
 {"beer_id": 5668368, "brewery": "Dargett Brewery", "id": 1610117994, "rating": null, "time": "2026-10-22T15:12:08+00:00", "username": "martinhay", "venue_id": 4640403}
 {"beer_id": 1570010, "brewery": "Dargett Brewery", "id": 1610121224, "rating": null, "time": "2026-10-22T15:31:30+00:00", "username": "martinhay", "venue_id": 4640403}
 {"beer_id": 2301685, "brewery": "Dargett Brewery", "id": 1610123624, "rating": null, "time": "2026-10-22T15:45:38+00:00", "username": "martinhay", "venue_id": 4640403}
+{"beer_id": 6798926, "brewery": "Selfmade Brewery", "id": 1610131065, "rating": null, "time": "2026-10-22T16:22:08+00:00", "username": "ho66it", "venue_id": 12252462}
 {"beer_id": 745709, "brewery": "Beer Academy", "id": 1610134471, "rating": 4.0, "time": "2026-10-22T16:36:34+00:00", "username": "ODG", "venue_id": 10274653}
 {"beer_id": 1518439, "brewery": "Dargett Brewery", "id": 1610137258, "rating": 3.25, "time": "2026-10-22T16:47:48+00:00", "username": "Frank_Dekker", "venue_id": 3475201}
+{"beer_id": 4080449, "brewery": "Selfmade Brewery", "id": 1610139370, "rating": null, "time": "2026-10-22T16:56:49+00:00", "username": "ho66it", "venue_id": 12252462}
+{"beer_id": 6807306, "brewery": "Selfmade Brewery", "id": 1610147950, "rating": null, "time": "2026-10-22T17:29:53+00:00", "username": "ho66it", "venue_id": 12252462}
 {"beer_id": 745709, "brewery": "Beer Academy", "id": 1610151998, "rating": 3.25, "time": "2026-10-22T17:44:59+00:00", "username": "Gatalin", "venue_id": 3475201}
+{"beer_id": 5517060, "brewery": "Selfmade Brewery", "id": 1610156111, "rating": null, "time": "2026-10-22T17:59:19+00:00", "username": "ho66it", "venue_id": 12252462}
+{"beer_id": 4155454, "brewery": "Plan B Brewery", "id": 1610166455, "rating": null, "time": "2026-10-22T18:34:35+00:00", "username": "ho66it", "venue_id": 12252462}
 {"beer_id": 5172885, "brewery": "Brewmen", "id": 1610182473, "rating": 4.0, "time": "2026-10-22T19:27:11+00:00", "username": "ho66it", "venue_id": 13510969}
 {"beer_id": 5523617, "brewery": "Brewlok Brewery", "id": 1610190526, "rating": 3.75, "time": "2026-10-22T19:55:04+00:00", "username": "ho66it", "venue_id": 13510969}
 {"beer_id": 6630807, "brewery": "Brewmen", "id": 1610197290, "rating": 3.75, "time": "2026-10-22T20:18:34+00:00", "username": "ho66it", "venue_id": 13510969}
@@ -1047,8 +1070,10 @@
 {"beer_id": 1188254, "brewery": "Beer Academy", "id": 1619617184, "rating": 4.0, "time": "2026-12-05T15:15:24+00:00", "username": "jvrey", "venue_id": 10274653}
 {"beer_id": 5535943, "brewery": "Bever", "id": 1619624811, "rating": 3.0, "time": "2026-12-05T15:38:20+00:00", "username": "beerdrinkingpanda", "venue_id": 9171863}
 {"beer_id": 5535943, "brewery": "Bever", "id": 1619629565, "rating": 3.25, "time": "2026-12-05T15:51:15+00:00", "username": "beerdrinkingpenguin", "venue_id": 9171863}
+{"beer_id": 1518439, "brewery": "Dargett Brewery", "id": 1619642741, "rating": null, "time": "2026-12-05T16:24:04+00:00", "username": "kosmik78", "venue_id": 6802076}
 {"beer_id": 5817002, "brewery": "Dahook", "id": 1619656240, "rating": 3.75, "time": "2026-12-05T16:54:46+00:00", "username": "Jnlianvdh", "venue_id": 14268335}
 {"beer_id": 5817002, "brewery": "Dahook", "id": 1619656926, "rating": 3.5, "time": "2026-12-05T16:56:19+00:00", "username": "milnwatt", "venue_id": 14268335}
+{"beer_id": 1518439, "brewery": "Dargett Brewery", "id": 1619666861, "rating": null, "time": "2026-12-05T17:16:13+00:00", "username": "donheli123789", "venue_id": 6802076}
 {"beer_id": 1674726, "brewery": "Dargett Brewery", "id": 1619670133, "rating": 3.5, "time": "2026-12-05T17:22:21+00:00", "username": "Lexikus", "venue_id": 4640403}
 {"beer_id": 1674726, "brewery": "Dargett Brewery", "id": 1619673726, "rating": 3.5, "time": "2026-12-05T17:29:08+00:00", "username": "Lexikus", "venue_id": 4640403}
 {"beer_id": 1547626, "brewery": "Dargett Brewery", "id": 1619677360, "rating": 3.5, "time": "2026-12-05T17:35:48+00:00", "username": "Lexikus", "venue_id": 4640403}
@@ -1279,6 +1304,7 @@
 {"beer_id": 745711, "brewery": "Beer Academy", "id": 1621062333, "rating": null, "time": "2026-12-12T11:13:44+00:00", "username": "Sjaop", "venue_id": 368914}
 {"beer_id": 2899216, "brewery": "Beer Academy", "id": 1621065334, "rating": null, "time": "2026-12-12T11:41:00+00:00", "username": "Sjaop", "venue_id": 368914}
 {"beer_id": 5787839, "brewery": "Brouwerij St.Bernardus", "id": 1621071357, "rating": 3.75, "time": "2026-12-12T12:26:34+00:00", "username": "Klechkin1924", "venue_id": 13510969}
+{"beer_id": 9254, "brewery": "Augustiner-Bräu München", "id": 1621080160, "rating": null, "time": "2026-12-12T13:18:18+00:00", "username": "OlafMartenss", "venue_id": 2162817}
 {"beer_id": 745709, "brewery": "Beer Academy", "id": 1621083649, "rating": 3.25, "time": "2026-12-12T13:36:59+00:00", "username": "JanNMGN", "venue_id": 10274653}
 {"beer_id": 1188254, "brewery": "Beer Academy", "id": 1621103265, "rating": 3.0, "time": "2026-12-12T14:57:30+00:00", "username": "Martijn013", "venue_id": 10274653}
 {"beer_id": 1511161, "brewery": "Beer Academy", "id": 1621103444, "rating": 2.0, "time": "2026-12-12T14:58:09+00:00", "username": "Martijn013", "venue_id": 10274653}
@@ -1308,6 +1334,7 @@
 {"beer_id": 2244125, "brewery": "Dargett Brewery", "id": 1621222982, "rating": 3.5, "time": "2026-12-12T19:12:13+00:00", "username": "Luka_luka", "venue_id": 4640403}
 {"beer_id": 2345623, "brewery": "Dargett Brewery", "id": 1621223770, "rating": 3.5, "time": "2026-12-12T19:13:35+00:00", "username": "Luka_luka", "venue_id": 4640403}
 {"beer_id": 1518441, "brewery": "Dargett Brewery", "id": 1621299043, "rating": 2.75, "time": "2026-12-12T21:07:36+00:00", "username": "JanNMGN", "venue_id": 2162817}
+{"beer_id": 1517697, "brewery": "Volfas Engelman", "id": 1621318794, "rating": null, "time": "2026-12-12T21:40:16+00:00", "username": "PieterKroon", "venue_id": 2162817}
 {"beer_id": 6385601, "brewery": "379 Torch & Brew", "id": 1621459244, "rating": 3.5, "time": "2026-12-13T10:51:35+00:00", "username": "hekit", "venue_id": 12252462}
 {"beer_id": 6810504, "brewery": "Dors", "id": 1621460191, "rating": 3.5, "time": "2026-12-13T11:04:49+00:00", "username": "Klotys", "venue_id": 9312556}
 {"beer_id": 3404979, "brewery": "Dors", "id": 1621460334, "rating": 3.75, "time": "2026-12-13T11:06:53+00:00", "username": "Klotys", "venue_id": 9312556}
@@ -1336,6 +1363,9 @@
 {"beer_id": 18974, "brewery": "Devils Backbone Brewing Company", "id": 1621555103, "rating": 3.25, "time": "2026-12-13T18:48:58+00:00", "username": "arjen_hooghiemstra_biertjuh", "venue_id": 4640403}
 {"beer_id": 1674726, "brewery": "Dargett Brewery", "id": 1621555384, "rating": null, "time": "2026-12-13T18:49:41+00:00", "username": "arjen_hooghiemstra_biertjuh", "venue_id": 4640403}
 {"beer_id": 1802346, "brewery": "Brewlok Brewery", "id": 1621563357, "rating": 3.25, "time": "2026-12-13T19:12:24+00:00", "username": "Martijn013", "venue_id": 13510969}
+{"beer_id": 106488, "brewery": "Kotayk Brewery", "id": 1621581888, "rating": null, "time": "2026-12-13T20:03:59+00:00", "username": "arjen_hooghiemstra_biertjuh", "venue_id": 2162817}
+{"beer_id": 106488, "brewery": "Kotayk Brewery", "id": 1621582429, "rating": null, "time": "2026-12-13T20:05:40+00:00", "username": "Hampiee", "venue_id": 2162817}
+{"beer_id": 6857983, "brewery": "Duvel Moortgat", "id": 1621600534, "rating": null, "time": "2026-12-13T21:01:26+00:00", "username": "NEC4EVER", "venue_id": 2162817}
 {"beer_id": 1570010, "brewery": "Dargett Brewery", "id": 1621615779, "rating": 3.7, "time": "2026-12-13T21:55:49+00:00", "username": "NEC4EVER", "venue_id": 2162817}
 {"beer_id": 2899216, "brewery": "Beer Academy", "id": 1621675670, "rating": 3.3, "time": "2026-12-14T10:28:34+00:00", "username": "Luka_luka", "venue_id": 10274653}
 {"beer_id": 1188254, "brewery": "Beer Academy", "id": 1621675881, "rating": 3.2, "time": "2026-12-14T10:36:39+00:00", "username": "Luka_luka", "venue_id": 10274653}
@@ -1345,6 +1375,7 @@
 {"beer_id": 5535943, "brewery": "Bever", "id": 1621689204, "rating": 2.3, "time": "2026-12-14T15:57:15+00:00", "username": "Luka_luka", "venue_id": 13510969}
 {"beer_id": 6679897, "brewery": "Brewmen", "id": 1621698323, "rating": 4.0, "time": "2026-12-14T17:23:37+00:00", "username": "VeryBadGauss", "venue_id": 13510969}
 {"beer_id": 1518447, "brewery": "Dargett Brewery", "id": 1621712630, "rating": 3.4, "time": "2026-12-14T18:59:38+00:00", "username": "Luka_luka", "venue_id": 11633079}
+{"beer_id": 5385, "brewery": "Budějovický Budvar", "id": 1621718604, "rating": null, "time": "2026-12-14T19:33:06+00:00", "username": "chrise007", "venue_id": 2162817}
 {"beer_id": 1518439, "brewery": "Dargett Brewery", "id": 1621725387, "rating": 3.25, "time": "2026-12-14T20:10:20+00:00", "username": "chrise007", "venue_id": 2162817}
 {"beer_id": 5953168, "brewery": "379 Torch & Brew", "id": 1621786356, "rating": null, "time": "2026-12-15T10:48:43+00:00", "username": "Sjaop", "venue_id": 2162817}
 {"beer_id": 2508041, "brewery": "Dargett Brewery", "id": 1621786680, "rating": null, "time": "2026-12-15T11:01:46+00:00", "username": "Sjaop", "venue_id": 2162817}
@@ -1383,6 +1414,9 @@
 {"beer_id": 2899216, "brewery": "Beer Academy", "id": 1623195127, "rating": 4.0, "time": "2026-12-21T13:09:51+00:00", "username": "olya_zhuzhu", "venue_id": 10274653}
 {"beer_id": 2899216, "brewery": "Beer Academy", "id": 1623360620, "rating": 3.5, "time": "2026-12-22T12:42:58+00:00", "username": "MHuijz", "venue_id": 368914}
 {"beer_id": 3781982, "brewery": "Brewmen", "id": 1623362865, "rating": 3.75, "time": "2026-12-22T13:18:19+00:00", "username": "Klechkin1924", "venue_id": 13510969}
+{"beer_id": 1559917, "brewery": "Dargett Brewery", "id": 1623417410, "rating": null, "time": "2026-12-22T18:41:07+00:00", "username": "MHuijz", "venue_id": 11276817}
+{"beer_id": 1660036, "brewery": "Brasserie Almaza", "id": 1623623695, "rating": null, "time": "2026-12-23T17:47:39+00:00", "username": "tpwsru", "venue_id": 12252462}
+{"beer_id": 1660036, "brewery": "Brasserie Almaza", "id": 1623637331, "rating": null, "time": "2026-12-23T18:24:05+00:00", "username": "Beerocefal13", "venue_id": 12252462}
 {"beer_id": 2641260, "brewery": "Brewlok Brewery", "id": 1623849288, "rating": 4.25, "time": "2026-12-24T12:36:55+00:00", "username": "_beerma", "venue_id": 13510969}
 {"beer_id": 3390607, "brewery": "Dors", "id": 1623860439, "rating": 3.5, "time": "2026-12-24T13:46:05+00:00", "username": "james_covey", "venue_id": 9312556}
 {"beer_id": 3391972, "brewery": "Dors", "id": 1623860635, "rating": 3.25, "time": "2026-12-24T13:47:14+00:00", "username": "james_covey", "venue_id": 9312556}
@@ -1405,6 +1439,7 @@
 {"beer_id": 1674726, "brewery": "Dargett Brewery", "id": 1624658284, "rating": 3.25, "time": "2026-12-26T18:18:58+00:00", "username": "MHuijz", "venue_id": 11276817}
 {"beer_id": 1518447, "brewery": "Dargett Brewery", "id": 1624938133, "rating": 2.25, "time": "2026-12-27T15:29:17+00:00", "username": "lenny1221", "venue_id": 388124}
 {"beer_id": 1518439, "brewery": "Dargett Brewery", "id": 1624950222, "rating": 3.75, "time": "2026-12-27T16:11:53+00:00", "username": "janson32", "venue_id": 2162817}
+{"beer_id": 4473, "brewery": "Guinness", "id": 1624966376, "rating": null, "time": "2026-12-27T17:00:47+00:00", "username": "janson32", "venue_id": 2162817}
 {"beer_id": 1775517, "brewery": "Dargett Brewery", "id": 1624978879, "rating": 3.25, "time": "2026-12-27T17:34:47+00:00", "username": "MHuijz", "venue_id": 11276817}
 {"beer_id": 4775549, "brewery": "379 Torch & Brew", "id": 1625016343, "rating": 3.25, "time": "2026-12-27T19:05:04+00:00", "username": "Ossinova", "venue_id": 12252462}
 {"beer_id": 1518443, "brewery": "Dargett Brewery", "id": 1625229023, "rating": 2.75, "time": "2026-12-28T17:09:12+00:00", "username": "kingberry", "venue_id": 4640403}
@@ -1413,6 +1448,7 @@
 {"beer_id": 1538345, "brewery": "Dargett Brewery", "id": 1625229966, "rating": 2.75, "time": "2026-12-28T17:12:37+00:00", "username": "kingberry", "venue_id": 4640403}
 {"beer_id": 1775517, "brewery": "Dargett Brewery", "id": 1625237692, "rating": 3.25, "time": "2026-12-28T17:40:00+00:00", "username": "kingberry", "venue_id": 4640403}
 {"beer_id": 2301685, "brewery": "Dargett Brewery", "id": 1625249287, "rating": 3.0, "time": "2026-12-28T18:17:45+00:00", "username": "kingberry", "venue_id": 4640403}
+{"beer_id": 9986, "brewery": "Super Bock Group", "id": 1625294445, "rating": null, "time": "2026-12-28T20:28:35+00:00", "username": "Beerocefal13", "venue_id": 12252462}
 {"beer_id": 1674726, "brewery": "Dargett Brewery", "id": 1625324193, "rating": 3.5, "time": "2026-12-28T21:56:52+00:00", "username": "janson32", "venue_id": 1698805}
 {"beer_id": 1518439, "brewery": "Dargett Brewery", "id": 1625412061, "rating": 3.5, "time": "2026-12-29T12:46:02+00:00", "username": "WillemKaas", "venue_id": 4640403}
 {"beer_id": 1518443, "brewery": "Dargett Brewery", "id": 1625420026, "rating": 3.0, "time": "2026-12-29T14:03:03+00:00", "username": "WillemKaas", "venue_id": 4640403}
@@ -1421,5 +1457,6 @@
 {"beer_id": 2345623, "brewery": "Dargett Brewery", "id": 1625421027, "rating": 4.0, "time": "2026-12-29T14:11:32+00:00", "username": "WillemKaas", "venue_id": 4640403}
 {"beer_id": 1538345, "brewery": "Dargett Brewery", "id": 1625421857, "rating": 2.75, "time": "2026-12-29T14:17:51+00:00", "username": "WillemKaas", "venue_id": 4640403}
 {"beer_id": 1511161, "brewery": "Beer Academy", "id": 1625444242, "rating": 4.0, "time": "2026-12-29T16:22:10+00:00", "username": "Juzernejm", "venue_id": 10274653}
+{"beer_id": 1517697, "brewery": "Volfas Engelman", "id": 1625449106, "rating": null, "time": "2026-12-29T16:41:05+00:00", "username": "Klechkin1924", "venue_id": 12252462}
 {"beer_id": 5711927, "brewery": "Dargett Brewery", "id": 1625452139, "rating": 3.75, "time": "2026-12-29T16:52:12+00:00", "username": "bx4s", "venue_id": 14363412}
 {"beer_id": 5657137, "brewery": "Dargett Brewery", "id": 1625453131, "rating": 3.5, "time": "2026-12-29T16:55:36+00:00", "username": "bx4s", "venue_id": 14363412}

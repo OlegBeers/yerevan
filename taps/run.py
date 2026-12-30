@@ -20,7 +20,10 @@ from zoneinfo import ZoneInfo
 import yaml
 
 from taps.breaker import STALE_DAYS
-from taps.checkin_log import LOG_KEEP_DAYS, load_checkin_log, normalize_username, record_checkins, save_checkin_log
+from taps.checkin_log import (
+    LOG_KEEP_DAYS, checkin_fingerprint, load_checkin_log, normalize_username, record_checkins,
+    resolve_fallback_authors, save_checkin_log,
+)
 from taps.config import Config, ConfigError, load_config
 from taps.corrections import Corrections, load_corrections
 from taps.digest import Digest, SentMark, build_digest, drop_stale_events, is_due, mark_sent, rollback
@@ -1357,6 +1360,9 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         # Prefer existing records and the normal feed over a duplicate from a compact list.
         rows = [c for c in stats_only if c.checkin_id not in known]
         rows.extend(c for r in results for c in r.checkins)
+        if any(c.fallback_author for c in rows):
+            protected = known if config.city.id == "yerevan" else {c.checkin_id for c in rows}
+            rows = resolve_fallback_authors(rows, protected, state.excluded_checkins)
         checkin_log = record_checkins(previous, rows, local_venue_ids, corrections.hide_users, now, tz=tz)
     except Exception as e:
         alerter.alert("checkins:load", f"data/checkins.json не читается: {type(e).__name__}: {e}",
@@ -1376,20 +1382,17 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
             hidden = {normalize_username(u) for u in corrections.hide_users}
             # A compact feed can show the same check-in again without its opted-out author.
             # Retain a fingerprint and a day, without creating a public list of user IDs or venues.
-            def fingerprint(cid: int) -> str:
-                return hashlib.sha256(f"checkin:{cid}".encode()).hexdigest()
-
             excluded = state.excluded_checkins
             for e in previous:
                 if normalize_username(e.username) in hidden:
-                    excluded[fingerprint(e.id)] = local_date(parse_iso(e.time), tz)
+                    excluded[checkin_fingerprint(e.id)] = local_date(parse_iso(e.time), tz)
             for c in rows:
                 if c.username and normalize_username(c.username) in hidden:
-                    excluded[fingerprint(c.checkin_id)] = local_date(c.created_at, tz)
+                    excluded[checkin_fingerprint(c.checkin_id)] = local_date(c.created_at, tz)
             cutoff = local_date(bar_since, tz)
             state.excluded_checkins = {k: day for k, day in excluded.items() if day >= cutoff}
             attributed = frozenset(known | {e.id for e in checkin_log} |
-                                   {c.checkin_id for c in rows if fingerprint(c.checkin_id) in state.excluded_checkins})
+                                   {c.checkin_id for c in rows if checkin_fingerprint(c.checkin_id) in state.excluded_checkins})
             # Remember the number, not the author, while a new venue is waiting for its city check.
             bar_only = {(c.venue_id, c.checkin_id): c.created_at for c in rows
                         if c.venue_id is not None and not c.at_home and c.checkin_id not in attributed

@@ -3,7 +3,7 @@ import json
 import re
 import unicodedata
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
@@ -17,6 +17,8 @@ BEER_HREF_RE = re.compile(r"^/b/[^/]+/(\d+)/?$")
 VENUE_HREF_RE = re.compile(r"^/v/[^/]+/(\d+)/?$")
 USER_HREF_RE = re.compile(r"^/user/([^/]+)/?$")
 CHECKIN_AUTHOR_RE = re.compile(r"/user/([^/?#\s]+)/checkin/[0-9]+/?")
+PHOTO_USER_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+PHOTO_CHECKIN_RE = re.compile(r"/user/([^/]+)/checkin/([1-9][0-9]*)/?")
 AT_HOME = "untappd at home"
 
 
@@ -34,9 +36,10 @@ class Checkin:
     venue_url: str | None = None
     beer_url: str | None = None   # canonical /b/<slug>/<id> link from the check-in's own beer href
     logo: str | None = None       # beer label image (a.label img, before p.text)
-    username: str | None = None   # from the check-in's own user link (stats.html check-in log)
+    username: str | None = None   # from the check-in or its matching venue photo permalink
     rating: float | None = None   # this check-in's own rating (div.caps[data-rating]), never the beer's average
     exact_time: bool = True       # False for the browser's date-only fallback; not stored in the public log
+    fallback_author: bool = False  # photo, duplicate or time link filled a missing author
 
 
 def _text(tag: Tag | None) -> str:
@@ -101,6 +104,13 @@ def _parse_item(item: Tag) -> Checkin | None:
             brewery = _text(a)
     if beer is None:
         return None
+    fallback_author = False
+    # The timestamp is also a direct author link. Check it before considering a gallery.
+    if not username and time_link is not None:
+        link = PHOTO_CHECKIN_RE.fullmatch(time_link.get("href", ""))
+        if link and link[2] == item["data-checkin-id"] and valid_photo_user(link[1]):
+            username = link[1]
+            fallback_author = True
     serving = _text(item.select_one("p.serving span")) or None
     logo = item.select_one("a.label img[src]")
     return Checkin(
@@ -116,7 +126,7 @@ def _parse_item(item: Tag) -> Checkin | None:
         venue_url=f"https://untappd.com{venue[2]}" if venue else None,
         beer_url=f"https://untappd.com{beer[2]}",
         logo=logo["src"] if logo else None,
-        username=username,
+        username=username, fallback_author=fallback_author,
         rating=parse_rating(item),
         exact_time=exact_time,
     )
@@ -128,25 +138,57 @@ def parse_checkins(html: str) -> list[Checkin]:
     Venue pages may also have a compact div.venue-activity list: it repeats the same
     check-ins without venue and serving, so only div.item is read."""
     soup = BeautifulSoup(html, "html.parser")
-    seen, out = set(), []
+    by_id: dict[int, Checkin] = {}
     for item in soup.select("div.item[data-checkin-id]"):
-        cid = item["data-checkin-id"]
-        if not cid.isdigit() or cid in seen:
+        if not item["data-checkin-id"].isdecimal():
             continue
         if checkin := _parse_item(item):
-            seen.add(cid)
-            out.append(checkin)
-    return out
+            old = by_id.setdefault(checkin.checkin_id, checkin)
+            if not old.username and checkin.username and (old.venue_id, old.beer_id) == (checkin.venue_id, checkin.beer_id):
+                by_id[old.checkin_id] = replace(old, username=checkin.username, fallback_author=True)
+    return _with_photo_authors(soup, list(by_id.values()))
+
+
+def _page_venue_ids(soup: BeautifulSoup) -> set[str]:
+    return {p["data-venue-id"] for p in soup.select("div.venue-page[data-venue-id]")}
 
 
 def _matching_venue(soup: BeautifulSoup, venue_id: int) -> bool:
-    return {p["data-venue-id"] for p in soup.select("div.venue-page[data-venue-id]")} == {str(venue_id)}
+    return _page_venue_ids(soup) == {str(venue_id)}
+
+
+def valid_photo_user(name: str) -> bool:
+    return bool(PHOTO_USER_RE.fullmatch(name) and name.strip("_-")
+                and name.casefold() not in {"anon", "anonymous", "unknown"})
+
+
+def _with_photo_authors(soup: BeautifulSoup, rows: list[Checkin]) -> list[Checkin]:
+    """Only fill missing authors of complete activity rows on this venue page."""
+    if not any(c.username is None for c in rows):
+        return rows
+    venues = _page_venue_ids(soup)
+    # Block known IDs too, in case a duplicate activity row lacks the author's link.
+    authors: dict[str, str | None] = {str(c.checkin_id): None for c in rows if c.username is not None}
+    for link in soup.select(".venue-photos .photo-boxes a[href]"):
+        if not (match := PHOTO_CHECKIN_RE.fullmatch(link["href"])):
+            continue
+        name, cid = match.groups()
+        if not valid_photo_user(name):
+            continue
+        previous = authors.setdefault(cid, name)
+        if previous and previous.casefold() != name.casefold():
+            authors[cid] = None  # A later repeat must not undo a conflict.
+    for i, row in enumerate(rows):
+        if (row.username is None and row.exact_time and not row.at_home and row.venue_id is not None
+                and venues == {str(row.venue_id)} and (author := authors.get(str(row.checkin_id)))):
+            rows[i] = replace(row, username=author, fallback_author=True)
+    return rows
 
 
 def parse_compact_checkins(html: str, venue_id: int, venue_name: str, venue_url: str) -> list[Checkin]:
     """Fallback for a VERIFIED venue's main page, which shows the drink menu instead of the check-in stream:
     only the compact div.venue-activity list (the 5 latest check-ins) is there. Use the page's venue
-    and only the author from the check-in permalink, never a display name or nearby profile."""
+    and only the author from a matching check-in permalink, never a display name or nearby profile."""
     soup = BeautifulSoup(html, "html.parser")
     if not _matching_venue(soup, venue_id):
         return []
@@ -159,6 +201,8 @@ def parse_compact_checkins(html: str, venue_id: int, venue_name: str, venue_url:
         href = time_link["href"]
         checkin_id = href.rstrip("/").rsplit("/", 1)[-1]
         author = CHECKIN_AUTHOR_RE.fullmatch(href)
+        if not author and not re.fullmatch(r"/checkin/[0-9]+/?", href):
+            continue
         # A short browser date must not overwrite a previously recorded timestamp with midnight.
         created_at = (_created_at(time_link.get("data-gregtime", ""), require_time=True)
                       or _created_at(_text(time_link), require_time=True))
@@ -172,7 +216,7 @@ def parse_compact_checkins(html: str, venue_id: int, venue_name: str, venue_url:
             username=author.group(1) if author else None,
             beer_url=f"https://untappd.com{beer_link['href']}", rating=parse_rating(li),
         ))
-    return out
+    return _with_photo_authors(soup, out)
 
 
 def supplemental_checkins(html: str, venue_id: int, name: str, url: str) -> list[Checkin]:

@@ -4371,3 +4371,37 @@ breweries: []
         assert not run_mod.load_checkin_log(world.repo / "data/checkins.json")
         assert json.loads((world.repo / "site/stats.json").read_text())["periods"]["all"]["venues"] == []
         assert not world.sends
+
+
+def test_yerevan_gallery_recovers_anonymous_once_and_respects_existing_and_opted_out_authors(world):
+    (world.repo / "places.yaml").write_text("""
+places:
+  - id: gargoyle
+    name: Gargoyle
+    kind: bar
+    sources:
+      untappd_checkins: {slug: gargoyle-bar, venue_id: 12252462}
+breweries: []
+""")
+    (world.repo / "corrections.yaml").write_text("hide_users: [hidden]\n")
+    def page(authors):
+        header = '<div class="venue-page" data-venue-id="12252462"></div>'
+        items = "".join(f"""<li><a href="/b/ipa/44">IPA</a><span class="time">
+             <a href="{author}/checkin/{cid}">Thu, 24 Sep 2026 10:00:00 +0000</a></span></li>"""
+                        for cid, author in enumerate(authors, 1))
+        return header + f'<div class="venue-activity">{items}</div>'
+
+    world.next_run(untappd=FakeUntappd({GARGOYLE: page(["", "/user/known", "/user/hidden"])}))
+    assert world.run(NOW, no_digest=True) == 0
+    photos = """<div class="venue-photos"><div class="photo-boxes">
+      <a href="/user/resolved/checkin/1"></a><a href="/user/wrong/checkin/2"></a>
+      <a href="/user/renamed/checkin/3"></a><a href="/user/Hidden/checkin/4"></a>
+      <a href="/user/extra/checkin/5"></a></div></div>"""
+    world.next_run(untappd=FakeUntappd({GARGOYLE: page(["", "", "", ""]) + photos}))
+    assert world.run(NOW + timedelta(days=1), no_digest=True) == 0
+    assert world.untappd.urls.count(GARGOYLE) == 1
+    log = run_mod.load_checkin_log(world.repo / "data/checkins.json")
+    assert [(e.id, e.username) for e in log] == [(1, "resolved"), (2, "known")]
+    stats = json.loads((world.repo / "site/stats.json").read_text())
+    assert stats["year"]["summary"]["checkins"] == 2
+    assert not world.sends

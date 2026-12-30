@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import datetime, timezone
 
 import pytest
@@ -509,6 +510,70 @@ def test_compact_activity_never_replaces_checkin_time_with_a_short_browser_date(
     html = fixture_text("untappd/beatles_menu.html").replace("Sat, 19 Jul 2025 12:55:23 +0000", "19 Jul 25")
     rows = parse_compact_checkins(html, 2162817, "Beatles", "url")
     assert rows and 1497512942 not in {c.checkin_id for c in rows}
+
+
+def test_venue_photos_fill_only_missing_compact_author_by_id():
+    from taps.checkin_log import record_checkins
+
+    html = fixture_text("untappd/gargoyle_verified_main.html")
+    photos, activity = html.split('<div class="venue-activity">')
+    photos = photos.replace("/user/anon/", "/user/Photo-3/")
+    activity = activity.replace("/user/anon/checkin/", "/checkin/").replace(
+        'href="/checkin/1604264075"', 'href="/user/Known/checkin/1604264075"')
+    html = photos + '<div class="venue-activity">' + activity
+    rows = parse_compact_checkins(html, 12252462, "Gargoyle", GARGOYLE_URL)
+    assert [c.username for c in rows] == [None, None, None, "Photo-3", "Known"]
+    assert supplemental_checkins(html, 12252462, "Gargoyle", GARGOYLE_URL) == rows
+    now = datetime(2026, 9, 28, tzinfo=timezone.utc)
+    assert record_checkins([], rows, set(), set(), now) == []
+    log = record_checkins([], rows, {12252462}, {"@photo-3"}, now)
+    assert [(e.id, e.username) for e in log] == [(1604264075, "Known")]
+
+
+def test_venue_photos_fill_only_missing_stream_author_without_another_request():
+    html = fixture_text("untappd/craftstory_checkins.html")
+    expected = parse_checkins(html)
+    html = html.replace('href="/user/user16"', 'href="#"').replace(
+        '/user/user16/checkin/1429774602', '/checkin/1429774602')
+    html = html.replace('href="/checkin/1429774602"', 'href="/user/Photo_3/checkin/1429774602/"', 1)
+    expected[0] = replace(expected[0], username="Photo_3", fallback_author=True)
+    client = FakeClient(html)
+    result = fetch_venue_checkins(client, CRAFT_STORY, CONFIG, NOW, {})
+    assert client.urls == [CRAFT_STORY_URL]
+    assert result.checkins == expected
+    assert supplemental_checkins(html, 12281551, "Craft Story", CRAFT_STORY_URL) == expected
+
+
+def test_photo_cannot_override_known_author_via_duplicate_compact_activity():
+    entry = """<li><span class="time"><a href="/checkin/1">Thu, 24 Sep 2026 11:24:43 +0000</a></span>
+        <a href="/b/ipa/8">IPA</a></li>"""
+    known = entry.replace("/checkin/1", "/user/Known/checkin/1")
+    html = f"""<div class="venue-page" data-venue-id="7"></div>
+        <div class="venue-activity">{known}{entry}</div>
+        <div class="venue-photos"><div class="photo-boxes"><a href="/user/Other/checkin/1"></a></div></div>"""
+    assert [c.username for c in parse_compact_checkins(html, 7, "Pub", "url")] == ["Known", None]
+
+
+def test_venue_photos_require_unambiguous_local_links_and_complete_activity():
+    def item(cid, venue="7", stamp="Thu, 24 Sep 2026 11:24:43 +0000"):
+        return f"""<div class="item" data-checkin-id="{cid}"><p class="text">
+        <a href="/b/ipa/8">IPA</a><a href="/v/pub/{venue}">Pub</a></p>
+        <a class="time">{stamp}</a></div>"""
+
+    page = '<div class="venue-page" data-venue-id="7"></div>'
+    rows = "".join(item(i) for i in range(1, 9)) + item(9, "8") + item(10, stamp="24 Sep 26")
+    photos = """<div class="venue-photos"><div class="photo-boxes">
+      <a href="/user/Alex/checkin/1"></a><a href="/user/Alex/checkin/1"></a>
+      <a href="/user/Alex/checkin/2"></a><a href="/user/Bob/checkin/2"></a><a href="/user/Alex/checkin/2"></a>
+      <a href="https://example.org/user/Bob/checkin/3"></a><a href="/user/Anon/checkin/4"></a>
+      <a href="/user/anonymous/checkin/5"></a><a href="/user/a%2Fb/checkin/6"></a>
+      <a href="/user/Alex/checkin/7?extra"></a><a href="/user/Alex/checkin/9"></a>
+      <a href="/user/Alex/checkin/10"></a><a href="/user/Alex/checkin/11"></a>
+    </div><a href="/user/Alex/checkin/8"></a></div>"""
+    expected = parse_checkins(rows)
+    assert parse_checkins(rows + photos) == expected
+    expected[0] = replace(expected[0], username="Alex", fallback_author=True)
+    assert parse_checkins(page + rows + photos) == expected
 
 
 def test_supplemental_feed_requires_exact_time_and_matching_public_venue():

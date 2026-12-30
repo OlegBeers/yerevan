@@ -3,9 +3,10 @@
 Privacy (spec): only id, time, venue id, username, beer id, brewery name and the check-in's own rating
 are stored -- no display names, avatars, photos, comments or per-user venue history. corrections.yaml
 hide_users opts a username out entirely: never stored, and purged from an existing log."""
+import hashlib
 import json
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Collection
@@ -16,6 +17,24 @@ from zoneinfo import ZoneInfo
 
 LOG_KEEP_DAYS = 120   # a check-in older than this is pruned every run
 USER_URL_RE = re.compile(r"^https?://(?:www\.)?untappd\.com/user/([^/?#]+)", re.IGNORECASE)
+
+
+def checkin_fingerprint(cid: int) -> str:
+    return hashlib.sha256(f"checkin:{cid}".encode()).hexdigest()
+
+
+def resolve_fallback_authors(rows: list[Checkin], known: set[int], excluded: dict[str, str]) -> list[Checkin]:
+    """Fallback links never take priority over opt-outs, the log or an explicit author."""
+    blocked = known | {c.checkin_id for c in rows if c.username and not c.fallback_author}
+    seen = {}
+    for c in rows:
+        if c.fallback_author:
+            key = (c.venue_id, c.beer_id, normalize_username(c.username or ""))
+            if (seen.setdefault(c.checkin_id, key) != key
+                    or checkin_fingerprint(c.checkin_id) in excluded):
+                blocked.add(c.checkin_id)
+    return [replace(c, username=None, fallback_author=False)
+            if c.fallback_author and c.checkin_id in blocked else c for c in rows]
 
 
 def normalize_username(raw: str) -> str:
