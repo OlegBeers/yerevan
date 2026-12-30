@@ -526,6 +526,27 @@ def test_supplemental_feed_requires_exact_time_and_matching_public_venue():
     assert supplemental_checkins(page + rows, 8, "Other", "url") == []
 
 
+def test_short_date_cannot_overwrite_an_exact_checkin_from_another_feed():
+    from taps.checkin_log import record_checkins
+
+    html = fixture_text("untappd/vertigo_checkins.html")
+    when = datetime(2025, 9, 25, tzinfo=timezone.utc)
+    [exact] = [c for c in supplemental_checkins(html, 11856429, "Vertigo", "url") if c.checkin_id == 1515988927]
+    dated = html.replace("Wed, 24 Sep 2025 20:46:45 +0000", "24 Sep 25")
+    [short] = [c for c in parse_checkins(dated) if c.checkin_id == exact.checkin_id]
+    assert short.created_at.hour == 0
+    log = record_checkins([], [exact, short], {11856429}, set(), when)
+    assert log[0].time == exact.created_at.isoformat()
+    assert record_checkins(log, [short], {11856429}, set(), when) == log
+
+
+def test_morning_compact_feed_does_not_assume_the_requested_venue_after_a_redirect():
+    client = FakeClient(fixture_text("untappd/beatles_menu.html"))
+    config = Config(places={"gargoyle": GARGOYLE}, breweries=(), settings=Settings())
+    result = fetch_venue_checkins(client, GARGOYLE, config, NOW, {})
+    assert not result.ok and not result.checkins and not result.venue_checkins
+
+
 def test_fetch_verified_venue_falls_back_to_compact_list_in_one_page():
     client = FakeClient(fixture_text("untappd/gargoyle_verified_main.html"))
     config = Config(places={"gargoyle": GARGOYLE}, breweries=(), settings=Settings())

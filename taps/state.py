@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from taps.model import SourceResult
+from taps.model import SourceResult, VenueCheckin
 from taps.timeutil import age_days, iso, parse_iso
 
 PAIR_KEEP_DAYS = 180      # pairs not seen for longer are pruned...
@@ -320,7 +320,8 @@ def prune(state: State, now: datetime) -> int:
 
 
 def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
-                  known_venue_ids: frozenset[int] = frozenset()) -> None:
+                  known_venue_ids: frozenset[int] = frozenset(), *,
+                  extra_activity: Sequence[VenueCheckin] = ()) -> None:
     """v1.1: state.venues from every fetch's venue_meta (own venue: logo/verified) and venue_checkins
     (every venue seen in check-ins, tracked or not); check-ins deduped by id, pruned to VENUE_KEEP_DAYS (60) days.
 
@@ -329,13 +330,9 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
     worldwide venues surfacing on brewery pages don't accumulate in state.json forever, while a disabled
     place's own venue (kept for its logo/verified badge) survives a quiet spell."""
     seen_ids: dict[str, set[int]] = {}
-    for result in results:
-        if result.venue_meta:
-            m = result.venue_meta
-            rec = state.venues.setdefault(str(m["venue_id"]), VenueRec(name=m["name"], url=m["url"]))
-            rec.name, rec.url, rec.logo, rec.verified, rec.has_meta = (
-                m["name"], m["url"], m["logo"], m["verified"], True)
-        for vc in result.venue_checkins:
+
+    def add_checkins(entries: Sequence[VenueCheckin]) -> None:
+        for vc in entries:
             key = str(vc.venue_id)
             rec = state.venues.setdefault(key, VenueRec(name=vc.venue_name, url=vc.venue_url))
             if not rec.has_meta:
@@ -344,6 +341,15 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
             if vc.checkin_id not in ids:
                 rec.checkins.append({"id": vc.checkin_id, "at": iso(vc.at)})
                 ids.add(vc.checkin_id)
+
+    for result in results:
+        if result.venue_meta:
+            m = result.venue_meta
+            rec = state.venues.setdefault(str(m["venue_id"]), VenueRec(name=m["name"], url=m["url"]))
+            rec.name, rec.url, rec.logo, rec.verified, rec.has_meta = (
+                m["name"], m["url"], m["logo"], m["verified"], True)
+        add_checkins(result.venue_checkins)
+    add_checkins(extra_activity)
     for rec in state.venues.values():
         rec.checkins = [c for c in rec.checkins if age_days(parse_iso(c["at"]), now) <= VENUE_KEEP_DAYS]
     for vid in [v for v, rec in state.venues.items() if not rec.checkins and int(v) not in known_venue_ids]:

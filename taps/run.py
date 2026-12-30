@@ -49,7 +49,8 @@ from taps.sources.sas import fetch_sas
 from taps.sources.untappd_beer import parse_beer_page
 from taps.sources.untappd_brewery import fetch_brewery_checkins, fetch_brewery_list
 from taps.sources.untappd_checkins import (
-    Checkin, fetch_venue_checkins, is_target_city, is_target_country, parse_venue_location, parse_venue_meta,
+    Checkin, checkins_to_venue_checkins, fetch_venue_checkins, is_target_city, is_target_country,
+    parse_venue_location, parse_venue_meta,
     supplemental_checkins,
 )
 from taps.sources.untappd_menu import fetch_menu
@@ -1326,6 +1327,15 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
     elif untappd_due(state.untappd, now, tz):
         untappd_results, client = collect_untappd(state, config, corrections, now, deps, alerter, stats_only=stats_only)
     else:   # Phase 2a: already collected today -- consider a small evening top-up instead
+        # Another runner may start from the last successful push if saving tonight's results fails.
+        # Claim the evening pass first, without persisting this run's other in-memory changes.
+        if (not dry_run and config.city.id == "yerevan" and _topup_due(state.untappd, now, tz)
+                and to_local(now, tz).time() >= YEREVAN_TOPUP_START
+                and state.untappd.pages_today < config.settings.effective_daily_pages(local_date(now, tz))):
+            reserved = load_state(repo / STATE_FILE, now)
+            reserved.untappd.topup_date = local_date(now, tz)
+            if not _save_push(repo, reserved, deps, f"reserve evening pass {reserved.untappd.topup_date}"):
+                return 1
         untappd_results, client = collect_untappd_topup(state, config, corrections, now, deps, alerter,
                                                       stats_only=stats_only)
     results = [*untappd_results, *collect_shops(state, config, corrections, now, deps.http),
@@ -1352,7 +1362,14 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         alerter.resolve("checkins:load")
     # Keep the city of a confirmed venue while its check-ins can still contribute to the year.
     logged_venues = {entry.venue_id for entry in checkin_log or []}
-    record_venues(state, results, now, config.known_venue_ids | logged_venues)
+    activity = []
+    if stats_only and checkin_log is not None:
+        # Keep only accepted IDs/times for the next activity ranking. Never merge as a beer source.
+        accepted = {(e.id, e.venue_id, e.username, e.time) for e in checkin_log}
+        activity = checkins_to_venue_checkins([
+            c for c in stats_only if c.venue_id in config.known_venue_ids
+            and (c.checkin_id, c.venue_id, c.username, iso(c.created_at)) in accepted])
+    record_venues(state, results, now, config.known_venue_ids | logged_venues, extra_activity=activity)
     outcome = merge_results(state, results, config, corrections, now)
     apply_shop_matches(state)   # v1.1 §3: overlay this run's (or an earlier) Untappd match onto shop rows
     apply_known_beer_info(state)   # hand-entered beers borrow label/rating from the same beer elsewhere

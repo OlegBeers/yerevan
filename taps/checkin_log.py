@@ -73,6 +73,8 @@ def record_checkins(log: list[CheckinLogEntry], checkins: Collection[Checkin], a
             continue
         if c.venue_id not in armenia or normalize_username(c.username) in hidden:
             continue
+        if not c.exact_time and c.checkin_id in by_id:
+            continue  # a rewritten browser date cannot replace a known timestamp
         by_id[c.checkin_id] = _entry(c)
     min_year = None
     if tz is not None:

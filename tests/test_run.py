@@ -2231,10 +2231,35 @@ breweries: []
     by_id = {e.id: e for e in run_mod.load_checkin_log(world.repo / "data/checkins.json")}
     assert by_id[101].username == "anna" and 102 not in by_id
     assert by_id[100].time == "2026-09-24T05:00:00+00:00"
+    venue_ids = [c["id"] for c in world.state().venues["12252462"].checkins]
+    assert venue_ids.count(101) == 1 and 102 not in venue_ids
     assert "u:101" not in world.state().pairs["gargoyle"] and not world.sends
     assert world.state().untappd.topup_date == "2026-09-24"
     world.next_run()
     assert world.run(NOW + timedelta(hours=1), no_digest=True) == 0
+    assert not world.untappd.urls
+
+
+@pytest.mark.parametrize("reserve_ok", [False, True])
+def test_yerevan_reserves_evening_slot_before_spending_pages_even_if_final_save_fails(world, reserve_ok):
+    state = empty_state(NOW)
+    state.untappd = UntappdRec(last_attempt=iso(NOW - timedelta(hours=8)), pages_today=34, pages_date="2026-09-24")
+    state.venues["12281551"] = VenueRec(name="Craft Story", url="https://untappd.com/v/craft-story/12281551",
+                                        checkins=[{"id": 10, "at": iso(NOW - timedelta(days=1))}])
+    save_state(world.repo / "state.json", state)
+    world.next_run(push=[reserve_ok, False])
+    assert world.run(NOW, no_digest=True) == 1
+    assert world.pushes[0]["paths"] == ["state.json"]
+    assert world.pushes[0]["state"]["untappd"]["topup_date"] == "2026-09-24"
+    assert not world.sends
+    if not reserve_ok:
+        assert not world.untappd.urls
+        return
+    assert world.untappd.urls == ["https://untappd.com/v/craft-story/12281551"]
+    # A fresh runner only sees the last successful push.
+    (world.repo / "state.json").write_text(json.dumps(world.pushes[0]["state"]))
+    world.next_run()
+    assert world.run(NOW + timedelta(minutes=5), no_digest=True) == 0
     assert not world.untappd.urls
 
 
