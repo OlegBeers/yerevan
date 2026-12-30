@@ -6,8 +6,9 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 from zoneinfo import ZoneInfo
 
+from taps.checkin_log import CheckinLogEntry
 from taps.config import CityConfig, Config, Place
-from taps.model import SOURCE_KINDS, style_family
+from taps.model import SOURCE_KINDS, style_family, u_key
 from taps.sources.manual import MANUAL_KEEP_DAYS
 from taps.sources.untappd_checkins import is_target_city
 from taps.state import MARKERS, VENUE_KEEP_DAYS, PairRec, ShopMatchRec, State
@@ -251,7 +252,8 @@ def _matches_order(m: dict) -> tuple:
     return (not m["weak"], MATCH_VIA_ORDER.get(m["via"], len(MATCH_VIA_ORDER)), m["place_id"], m["shop_name"])
 
 
-def build_site_data(state: State, config: Config, now: datetime, *, review_year: int | None = None) -> dict:
+def build_site_data(state: State, config: Config, now: datetime, *, review_year: int | None = None,
+                    checkin_log: list[CheckinLogEntry] | None = None) -> dict:
     city = config.city
     tz = city.tz
     rows, matches = [], []
@@ -263,6 +265,13 @@ def build_site_data(state: State, config: Config, now: datetime, *, review_year:
                 rows.append(_row(place, key, rec, kind, now, match, _is_blocked(state, key), state, city))
                 if match:
                     matches.append(_match_entry(place, key, rec, match))
+    if city.id == "valencia" and checkin_log:
+        # Older runs kept sightings of listed beers only in the city log. Show the time, never the author.
+        listed = {(config.places[r["place_id"]].venue_id, r["beer_key"]): r for r in rows if r["badge"] == "menu"}
+        for entry in checkin_log:
+            row = listed.get((entry.venue_id, u_key(entry.beer_id)))
+            if row and 0 <= age_days(parse_iso(entry.time), now) <= CHECKIN_KEEP_DAYS:
+                row["checkin_at"] = _latest([row.get("checkin_at"), entry.time])
     data = {
         "generated_at": iso(now),
         "started_at": state.started_at,

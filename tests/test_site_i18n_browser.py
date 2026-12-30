@@ -1259,12 +1259,15 @@ def test_valencia_freshness_uses_actual_evidence_per_venue(open_page, lang, warn
     data["generated_at"] = (now + timedelta(minutes=1)).isoformat()
     one.update(checked_at=data["generated_at"])
     two.update(checked_at=(now - timedelta(hours=25)).isoformat())
-    undated = dict(menu, beer_key="u:888", name="Undated", menu_updated_at=None, checkin_at=None)
+    undated = dict(menu, beer_key="u:888", name="Undated", menu_updated_at=None, checkin_at=None,
+                   check_failed=True, checked_at="2026-12-30T09:16:02+00:00")
     failed = dict(two, name="Failed Shop", beer_key="n:failed", checked_at=fresh, check_failed=True, volume_ml=500)
     data["rows"] = [menu, recent, old, one, two, undated, failed]
     page, problems = open_page(data, width=320, query=f"?lang={lang}", spanish_city=True)
     assert box(page, "#fresh-toggle")["height"] >= 44
     assert warn in text(page, "#rows") and page.locator(".uncertain").count() == 5
+    assert {"ru": "проверено 30.12 в 10:16", "en": "checked 30.12 at 10:16",
+            "es": "comprobado 30.12 a las 10:16"}[lang] in text(page, "#rows")
     assert page.evaluate("shopOffers(ui.data.rows).length") == 1
     page.check("#only-fresh")
     visible = text(page, "#rows")

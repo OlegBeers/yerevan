@@ -1279,7 +1279,9 @@ function sourceBadge(r) {   // where the sighting comes from; a shop row matched
   if (!label) return null;
   const uncertain = ui.data.city?.id === "valencia" && (r.check_failed ||
     (r.badge === "menu" ? !recent(r.menu_updated_at, 7 * 24) : ["shop", "checkin"].includes(r.badge) && !freshRow(r)));
-  const kids = uncertain ? [iconSpan("⚠️"), dot([label, r.check_failed ? t("place.fail") : t("fresh.check")])]
+  const checked = r.check_failed && r.badge === "menu" && parseTime(r.checked_at);
+  const lastOk = checked ? t("place.ok", { when: yerevan(checked).dm, hm: yerevan(checked).hm }) : null;
+  const kids = uncertain ? [iconSpan("⚠️"), dot([label, lastOk, r.check_failed ? t("place.fail") : t("fresh.check")])]
     : [SOURCE_ICON[r.badge] ? iconSpan(SOURCE_ICON[r.badge]) : null, label];
   const cls = uncertain ? "chip chip-source uncertain" : "chip chip-source";
   const shop = safeUrl(r.shop_url);

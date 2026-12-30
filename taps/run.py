@@ -1358,7 +1358,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
                           dedupe_by_key=True)
         else:
             alerter.resolve("stats:build")
-    site_data = build_site_data(state, config, now, review_year=review_year)
+    site_data = build_site_data(state, config, now, review_year=review_year, checkin_log=checkin_log)
     write_site_data(repo / SITE_DATA, site_data)
 
     polled_ok = True   # getUpdates outcome this run; False (a failure) blocks deletion below regardless of replies

@@ -5,6 +5,7 @@ import json
 import pytest
 
 from taps import run
+from taps.checkin_log import CheckinLogEntry
 from taps.config import CityConfig, Config, CurrencyConfig, Place, Settings
 from taps.corrections import Corrections
 from taps.fetch import HttpResponse
@@ -157,3 +158,19 @@ def test_multi_tab_date_is_for_display_only(other_date):
     single = replace(menu.sightings[0], menu_oldest_at=None, menu_updated_at=AM)
     merge_results(state, [replace(menu, sightings=[single])], CFG, Corrections(), PM)
     assert build_site_data(state, CFG, PM)["rows"][0]["menu_updated_at"] == iso(AM)
+
+
+def test_saved_menu_checkins_use_latest_exact_venue_and_beer_without_changing_history():
+    state = morning_state()
+    results, _ = run.collect_untappd_topup(state, CFG, Corrections(), PM, fake_pages([]), run.Alerter(state))
+    merge_results(state, results[:2], CFG, Corrections(), PM)
+    before = state.to_dict()
+    entry = CheckinLogEntry(1, iso(AM), 1, "not-for-site", 1, "Test")
+    log = [entry, replace(entry, id=2, time=iso(AM - timedelta(hours=1))),
+           replace(entry, id=3, venue_id=9), replace(entry, id=4, beer_id=8),
+           replace(entry, id=5, time=iso(PM + timedelta(minutes=1))),
+           replace(entry, id=6, venue_id=2, time=iso(AM - timedelta(days=22)))]
+    data = build_site_data(state, CFG, PM, checkin_log=log)
+    assert [(r["place_id"], r["beer_key"], r["checkin_at"]) for r in data["rows"]
+            if "checkin_at" in r] == [("bar1", "u:1", iso(AM))]
+    assert entry.username not in json.dumps(data) and state.to_dict() == before
