@@ -482,6 +482,28 @@ def test_parse_compact_checkins_without_the_list_is_empty():
     assert parse_compact_checkins("<html></html>", 1, "X", "u") == []
 
 
+def test_compact_activity_uses_the_checkin_author_and_respects_privacy_and_duplicates():
+    from taps.checkin_log import record_checkins
+
+    html = fixture_text("untappd/gargoyle_verified_main.html").replace("/user/anon/", "/user/Alex_3/")
+    rows = parse_compact_checkins(html, 12252462, "Gargoyle", GARGOYLE_URL)
+    assert [c.username for c in rows] == ["Alex_3"] * 5
+    now = datetime(2026, 9, 28, tzinfo=timezone.utc)
+    assert len(record_checkins([], rows + rows, {12252462}, set(), now)) == 5
+    assert record_checkins([], rows, {12252462}, {"@alex_3"}, now) == []
+
+
+def test_compact_activity_accepts_server_time_and_keeps_missing_authors_anonymous():
+    html = fixture_text("untappd/beatles_menu.html")
+    rows = parse_compact_checkins(html, 2162817, "Beatles", "url")
+    assert len(rows) == 5
+    assert rows[0].username == "user16"
+    assert rows[0].created_at == datetime(2025, 7, 19, 12, 55, 23, tzinfo=timezone.utc)
+    html = html.replace("/user/user16/checkin/1497512942", "/checkin/1497512942")
+    rows = parse_compact_checkins(html, 2162817, "Beatles", "url")
+    assert rows[0].checkin_id == 1497512942 and rows[0].username is None
+
+
 def test_fetch_verified_venue_falls_back_to_compact_list_in_one_page():
     client = FakeClient(fixture_text("untappd/gargoyle_verified_main.html"))
     config = Config(places={"gargoyle": GARGOYLE}, breweries=(), settings=Settings())

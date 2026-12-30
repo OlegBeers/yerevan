@@ -163,6 +163,7 @@
   .my-year-head :focus-visible { outline-color: var(--honey); }
   .year-rank { font-size: .8rem; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
   .year-rank svg { width: 17px; color: var(--honey); }
+  .year-coverage { font-size: .8rem; line-height: 1.5; color: #f1e1ca; }
   .my-year-card .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1fr); gap: 0; margin: 18px 0; }
   .my-year-card .stat-tile { background: none; border: none; border-radius: 0; padding: 0 3px; }
   .my-year-card .stat-tile + .stat-tile { border-left: 1px solid var(--border); }
@@ -406,9 +407,12 @@ const I18N = {
     "year.my.title": "Мой {year} по нику Untappd",
     "year.my.label": "Ник в Untappd",
     "year.my.placeholder": "Ваш ник или ссылка Untappd",
-    "year.my.hint": "Введите свой ник Untappd (нужно от 3 открытых чекинов в городе за {year} год).",
-    "year.my.none": "Ник не найден: нужно минимум 3 открытых чекина в заведениях города за {year} год.",
-    "year.my.rank": "#{rank} в городе",
+    "year.yerevan2026": "Регулярно собираем открытые чекины с 30.09.2026. Самая ранняя отметка в архиве за этот год датирована {date}. Рейтинг учитывает только собранные чекины.",
+    "year.my.hint": "Введите ник Untappd. Для карточки нужно хотя бы 3 чекина в нашей выборке за {year} год.",
+    "year.my.none": "По этому нику в нашей выборке за {year} год меньше 3 чекинов.",
+    "year.my.rank": "#{rank} в выборке",
+    "year.my.since": "Чекины с {date}",
+    "year.my.partial": "Данные неполные",
     "year.my.rating": "оценка",
     "year.my.style": "Любимый стиль:",
     "year.my.brewery": "Любимая пивоварня:",
@@ -500,9 +504,12 @@ const I18N = {
     "year.my.title": "My {year} by Untappd username",
     "year.my.label": "Untappd username",
     "year.my.placeholder": "Your Untappd username or URL",
-    "year.my.hint": "Enter your Untappd username (at least 3 public check-ins in {year}).",
-    "year.my.none": "Username not found: requires at least 3 public check-ins at city venues in {year}.",
-    "year.my.rank": "#{rank} in the city",
+    "year.yerevan2026": "Regular collection of public check-ins began on 30.09.2026. Our earliest check-in for this year is dated {date}. Rankings cover only the check-ins we collected.",
+    "year.my.hint": "Enter your Untappd username. Your card needs at least 3 check-ins in our {year} sample.",
+    "year.my.none": "We have fewer than 3 check-ins for this username in our {year} sample.",
+    "year.my.rank": "#{rank} in this sample",
+    "year.my.since": "Check-ins from {date}",
+    "year.my.partial": "Partial data",
     "year.my.rating": "rating",
     "year.my.style": "Top style:",
     "year.my.brewery": "Top brewery:",
@@ -594,9 +601,12 @@ const I18N = {
     "year.my.title": "Mi {year} por usuario de Untappd",
     "year.my.label": "Usuario de Untappd",
     "year.my.placeholder": "Tu usuario o enlace de Untappd",
-    "year.my.hint": "Escribe tu usuario de Untappd (mínimo 3 check-ins públicos en {year}).",
-    "year.my.none": "Usuario no encontrado: hacen falta al menos 3 check-ins públicos en locales de la ciudad en {year}.",
-    "year.my.rank": "#{rank} en la ciudad",
+    "year.yerevan2026": "Empezamos a recopilar check-ins públicos regularmente el 30.09.2026. El más antiguo del año en nuestro registro es del {date}. La clasificación solo incluye los check-ins recogidos.",
+    "year.my.hint": "Escribe tu usuario de Untappd. Tu tarjeta requiere al menos 3 check-ins en nuestra muestra de {year}.",
+    "year.my.none": "Hay menos de 3 check-ins de este usuario en nuestra muestra de {year}.",
+    "year.my.rank": "#{rank} en la muestra",
+    "year.my.since": "Check-ins desde el {date}",
+    "year.my.partial": "Datos parciales",
     "year.my.rating": "nota",
     "year.my.style": "Estilo favorito:",
     "year.my.brewery": "Cervecera favorita:",
@@ -904,6 +914,7 @@ function renderMyYear() {
     "data-share-user": lowerUser }, shareBandLabel(activeStatus));
   shareBtn.addEventListener("click", () => shareUserCard(person.username));
   const city = ui.data.city?.id || "yerevan";
+  const firstDay = person.first_checkin_date?.split("-").reverse().join(".");
   const tiles = el("div", { class: "summary-grid" },
     statTile(person.checkins, t("summary.checkins")),
     statTile(person.unique_beers, t("summary.beers")),
@@ -920,7 +931,10 @@ function renderMyYear() {
       $("year-art").content.cloneNode(true),
       el("span", { class: "year-city" }, t(`city.${city}`), " · ", String(y.year)),
       el("div", { class: "my-year-user" }, userNode),
-      el("span", { class: "year-rank" }, $("year-trophy").content.cloneNode(true), t("year.my.rank", { rank: person.rank }))),
+      el("span", { class: "year-rank" }, $("year-trophy").content.cloneNode(true), t("year.my.rank", { rank: person.rank })),
+      el("div", { class: "year-coverage" },
+        firstDay ? el("div", null, t("year.my.since", { date: firstDay })) : null,
+        t("year.my.partial"))),
     tiles,
     tastes.length ? el("div", { class: "year-favorites" }, ...tastes) : null,
     shareBtn);
@@ -936,7 +950,9 @@ function renderYear() {
   }
   $("tab-year-label").textContent = String(y.year);
   $("year-title").textContent = t("year.title", { year: y.year });
-  $("year-sample").textContent = y.first_record_at ? t("year.sample", { date: fullDate(y.first_record_at) }) : "";
+  const sampleKey = (ui.data.city?.id || "yerevan") === "yerevan" && y.year === 2026
+    ? "year.yerevan2026" : "year.sample";
+  $("year-sample").textContent = y.first_record_at ? t(sampleKey, { date: fullDate(y.first_record_at) }) : "";
   $("my-year-title").textContent = t("year.my.title", { year: y.year });
   const s = y.summary;
   const summaryTiles = [

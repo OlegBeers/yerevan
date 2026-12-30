@@ -16,6 +16,7 @@ from taps.model import Sighting, SourceResult, VenueCheckin, u_key
 BEER_HREF_RE = re.compile(r"^/b/[^/]+/(\d+)/?$")
 VENUE_HREF_RE = re.compile(r"^/v/[^/]+/(\d+)/?$")
 USER_HREF_RE = re.compile(r"^/user/([^/]+)/?$")
+CHECKIN_AUTHOR_RE = re.compile(r"/user/([^/?#\s]+)/checkin/[0-9]+/?")
 AT_HOME = "untappd at home"
 
 
@@ -133,22 +134,27 @@ def parse_checkins(html: str) -> list[Checkin]:
 
 def parse_compact_checkins(html: str, venue_id: int, venue_name: str, venue_url: str) -> list[Checkin]:
     """Fallback for a VERIFIED venue's main page, which shows the drink menu instead of the check-in stream:
-    only the compact div.venue-activity list (the 5 latest check-ins) is there. It has no venue, serving,
-    logo or user handle, so the page's own venue is filled in; the rest stays empty."""
+    only the compact div.venue-activity list (the 5 latest check-ins) is there. Use the page's venue
+    and only the author from the check-in permalink, never a display name or nearby profile."""
     soup = BeautifulSoup(html, "html.parser")
     out = []
     for li in soup.select("div.venue-activity li"):
-        time_link = li.select_one("span.time a")
+        time_link = li.select_one("span.time a[href]")
+        if time_link is None:
+            continue
         beer_link = li.find("a", href=BEER_HREF_RE)
-        checkin_id = time_link["href"].rsplit("/", 1)[-1] if time_link is not None else ""
-        created_at = _created_at(time_link.get("data-gregtime", "")) if time_link is not None else None
-        if beer_link is None or created_at is None or not checkin_id.isdigit():
+        href = time_link["href"]
+        checkin_id = href.rstrip("/").rsplit("/", 1)[-1]
+        author = CHECKIN_AUTHOR_RE.fullmatch(href)
+        created_at = _created_at(time_link.get("data-gregtime", "")) or _created_at(_text(time_link))
+        if beer_link is None or created_at is None or not checkin_id.isdecimal():
             continue
         brewery = _text(li.select_one("h5:not(:has(a))"))
         out.append(Checkin(
             checkin_id=int(checkin_id), beer_id=int(BEER_HREF_RE.match(beer_link["href"]).group(1)),
             beer_name=_text(beer_link), brewery=brewery, venue_id=venue_id, venue_name=venue_name, serving=None,
             at_home=False, created_at=created_at, venue_url=venue_url,
+            username=author.group(1) if author else None,
             beer_url=f"https://untappd.com{beer_link['href']}", rating=parse_rating(li),
         ))
     return out

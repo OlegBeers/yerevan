@@ -223,8 +223,21 @@ def test_year_review_computes_awards_weekdays_and_privacy_safe_personal_cards():
     assert year["weekdays"]["busiest"] == 5 and year["weekdays"]["checkins"] == 3
     assert [p["username"] for p in year["people"]] == ["ann"]
     ann = year["people"][0]
+    assert ann["first_checkin_date"] == "2026-09-18"
     assert ann["top_style"] == "DIPA" and ann["top_brewery"] == "Brussels Brew"
     assert ann["venues"] == 2 and "venue_id" not in ann and "top_venue" not in ann
+
+
+def test_personal_start_date_uses_the_first_in_scope_local_day_without_time():
+    entries = [CheckinLogEntry(i, ts, venue, "anna", 100, "brewery") for i, (ts, venue) in enumerate([
+        ("2026-01-01T10:00:00+00:00", 99),
+        ("2026-09-20T19:00:00+00:00", 1),
+        ("2026-09-19T20:24:19+00:00", 1),
+        ("2026-09-21T09:00:00+00:00", 1),
+    ])]
+    person = build_stats_data(empty_state(NOW), CONFIG, entries, NOW)["year"]["people"][0]
+    assert person["first_checkin_date"] == "2026-09-20"
+    assert person["checkins"] == 3
 
 
 def test_year_review_dedupes_shop_match_rec_merges_multi_venue_places_and_keeps_over_500_people():

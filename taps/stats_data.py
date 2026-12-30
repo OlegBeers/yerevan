@@ -10,7 +10,7 @@ from taps.model import style_family
 from taps.site_data import _group_key
 from taps.sources.untappd_checkins import is_target_city
 from taps.state import State
-from taps.timeutil import iso, parse_iso, to_local
+from taps.timeutil import iso, local_date, parse_iso, to_local
 
 PERIODS = ("30d", "90d", "all")
 PERIOD_DAYS = {"30d": 30, "90d": 90}
@@ -347,6 +347,7 @@ def _year_people(entries: list[CheckinLogEntry], beer_lookup: dict, config: Conf
         place_keys = {_year_place_key_name(e.venue_id, config, state)[0] for e in es}
         rows.append({
             "username": username,
+            "first_checkin_date": local_date(min(parse_iso(e.time) for e in es), config.city.tz),
             "checkins": len(es),
             "unique_beers": len({e.beer_id for e in es}),
             "venues": len(place_keys),
@@ -360,6 +361,7 @@ def _year_people(entries: list[CheckinLogEntry], beer_lookup: dict, config: Conf
             "rank": i,
             "username": r["username"],
             "profile_url": f"https://untappd.com/user/{r['username']}",
+            "first_checkin_date": r["first_checkin_date"],
             "checkins": r["checkins"],
             "unique_beers": r["unique_beers"],
             "venues": r["venues"],
