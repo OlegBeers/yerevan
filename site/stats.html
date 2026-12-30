@@ -166,7 +166,11 @@
   .my-year-card .summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 18px 0; }
   .my-year-card .stat-tile { background: none; border: none; border-radius: 0; padding: 0 3px; }
   .my-year-card .stat-tile + .stat-tile { border-left: 1px solid var(--border); }
-  .my-year-card .num { font-size: clamp(1.2rem, 6cqi, 1.8rem); line-height: 1.2; letter-spacing: -.03em; }
+  .my-year-card .num {
+    --size: clamp(1.2rem, 6cqi, 1.8rem);
+    font-size: var(--size); line-height: calc(1.2 * var(--size)); letter-spacing: -.03em;
+  }
+  .my-year-card .no-rating .num { font-size: clamp(.7rem, 3.6cqi, 1rem); }
   .my-year-card .label { font-size: clamp(.67rem, 3.4cqi, .82rem); line-height: 1.4; margin-top: 4px; }
   .year-favorites {
     margin: 0 clamp(14px, 5cqi, 30px); padding-top: 14px; border-top: 1px dashed var(--border);
@@ -196,7 +200,7 @@
     .my-year-user { font-size: clamp(1.3rem, 2.6cqi, 1.8rem); }
     .my-year-art { width: 184px; }
     .my-year-card .summary-grid, .year-favorites, .share-btn { grid-column: 2; }
-    .share-btn { margin: 18px 30px 22px; width: calc(100% - 60px); }
+    .share-btn { grid-row: 3; align-self: end; margin: 18px 30px 22px; width: calc(100% - 60px); }
   }
   .weekdays-box {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -906,6 +910,7 @@ function renderMyYear() {
     statTile(person.venues, t("summary.venues")),
     statTile(person.avg_rating != null ? person.avg_rating.toFixed(2) : t("summary.avg_rating.none"), t("year.my.rating")));
   tiles.lastElementChild.title = t("summary.avg_rating");
+  if (person.avg_rating == null) tiles.lastElementChild.classList.add("no-rating");
   const favorite = (key, value) => el("div", null, el("span", null, t(key)), " ", el("strong", null, value));
   const tastes = [];
   if (person.top_style) tastes.push(favorite("year.my.style", person.top_style));

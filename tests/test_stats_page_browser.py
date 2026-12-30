@@ -346,6 +346,30 @@ def test_year_personal_card_wraps_long_taste_chips_at_320px_and_protects_async_s
 
 
 
+def test_year_card_without_rating_keeps_labels_aligned_and_share_button_compact(open_page):
+    data = make_year_stats()
+    user = "very_long_username_for_testing"
+    data["year"]["people"][0].update(username=user, avg_rating=None, top_style=None, top_brewery=None)
+    page, problems = open_page(data, locale="ru-RU")
+    page.click("#tab-year")
+    page.fill("#year-user", user)
+    card = page.locator(".my-year-card")
+    assert card.locator(".num").last.inner_text() == "нет данных"
+    for width in (354, 375, 780, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        assert card.evaluate("""card => {
+          const labels = [...card.querySelectorAll('.label')].map(el => el.getBoundingClientRect().top);
+          const rating = card.querySelector('.stat-tile:last-child .num');
+          return Math.max(...labels) - Math.min(...labels) < 1 && rating.scrollWidth <= rating.clientWidth;
+        }"""), width
+        if width >= 780:
+            assert card.evaluate("""card => {
+              const button = card.querySelector('.share-btn').getBoundingClientRect();
+              return button.height === 44 && card.getBoundingClientRect().bottom - button.bottom === 22;
+            }"""), width
+    assert problems == []
+
+
 def test_valencia_year_card_has_local_art_and_wraps_at_mobile_width(open_page):
     data = make_year_stats()
     data["city"] = {"id": "valencia", "timezone": "Europe/Madrid", "languages": ["ru", "en", "es"]}
