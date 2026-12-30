@@ -355,6 +355,8 @@ def test_year_card_without_rating_keeps_labels_aligned_and_share_button_compact(
     page.fill("#year-user", user)
     card = page.locator(".my-year-card")
     assert card.locator(".num").last.inner_text() == "нет данных"
+    # The system fallback can be wider than Manrope even at the same font size.
+    page.add_style_tag(content=".my-year-card .no-rating .num { letter-spacing: .1em; }")
     for width in (354, 375, 780, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         assert card.evaluate("""card => {
