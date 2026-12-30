@@ -522,6 +522,9 @@ def test_supplemental_feed_requires_exact_time_and_matching_public_venue():
             + item(5, '<a href="/v/pub/7">Untappd at Home</a>'))
     page = '<div class="venue-page" data-venue-id="7"></div>'
     assert [c.checkin_id for c in supplemental_checkins(page + rows, 7, "Pub", "url")] == [1]
+    anonymous = item(6, pub).replace('<a href="/user/visitor">Visitor</a>', '')
+    [extra] = supplemental_checkins(page + anonymous, 7, "Pub", "url")
+    assert extra.checkin_id == 6 and extra.username is None and extra.exact_time
     assert supplemental_checkins(rows, 7, "Pub", "url") == []
     assert supplemental_checkins(page + rows, 8, "Other", "url") == []
 

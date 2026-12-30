@@ -59,7 +59,7 @@ from taps.sources.untappd_search import (
 )
 from taps.sources.yerevan_city import fetch_yerevan_city
 from taps.state import (
-    VENUE_KEEP_DAYS, BeerRec, ShopMatchRec, State, apply_aliases, load_state, merge_places, prune, record_venues,
+    BeerRec, ShopMatchRec, State, apply_aliases, load_state, merge_places, prune, record_venues,
     save_state,
 )
 from taps.telegram import MAX_TEXT, Alerter, SendOutcome, delete_message, edit_message, get_updates, send_message
@@ -423,7 +423,7 @@ def _location_candidates(state: State, config: Config, now: datetime) -> list:
         checked = rec.location_checked_at
         if checked is not None and age_days(parse_iso(checked), now) <= LOCATION_RECHECK_DAYS:
             continue
-        recent = len([c for c in rec.checkins if age_days(parse_iso(c["at"]), now) <= VENUE_KEEP_DAYS])
+        recent = len(rec.recent_activity(now))
         if recent >= LOCATION_MIN_CHECKINS:
             due.append((recent, int(vid_str), rec))
     due.sort(key=lambda t: -t[0])
@@ -1148,7 +1148,7 @@ def build_discovery_report(state: State, config: Config, now: datetime) -> tuple
         vid = int(vid_str)
         if vid in config.known_venue_ids or vid in reported or not is_target_city(rec.city, config.city, rec.country):
             continue
-        recent = [c for c in rec.checkins if age_days(parse_iso(c["at"]), now) <= VENUE_KEEP_DAYS]
+        recent = rec.recent_activity(now)
         if len(recent) >= DISCOVERY_MIN_CHECKINS:
             candidates.append((vid, rec, recent))
     if not candidates:
@@ -1374,8 +1374,22 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         bar_venues = frozenset(_city_ids(state, config))
         if checkin_log is not None:
             hidden = {normalize_username(u) for u in corrections.hide_users}
+            # A compact feed can show the same check-in again without its opted-out author.
+            # Retain a fingerprint and a day, without creating a public list of user IDs or venues.
+            def fingerprint(cid: int) -> str:
+                return hashlib.sha256(f"checkin:{cid}".encode()).hexdigest()
+
+            excluded = state.excluded_checkins
+            for e in previous:
+                if normalize_username(e.username) in hidden:
+                    excluded[fingerprint(e.id)] = local_date(parse_iso(e.time), tz)
+            for c in rows:
+                if c.username and normalize_username(c.username) in hidden:
+                    excluded[fingerprint(c.checkin_id)] = local_date(c.created_at, tz)
+            cutoff = local_date(bar_since, tz)
+            state.excluded_checkins = {k: day for k, day in excluded.items() if day >= cutoff}
             attributed = frozenset(known | {e.id for e in checkin_log} |
-                                   {c.checkin_id for c in rows if c.username and normalize_username(c.username) in hidden})
+                                   {c.checkin_id for c in rows if fingerprint(c.checkin_id) in state.excluded_checkins})
             # Remember the number, not the author, while a new venue is waiting for its city check.
             bar_only = {(c.venue_id, c.checkin_id): c.created_at for c in rows
                         if c.venue_id is not None and not c.at_home and c.checkin_id not in attributed
@@ -1385,8 +1399,9 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         # Keep only accepted IDs/times for the next activity ranking. Never merge as a beer source.
         accepted = {(e.id, e.venue_id, e.username, e.time) for e in checkin_log}
         activity = checkins_to_venue_checkins([
-            c for c in stats_only if (c.venue_id, c.checkin_id) in bar_only or (c.venue_id in config.known_venue_ids
-            and (c.checkin_id, c.venue_id, c.username, iso(c.created_at)) in accepted)])
+            c for c in stats_only if c.venue_id in config.known_venue_ids and (
+                (c.venue_id, c.checkin_id) in bar_only or
+                (c.checkin_id, c.venue_id, c.username, iso(c.created_at)) in accepted)])
     record_venues(state, results, now, config.known_venue_ids | logged_venues, extra_activity=activity,
                   bar_only=bar_only, attributed=attributed, bar_since=bar_since, bar_venues=bar_venues)
     outcome = merge_results(state, results, config, corrections, now)

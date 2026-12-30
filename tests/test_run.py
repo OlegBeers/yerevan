@@ -4320,3 +4320,54 @@ def test_keep_location_for_annual_statistics_after_short_venue_window(world):
     assert world.run(NEXT_EVENING) == 0
     assert world.state().venues["77777"].checkins == []
     assert world.state().venues["77777"].city == "Yerevan"
+
+
+def test_confirmed_venue_supplement_does_not_trigger_discovery_or_inflate_local_beer_count(world):
+    url = "https://untappd.com/v/pub/99999"
+    state = empty_state(NOW)
+    state.venues["99999"] = VenueRec("Pub", url, checkins=[{"id": n, "at": iso(NOW)} for n in (1, 2)])
+    save_state(world.repo / "state.json", state)
+    page = """
+    <script type="application/ld+json">
+    {"@type":"Location","address":{"addressLocality":"Yerevan Հայաստան"}}</script>
+    <div class="venue-page" data-venue-id="99999"></div>
+    <div class="venue-activity"><li><a href="/b/ipa/88">IPA</a>
+    <span class="time"><a href="/checkin/85">Thu, 24 Sep 2026 12:00:00 +0000</a></span>
+    </li></div>"""
+    world.next_run(untappd=FakeUntappd({**UNTAPPD_PAGES, url: page}))
+    assert world.run(NOW, no_digest=True) == 0
+    stats = json.loads((world.repo / "site/stats.json").read_text())
+    assert next(v for v in stats["periods"]["30d"]["venues"] if v["venue_id"] == 99999)["checkins"] == 1
+    data = json.loads((world.repo / "site/data.json").read_text())
+    assert next(v for v in data["venues"] if v["venue_id"] == 99999)["checkins_30d"] == 2
+    assert run_mod.build_discovery_report(world.state(), run_mod.load_config(world.repo / "places.yaml"), NOW) is None
+    assert not world.sends
+
+
+def test_hidden_author_stays_out_when_checkin_returns_without_username(world):
+    (world.repo / "places.yaml").write_text("""
+places:
+  - id: gargoyle
+    name: Gargoyle
+    kind: bar
+    sources:
+      untappd_checkins: {slug: gargoyle-bar, venue_id: 12252462}
+breweries: []
+""")
+    def feed(author):
+        return f"""<div class="venue-page" data-venue-id="12252462"></div>
+        <div class="venue-activity"><li><a href="/b/ipa/88">IPA</a>
+        <span class="time"><a href="{author}/checkin/8844">Thu, 24 Sep 2026 10:00:00 +0000</a></span>
+        </li></div>"""
+    (world.repo / "corrections.yaml").write_text("hide_users: []\n")
+    world.next_run(untappd=FakeUntappd({GARGOYLE: feed("/user/hidden")}))
+    assert world.run(NOW, no_digest=True) == 0
+    assert [e.id for e in run_mod.load_checkin_log(world.repo / "data/checkins.json")] == [8844]
+    (world.repo / "corrections.yaml").write_text("hide_users: [Hidden]\n")
+    for shift in (1, 2):
+        world.next_run(untappd=FakeUntappd({GARGOYLE: feed("")}))
+        assert world.run(NOW + timedelta(days=shift), no_digest=True) == 0
+        assert GARGOYLE in world.untappd.urls
+        assert not run_mod.load_checkin_log(world.repo / "data/checkins.json")
+        assert json.loads((world.repo / "site/stats.json").read_text())["periods"]["all"]["venues"] == []
+        assert not world.sends

@@ -649,3 +649,21 @@ def test_bar_only_uses_exact_time_for_the_right_venue_even_after_date_only_obser
     assert "bar_only" not in state.venues["2"].checkins[0]
     record_venues(state, [], NOW, attributed=frozenset({5}))
     assert "bar_only" not in state.venues["1"].checkins[1]
+
+
+def test_bar_only_pending_city_and_independent_local_beer_observation():
+    state = empty_state(NOW)
+    state.venues["2"] = VenueRec("Elsewhere", "url", city="Gyumri", country="Armenia")
+    state.venues["3"] = VenueRec("New", "url", city="Yerevan", country="Armenia")
+    raw = [VenueCheckin(n, "Pub", "url", n, NOW) for n in (1, 2)]
+    source = SourceResult("untappd_brewery:1", "untappd_brewery", True, venue_checkins=raw)
+    record_venues(state, [source], NOW, bar_only={(n, n): NOW for n in (1, 2, 3)},
+                  bar_venues=frozenset({3}), bar_since=NOW - timedelta(days=120))
+    assert state.venues["1"].checkins[0]["bar_only"]
+    assert "bar_only" not in state.venues["2"].checkins[0]
+    assert not state.venues["3"].recent_activity(NOW)
+    state.venues["1"].country = "Spain"
+    raw.append(VenueCheckin(3, "New", "url", 3, NOW))
+    record_venues(state, [source], NOW, bar_venues=frozenset({3}), bar_since=NOW - timedelta(days=120))
+    assert "bar_only" not in state.venues["1"].checkins[0]
+    assert len(state.venues["3"].recent_activity(NOW)) == len(state.venues["3"].checkins) == 1

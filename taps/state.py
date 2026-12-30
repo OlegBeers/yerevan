@@ -129,6 +129,10 @@ class VenueRec:
     country: str | None = None        # "Armenia" if the venue is there, else its country (or unknown but read)
     location_checked_at: str | None = None   # iso; set even on an unresolved read, to space out retries
 
+    def recent_activity(self, now: datetime) -> list[dict]:
+        """Only regular observations qualify for the local-beer map and discovery reports."""
+        return [c for c in self.checkins if not c.get("stats_only") and age_days(parse_iso(c["at"]), now) <= VENUE_KEEP_DAYS]
+
 
 @dataclass
 class DiscoveryRec:
@@ -157,6 +161,8 @@ class State:
     telegram_offset: int | None = None   # getUpdates offset (reply tracking), independent of any one digest
     monthly_last: str | None = None      # "YYYY-MM" of the last month the «итоги месяца» message was sent for
 
+    excluded_checkins: dict[str, str] = field(default_factory=dict)  # check-in fingerprint -> local day
+
     def source(self, key: str) -> SourceRec:
         return self.sources.setdefault(key, SourceRec())
 
@@ -164,7 +170,10 @@ class State:
         return self.pairs.get(place_id, {}).get(beer_key)
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        result = asdict(self)
+        if not self.excluded_checkins:
+            result.pop("excluded_checkins")
+        return result
 
     @classmethod
     def from_dict(cls, d: dict) -> "State":
@@ -186,6 +195,7 @@ class State:
             shop_matches={k: ShopMatchRec(**r) for k, r in d.get("shop_matches", {}).items()},
             telegram_offset=d.get("telegram_offset"),
             monthly_last=d.get("monthly_last"),
+            excluded_checkins=d.get("excluded_checkins", {}),
         )
 
 
@@ -333,7 +343,7 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
     A venue record left with no check-in in the last VENUE_KEEP_DAYS days is dropped unless its id is known, so that
     worldwide venues surfacing on brewery pages don't accumulate in state.json forever, while a disabled
     place's own venue (kept for its logo/verified badge) survives a quiet spell."""
-    seen_ids: dict[str, set[int]] = {}
+    seen: dict[str, dict[int, dict]] = {}
 
     def add_checkins(entries: Sequence[VenueCheckin]) -> None:
         for vc in entries:
@@ -341,11 +351,15 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
             rec = state.venues.setdefault(key, VenueRec(name=vc.venue_name, url=vc.venue_url))
             if not rec.has_meta:
                 rec.name, rec.url = vc.venue_name, vc.venue_url
-            ids = seen_ids.setdefault(key, {c["id"] for c in rec.checkins})
-            if vc.checkin_id not in ids:
+            if key not in seen:
+                seen[key] = {c["id"]: c for c in rec.checkins}
+            item = seen[key].get(vc.checkin_id)
+            if item is None:
                 item = {"id": vc.checkin_id, "at": iso(vc.at)}
                 rec.checkins.append(item)
-                ids.add(vc.checkin_id)
+                seen[key][vc.checkin_id] = item
+            else:
+                item.pop("stats_only", None)
 
     # Accepted supplemental entries have an exact timestamp. Take it before deduping a brewery's
     # date-only copy of the same check-in, so the active window agrees with the statistics log.
@@ -357,10 +371,24 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
             rec.name, rec.url, rec.logo, rec.verified, rec.has_meta = (
                 m["name"], m["url"], m["logo"], m["verified"], True)
         add_checkins(result.venue_checkins)
+    # A city-check page may show unrelated beers. Only the statistics can use those extra IDs.
+    for (vid, cid), stamp in (bar_only or {}).items():
+        key = str(vid)
+        if vid not in bar_venues or key not in state.venues:
+            continue
+        rec = state.venues[key]
+        if key not in seen:
+            seen[key] = {c["id"]: c for c in rec.checkins}
+        if cid not in seen[key]:
+            rec.checkins.append({"id": cid, "at": iso(stamp), "stats_only": True})
     for vid, rec in state.venues.items():
+        verified = int(vid) in bar_venues
+        pending = int(vid) not in known_venue_ids and rec.city is None and rec.country is None
         kept = []
         for c in rec.checkins:
-            if c["id"] in attributed:
+            if c["id"] in attributed or (bar_since is not None and not verified and not pending):
+                if c.get("stats_only"):
+                    continue
                 c.pop("bar_only", None)
                 c.pop("date_only", None)
             elif bar_only and (stamp := bar_only.get((int(vid), c["id"]))):
@@ -369,7 +397,7 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
                 c.pop("date_only", None)
             at = parse_iso(c["at"])
             if (age_days(at, now) <= VENUE_KEEP_DAYS or
-                    (c.get("bar_only") and bar_since is not None and at >= bar_since and int(vid) in bar_venues)):
+                    (c.get("bar_only") and bar_since is not None and at >= bar_since and verified)):
                 kept.append(c)
         rec.checkins = kept
     for vid in [v for v, rec in state.venues.items() if not rec.checkins and int(v) not in known_venue_ids]:

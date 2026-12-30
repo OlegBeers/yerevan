@@ -10,7 +10,7 @@ from taps.config import CityConfig, Config, Place
 from taps.model import SOURCE_KINDS, style_family
 from taps.sources.manual import MANUAL_KEEP_DAYS
 from taps.sources.untappd_checkins import is_target_city
-from taps.state import MARKERS, VENUE_KEEP_DAYS, PairRec, ShopMatchRec, State
+from taps.state import MARKERS, PairRec, ShopMatchRec, State
 from taps.style_guess import guess_style
 from taps.timeutil import YEREVAN, age_days, iso, local_date, parse_iso, to_local
 
@@ -87,7 +87,7 @@ def _venues(state: State, config: Config, now: datetime) -> list[dict]:
         if vid not in tracked:
             if vid in config.known_venue_ids or not is_target_city(rec.city, config.city, rec.country):
                 continue
-        recent = [c for c in rec.checkins if age_days(parse_iso(c["at"]), now) <= VENUE_KEEP_DAYS]
+        recent = rec.recent_activity(now)
         if not recent:
             continue
         place = config.places.get(tracked.get(vid))   # None for a venue we do not track
