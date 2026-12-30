@@ -20,6 +20,7 @@ IPA = fixture_text("estucerveza/ipa.html")
 @pytest.fixture(autouse=True)
 def small_catalog(monkeypatch):
     monkeypatch.setattr(shop, "MIN_CARDS", 2)
+    monkeypatch.setattr(shop, "SECTIONS", shop.SECTIONS[:2])
 
 
 def fetch(spain=SPAIN, ipa=IPA, robots=ROBOTS):
@@ -77,3 +78,11 @@ def test_robots_blocks_the_second_section_before_request():
 def test_partial_or_bom_prefixed_restrictive_rules_stop_before_the_catalog(rules):
     result, urls = fetch(robots=rules)
     assert result.error == "blocked" and not result.sightings and urls == [shop.BASE + "/robots.txt"]
+
+
+@pytest.mark.parametrize("field", ["price", "stock"])
+def test_conflicting_price_or_availability_across_sections(field):
+    pos = IPA.index('data-id="4756"')
+    before, after = ("2,75", "2,76") if field == "price" else ("in_stock", "out_of_stock")
+    result, _ = fetch(ipa=IPA[:pos] + IPA[pos:].replace(before, after, 1))
+    assert not result.ok and result.error == "incomplete" and not result.sightings

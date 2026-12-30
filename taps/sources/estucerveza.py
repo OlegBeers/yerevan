@@ -1,4 +1,4 @@
-"""La Boutique de la Cerveza. Track complete, single-page España and IPA sections only.
+"""La Boutique de la Cerveza. Track complete, single-page sections only.
 The /lp/?idsite=... form is disallowed. A growing section must never silently become page one.
 """
 import re
@@ -14,7 +14,9 @@ from taps.sources.robots import guarded_get, read_robots
 from taps.sources.spanish_shop import Card, euros, shop_result, text
 
 BASE = "https://www.estucerveza.com"
-SECTIONS = ("espana-lp-2-50-familia-16", "ipa-lp-2-50-familia-114")
+SECTIONS = ("espana-lp-2-50-familia-16", "ipa-lp-2-50-familia-114",
+            "ipa-indian-pale-ale-lp-2-50-familia-100", "stout-lp-2-50-familia-102",
+            "sour-lp-2-50-familia-133", "pale-ale-lp-2-50-familia-120")
 MIN_CARDS = 20
 
 
@@ -57,7 +59,10 @@ def fetch_estucerveza(http: Http, place: Place, now: datetime, brewery_aliases: 
         for section in SECTIONS:
             html = guarded_get(http, robots, f"{BASE}/{section}/", allow_redirects=False).text
             for card in parse_listing(html, section):
-                cards.setdefault(card.item_id, card)   # a Spanish IPA occurs in both
+                previous = cards.setdefault(card.item_id, card)
+                # Category-specific links vary. Never choose arbitrarily between two prices or stock flags.
+                if (previous.in_stock, previous.price) != (card.in_stock, card.price):
+                    raise FetchError("incomplete")
         return shop_result("estucerveza", place, cards.values(), now, brewery_aliases, MIN_CARDS)
     except FetchError as e:
         return SourceResult(key=f"estucerveza:{place.id}", source="estucerveza", ok=False, error=e.kind, place_id=place.id)

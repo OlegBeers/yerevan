@@ -186,6 +186,12 @@ def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: 
     row.update({f: info.get(f) for f in INFO_FIELDS})
     if info.get("source") == "untappd_menu" and info.get("menu_updated_at"):
         row["menu_updated_at"] = info["menu_updated_at"]
+    if city.id == "valencia":
+        if kind in ("shop", "menu"):
+            row["checked_at"] = rec.last_seen
+        at = info.get("menu_checkin_at") if kind == "menu" else info.get("checkin_at")
+        if at and 0 <= age_days(parse_iso(at), now) <= CHECKIN_KEEP_DAYS:
+            row["checkin_at"] = at
     # No Untappd behind a shop/menu beer: its own name may state the style. Shown as inferred and kept out of the
     # pair (the digest reads info["style"]); an Untappd style, matched or not, always wins.
     if row["style"] is None and match is None and kind in ("shop", "menu") and not key.startswith("u:") \

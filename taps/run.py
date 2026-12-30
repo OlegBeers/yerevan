@@ -104,6 +104,8 @@ QUIET_READ_EVERY = 2          # Phase 2b: a quiet source is then read only every
 assert QUIET_READ_EVERY < STALE_DAYS
 UNTAPPD_HOURS = (clock(9, 0), clock(22, 0))   # Yerevan: Untappd is read only in the daytime
 TOPUP_MAX_PAGES = 6           # Phase 2a: evening top-up cap on re-read overflowed check-in sources
+VALENCIA_EVENING = clock(17)
+VALENCIA_RESERVE = 15         # 11 venue pages (including Sarb) and 4 extra menu tabs
 REPLY_POLL_MAX_PAGES = 5      # small cap on getUpdates pages per run; one empty page normally ends it
 DELETE_WINDOW_HOURS = 47      # Telegram lets a bot delete its own messages only within 48h; 1h safety margin
 
@@ -181,7 +183,7 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
           for b in config.breweries if _checkin_source_due(state, f"untappd_brewery:{b.brewery_id}", now, tz)],
         *[(f"untappd_checkins:{p.id}", p.id, lambda c, p=p: fetch_venue_checkins(c, p, config, now, ba))
           for p in places if "untappd_checkins" in p.sources
-          and _checkin_source_due(state, f"untappd_checkins:{p.id}", now, tz)],
+          and (config.city.id == "valencia" or _checkin_source_due(state, f"untappd_checkins:{p.id}", now, tz))],
         *[(f"untappd_brewery_list:{b.brewery_id}", None, lambda c, b=b: fetch_brewery_list(c, b, now))
           for b in picked],
     ]
@@ -207,7 +209,10 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
             results.append(result)
         # Phase 2a: reserve TOPUP_MAX_PAGES of today's budget for the evening top-up -- menus and
         # check-ins (above) already got the full budget; only the lower-priority tiers below yield.
-        client.daily_pages = max(daily_pages - TOPUP_MAX_PAGES, 0)
+        reserve = TOPUP_MAX_PAGES
+        if config.city.id == "valencia":
+            reserve = VALENCIA_RESERVE if to_local(now, tz).time() < VALENCIA_EVENING else 0
+        client.daily_pages = max(daily_pages - reserve, 0)
         discover_venue_locations(state, config, client, now)   # v1.1 city check, same client/budget
         search_limit = config.settings.effective_search_per_run(today, SHOP_SEARCH_CANDIDATES_PER_RUN)
         fetch_beer_page_tiers(state, config, client, now, search_limit)
@@ -271,20 +276,44 @@ def _overflowed_checkin_jobs(state: State, config: Config, corrections: Correcti
     return jobs[:TOPUP_MAX_PAGES]
 
 
+def _valencia_evening(untappd: UntappdRec, now: datetime, tz: ZoneInfo) -> bool:
+    return (_topup_due(untappd, now, tz)
+            and to_local(parse_iso(untappd.last_attempt), tz).time() < VALENCIA_EVENING
+            <= to_local(now, tz).time())
+
+
+def _valencia_evening_results(state: State, config: Config, corrections: Corrections, now: datetime,
+                              client: UntappdClient) -> list[SourceResult]:
+    """Spend pages on short feeds first. Merge complete menus first, just like the morning pass."""
+    client.venue_cache = {}
+    ba = corrections.brewery_aliases
+    venues = [p for p in config.places.values() if "untappd_checkins" in p.sources]
+    venues.sort(key=lambda p: not _overflowed(state, f"untappd_checkins:{p.id}"))
+    feeds = [_guard(f"untappd_checkins:{p.id}", p.id, lambda: fetch_venue_checkins(client, p, config, now, ba))
+             for p in venues]
+    menus = [_guard(f"untappd_menu:{p.id}", p.id,
+                    lambda: fetch_menu(client, p, now, ba, currency=config.city.currency))
+             for p in venues if p.menu_is_authoritative]
+    return menus + feeds
+
+
 def collect_untappd_topup(state: State, config: Config, corrections: Corrections, now: datetime, deps: Deps,
                           alerter: Alerter) -> tuple[list[SourceResult], UntappdClient | None]:
     """Phase 2a: evening top-up, within the same daily Untappd budget (the hard cap, never exceeded).
     First re-reads the check-in sources that overflowed at today's (morning's) regular read; then spends
     whatever budget is left on the beer-page tiers (same selection and per-tier caps as the morning, so
     a boosted day can read another batch) to clear the backlog of beers without Untappd details. The
-    rest of the daily pass (menus, check-ins, brewery lists, city checks, shop search) stays morning-only."""
+    Valencia instead revisits venue feeds and menus from 17:00 local time."""
     tz = config.city.tz
+    valencia = config.city.id == "valencia"
+    if valencia and not _valencia_evening(state.untappd, now, tz):
+        return [], None
     if not _topup_due(state.untappd, now, tz):
         return [], None
     today = local_date(now, tz)
     state.untappd.topup_date = today
-    jobs = _overflowed_checkin_jobs(state, config, corrections, now)
-    if not jobs and not _beer_pages_pending(state, config, now):
+    jobs = [] if valencia else _overflowed_checkin_jobs(state, config, corrections, now)
+    if not valencia and not jobs and not _beer_pages_pending(state, config, now):
         return [], None
     daily_pages = config.settings.effective_daily_pages(today)
     if state.untappd.pages_today >= daily_pages:   # the morning run already spent today's whole budget
@@ -298,7 +327,7 @@ def collect_untappd_topup(state: State, config: Config, corrections: Corrections
     alerter.resolve("untappd:browser")
     try:
         client = UntappdClient(state.untappd, daily_pages, now, fetch_page, sleep=deps.sleep, tz=tz)
-        results = []
+        results = _valencia_evening_results(state, config, corrections, now, client) if valencia else []
         for key, place_id, job in jobs:
             result = _guard(key, place_id, lambda: job(client))
             _maybe_dump_debug(result, client)
@@ -1270,7 +1299,20 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
     tz = config.city.tz
     # Allow the initial site-only baseline before the first daytime schedule.
     first_site_run = not config.city.telegram_enabled and state.untappd.last_attempt is None
-    if not first_site_run and not UNTAPPD_HOURS[0] <= to_local(now, tz).time() < UNTAPPD_HOURS[1]:
+    daytime = first_site_run or UNTAPPD_HOURS[0] <= to_local(now, tz).time() < UNTAPPD_HOURS[1]
+    if config.city.id == "valencia":
+        # If the runner dies before the final push, a retry must not reuse the same pages.
+        # The successful push replaces this conservative reservation with the actual count.
+        today = local_date(now, tz)
+        cap = config.settings.effective_daily_pages(today)
+        available = state.untappd.pages_date != today or state.untappd.pages_today < cap
+        daytime = daytime and not dry_run and available
+        if daytime and (untappd_due(state.untappd, now, tz) or _valencia_evening(state.untappd, now, tz)):
+            reserved = load_state(repo / STATE_FILE, now)
+            reserved.untappd.pages_date, reserved.untappd.pages_today = today, cap
+            if not _save_push(repo, reserved, deps, f"reserve Untappd pages {today}"):
+                return 1
+    if not daytime:
         # a GitHub cron that fires hours late lands at night: it must not spend the day's Untappd budget
         untappd_results, client = [], None
     elif untappd_due(state.untappd, now, tz):

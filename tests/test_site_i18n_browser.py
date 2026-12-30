@@ -1240,3 +1240,29 @@ def test_only_link_to_a_published_review_in_its_language(open_page, lang, label)
     assert page.is_visible("#year-link") and label in text(page, "#year-link")
     assert page.get_attribute("#year-link", "href") == f"stats.html?tab=year&lang={lang}"
     assert not problems
+
+
+@pytest.mark.parametrize("lang,warn", [("ru", "уточните наличие"), ("en", "check availability"),
+                                        ("es", "consulta la disponibilidad")])
+def test_valencia_freshness_uses_actual_evidence_per_venue(open_page, lang, warn):
+    data = make_data()
+    data["city"] = {"id": "valencia", "timezone": "Europe/Madrid", "languages": ["ru", "en", "es"]}
+    menu, recent, old = data["rows"][:3]
+    one, two = data["rows"][7:9]
+    now = datetime.now(timezone.utc)
+    fresh, expired = (now - timedelta(hours=3)).isoformat(), (now - timedelta(days=12)).isoformat()
+    menu.update(menu_updated_at=expired, checked_at=fresh, checkin_at=fresh)
+    recent.update(checkin_at=fresh)
+    old.update(checkin_at=expired)
+    one.update(checked_at=fresh)
+    two.update(checked_at=(now - timedelta(hours=25)).isoformat())
+    undated = dict(menu, beer_key="u:888", name="Undated", menu_updated_at=None, checkin_at=None)
+    data["rows"] = [menu, recent, old, one, two, undated]
+    page, problems = open_page(data, width=320, query=f"?lang={lang}", spanish_city=True)
+    assert warn in text(page, "#rows") and page.locator(".uncertain").count() == 3
+    page.check("#only-fresh")
+    visible = text(page, "#rows")
+    assert all(name in visible for name in ("Test IPA", "Dark Stout", "Shop Pils"))
+    assert all(name not in visible for name in ("Tiny Ale", "Odd Lager", "Undated"))
+    assert page.locator(".chip-note").count() == 2 and page.is_visible("#fresh-help")
+    assert not problems and page.evaluate("document.body.scrollWidth <= innerWidth")

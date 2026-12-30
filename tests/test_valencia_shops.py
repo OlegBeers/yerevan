@@ -49,6 +49,7 @@ def test_euro_prices_survive_repeat_collection_merge_and_json_roundtrip(tmp_path
     config = load_config(config_path)
     monkeypatch.setattr(cervezasonline, "MIN_CARDS", 2)
     monkeypatch.setattr(estucerveza, "MIN_CARDS", 2)
+    monkeypatch.setattr(estucerveza, "SECTIONS", estucerveza.SECTIONS[:2])
     state = empty_state(now)
     robots = "User-agent: *\nDisallow: /*?q=\nDisallow: /lp/?idsite*"
     for i, price in enumerate(["3,25", "3,19"]):

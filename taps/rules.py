@@ -275,6 +275,8 @@ class _Merger:
             return False
         if s.at_home or age_days(s.seen_at, self.now) > CHECKIN_KEEP_DAYS:
             return True
+        if self.config.city.id == "valencia" and s.seen_at > self.now:
+            return True
         rec = self.state.pairs.get(place.id, {}).get(key)
         if rec and rec.info.get("source") == "untappd_menu" and not rec.last_in_result:
             removed_at = rec.info.get("menu_removed_at")
@@ -282,7 +284,13 @@ class _Merger:
                 menu = self.state.sources.get(f"untappd_menu:{place.id}")
                 removed_at = menu.last_ok if menu else None
             return not removed_at or s.seen_at <= parse_iso(removed_at)
-        return bool(place.menu_is_authoritative and rec and rec.info.get("kind") == "menu" and rec.last_in_result)
+        listed = bool(place.menu_is_authoritative and rec and rec.info.get("kind") == "menu" and rec.last_in_result)
+        if listed and self.config.city.id == "valencia":
+            # Evidence of this beer at this venue, not evidence of a particular serving or price.
+            previous = rec.info.get("menu_checkin_at")
+            if not previous or s.seen_at > parse_iso(previous):
+                rec.info["menu_checkin_at"] = iso(s.seen_at)
+        return listed
 
     def _key(self, s: Sighting) -> str:
         key = resolve_alias(s.beer_key, self.corrections.aliases)
@@ -321,7 +329,7 @@ class _Merger:
         # can then show it as a sighting without inheriting the old menu's price.
         removed = s.kind == "checkin" and rec.info.get("source") == "untappd_menu" and not rec.last_in_result
         if removed:
-            for name in (*SERVING_FIELDS, "servings", "menu_id", "menu_updated_at", "serving", "checkin_at",
+            for name in (*SERVING_FIELDS, "servings", "menu_id", "menu_updated_at", "serving", "checkin_at", "menu_checkin_at",
                          "menu_removed_at"):
                 rec.info.pop(name, None)
         if removed or owner is None or _rank(s.kind) >= _rank(owner):
@@ -347,6 +355,8 @@ class _Merger:
             return
         old_checkin = rec.info.get("checkin_at")
         if s.source == "untappd_menu":
+            if old_checkin and self.config.city.id == "valencia":
+                rec.info["menu_checkin_at"] = old_checkin
             # A complete menu replaces its pours. Never attach yesterday's pint price to today's bottle.
             for field_name in (*SERVING_FIELDS, "menu_id", "serving", "checkin_at", "menu_removed_at"):
                 rec.info.pop(field_name, None)

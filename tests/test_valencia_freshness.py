@@ -1,0 +1,121 @@
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+import json
+
+import pytest
+
+from taps import run
+from taps.config import CityConfig, Config, Place, Settings
+from taps.corrections import Corrections
+from taps.fetch import HttpResponse
+from taps.rules import merge_results
+from taps.site_data import build_site_data
+from taps.state import empty_state, save_state
+from taps.timeutil import iso
+
+AM = datetime(2026, 12, 30, 9, 16, tzinfo=timezone.utc)
+PM = AM.replace(hour=16)  # 17:16 in Madrid
+CITY = CityConfig(id="valencia", timezone="Europe/Madrid", telegram_enabled=False)
+
+
+def venue(i):
+    feed = {"slug": f"bar{i}", "venue_id": i}
+    sources = {"untappd_checkins": feed}
+    if i <= 5:
+        sources["untappd_menu"] = feed
+    return Place(f"bar{i}", str(i), "shop" if i == 11 else "bar", sources)
+
+
+PLACES = [venue(i) for i in range(1, 12)]
+CFG = Config({p.id: p for p in PLACES}, (), Settings(), frozenset(range(1, 12)), CITY)
+
+
+def fake_pages(calls):
+    def get(url):
+        calls.append(url)
+        vid = int(url.split("?")[0].rsplit("/", 1)[-1])
+        tab = 2 if "?" in url else 1
+        tabs = ""
+        if vid <= 4:
+            tabs = '<select class="menu-selector">' + ''.join(
+                f'<option value="{i}" {"selected" if i == tab else ""}>Menu {i}</option>'
+                for i in [1, 2]) + '</select>'
+        return HttpResponse(200, {}, tabs + f"""
+            <span class="updated-time" data-time="2026-11-27T10:00:00Z"></span>
+            <div class="menu-section"><li class="menu-item"><h5><a href="/b/ale/{tab}">Ale</a></h5></li></div>
+            <div class="venue-activity"><li><a href="/b/ale/1">Ale</a>
+            <span class="time"><a href="/checkin/{vid}" data-gregtime="Wed, 30 Dec 2026 13:02:00 +0000"></a></span>
+            </li></div>""")
+    return run.Deps(untappd_fetcher=lambda: (get, lambda: None), sleep=lambda _: None)
+
+
+def morning_state():
+    state = empty_state(AM)
+    state.untappd.last_attempt = iso(AM)
+    state.untappd.pages_date, state.untappd.pages_today = "2026-12-30", 25
+    return state
+
+
+def test_morning_reserve_and_no_early_or_duplicate_pass(monkeypatch):
+    state, calls, limits = empty_state(AM), [], []
+    monkeypatch.setattr(run, "fetch_beer_page_tiers", lambda s, c, client, *a, **kw: limits.append(client.daily_pages))
+    args = (state, CFG, Corrections())
+    deps = (fake_pages(calls), run.Alerter(state))
+    run.collect_untappd(*args, AM, *deps)
+    assert limits == [25] and len(calls) == 15
+    assert run.collect_untappd_topup(*args, AM + timedelta(minutes=20), *deps) == ([], None)
+    assert state.untappd.topup_date is None and len(calls) == 15
+    calls.clear()
+    state.untappd.pages_today = 25
+    results, _ = run.collect_untappd_topup(*args, PM, *deps)
+    assert len(calls) == len(set(calls)) == 15 and state.untappd.pages_today == 40
+    assert len(results) == 16 and all(r.ok for r in results) and all(r.source == "untappd_menu" for r in results[:5])
+    assert run.collect_untappd_topup(*args, PM + timedelta(hours=1), *deps) == ([], None)
+    outcome = merge_results(state, results, CFG, Corrections(), PM)
+    assert not outcome.failed
+    shown = build_site_data(state, CFG, PM)["rows"]
+    assert len(shown) == 15
+    row = next(r for r in shown if r["place_id"] == "bar1" and r["beer_key"] == "u:1")
+    assert row["badge"] == "menu" and row["menu_updated_at"].startswith("2026-11-27")
+    assert row["checkin_at"] == "2026-12-30T13:02:00+00:00" and row["checked_at"] == iso(PM)
+    assert next(r for r in shown if r["place_id"] == "bar11")["badge"] == "checkin"
+    for changes in [dict(at_home=True), dict(seen_at=PM + timedelta(minutes=10)), dict(seen_at=AM)]:
+        feed = results[5]
+        merge_results(state, [replace(feed, sightings=[replace(feed.sightings[0], **changes)])], CFG, Corrections(), PM)
+        assert state.pair("bar1", "u:1").info["menu_checkin_at"] == row["checkin_at"]
+
+
+def test_remaining_budget_overflow_first_and_delayed_morning():
+    state, calls = morning_state(), []
+    state.untappd.pages_today = 39
+    state.source("untappd_checkins:bar11").checkin_overflow = True
+    args = (state, CFG, Corrections(), PM, fake_pages(calls), run.Alerter(state))
+    state.untappd.last_attempt = iso(PM)
+    assert run.collect_untappd_topup(*args) == ([], None)
+    state.untappd.last_attempt = iso(AM)
+    results, _ = run.collect_untappd_topup(*args)
+    assert calls == ["https://untappd.com/v/bar11/11"]
+    assert [r.place_id for r in results] == ["bar11"] and state.untappd.pages_today == 40
+
+
+@pytest.mark.parametrize("when", [AM, PM])
+def test_reserve_before_network_and_no_reuse_after_interruption(tmp_path, when):
+    (tmp_path / "places.yaml").write_text("""city:
+  id: valencia
+  timezone: Europe/Madrid
+  telegram_enabled: false
+places:
+- id: bar1
+  name: Bar
+  kind: bar
+  sources: {untappd_checkins: {slug: bar1, venue_id: 1}}
+""")
+    save_state(tmp_path / "state.json", morning_state() if when == PM else empty_state(AM))
+    calls = []
+    deps = fake_pages(calls)
+    deps.pull = lambda repo: None
+    deps.push = lambda *args: False
+    assert run.run(tmp_path, when, {}, deps) == 1
+    assert not calls and json.loads((tmp_path / "state.json").read_text())["untappd"]["pages_today"] == 40
+    deps.push = lambda *args: True
+    assert run.run(tmp_path, when, {}, deps) == 0 and not calls

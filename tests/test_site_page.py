@@ -93,7 +93,7 @@ def test_only_new_toggle_is_a_checkbox():
 def test_every_form_control_has_an_accessible_name():
     soup = _soup()
     controls = soup.find_all(["input", "select"])
-    assert {c["id"] for c in controls} == {"search", "sort", "only-new"}
+    assert {c["id"] for c in controls} == {"search", "sort", "only-new", "only-fresh"}
     for control in controls:
         assert _label_text(soup, control), control["id"]
     assert soup.find(id="places")["aria-label"]
