@@ -25,10 +25,11 @@ def checkin_fingerprint(cid: int) -> str:
 
 def resolve_fallback_authors(rows: list[Checkin], known: set[int], excluded: dict[str, str]) -> list[Checkin]:
     """Fallback links never take priority over opt-outs, the log or an explicit author."""
-    blocked = known | {c.checkin_id for c in rows if c.author_conflict or (c.username and not c.fallback_author)}
+    blocked = known | {c.checkin_id for c in rows
+                       if c.author_conflict or (c.username and c.exact_time and not c.fallback_author)}
     seen = {}
     for c in rows:
-        if c.fallback_author:
+        if c.fallback_author and c.exact_time:
             key = (c.venue_id, c.beer_id, c.created_at, normalize_username(c.username or ""))
             if (seen.setdefault(c.checkin_id, key) != key
                     or checkin_fingerprint(c.checkin_id) in excluded):
@@ -94,7 +95,8 @@ def record_checkins(log: list[CheckinLogEntry], checkins: Collection[Checkin], a
             if normalize_username(e.username) in hidden:
                 excluded[checkin_fingerprint(e.id)] = local_date(parse_iso(e.time), tz or YEREVAN)
         for c in checkins:
-            if (c.username and normalize_username(c.username) in hidden
+            if ((normalize_username(c.username or "") in hidden
+                 or any(normalize_username(name) in hidden for name in c.conflict_users))
                     and not (c.fallback_author and c.checkin_id in known)):
                 excluded[checkin_fingerprint(c.checkin_id)] = local_date(c.created_at, tz or YEREVAN)
         checkins = resolve_fallback_authors(list(checkins), set(known), excluded)
@@ -102,12 +104,16 @@ def record_checkins(log: list[CheckinLogEntry], checkins: Collection[Checkin], a
              and not (excluded and checkin_fingerprint(e.id) in excluded)}
     conflicts = {c.checkin_id for c in checkins if c.author_conflict}
     for c in checkins:
-        if c.venue_id is None or c.at_home or not c.username or not c.exact_time:
+        if c.venue_id is None or c.at_home or not c.username:
             continue
         if c.venue_id not in armenia or normalize_username(c.username) in hidden:
             continue
         cid = c.checkin_id
-        if cid in conflicts or (excluded and checkin_fingerprint(cid) in excluded):
+        if excluded is None:  # Other cities keep the original merge and date-only policy.
+            if c.exact_time or cid not in by_id:
+                by_id[cid] = _entry(c)
+            continue
+        if not c.exact_time or c.created_at > now or cid in conflicts or checkin_fingerprint(cid) in excluded:
             continue
         old = by_id.get(cid)
         if old is None:

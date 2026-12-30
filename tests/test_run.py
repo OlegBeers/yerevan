@@ -688,10 +688,9 @@ def test_checkin_log_is_saved_and_pushed_alongside_state_json(world):
     assert [p["paths"] for p in world.pushes] == [["state.json", "data/checkins.json"]]
     lines = (world.repo / "data" / "checkins.json").read_text(encoding="utf-8").splitlines()
     entries = [json.loads(line) for line in lines]
-    # craft-story's own venue (20 check-ins) + Dargett Craft Brewery's own venue on the brewery page (8);
-    # the other venues on that page (at-home, foreign, untracked, no venue) are excluded
-    assert len(entries) == 28
-    assert {e["venue_id"] for e in entries} == {12281551, 4640403}
+    # Only Craft Story is in range. The brewery page fixture is a year in the future.
+    assert len(entries) == 20
+    assert {e["venue_id"] for e in entries} == {12281551}
     assert [e["id"] for e in entries] == sorted(e["id"] for e in entries)   # id order: small git diffs
     assert all(set(e) == {"id", "time", "venue_id", "username", "beer_id", "brewery", "rating"} for e in entries)
 
@@ -741,7 +740,7 @@ def test_stats_json_is_written_next_to_data_json(world):
     stats = json.loads((world.repo / "site" / "stats.json").read_text(encoding="utf-8"))
     assert stats["generated_at"] == iso(FIXTURE_NOW)
     assert json.loads((world.repo / "site/data.json").read_text())["review_year"] == stats["year"]["year"]
-    assert stats["periods"]["all"]["summary"]["checkins"] == 28   # same log as the test above
+    assert stats["periods"]["all"]["summary"]["checkins"] == 20   # same log as the test above
 
 
 def test_checkin_log_excludes_a_username_opted_out_via_corrections(world):
@@ -753,7 +752,7 @@ def test_checkin_log_excludes_a_username_opted_out_via_corrections(world):
     entries = [json.loads(line) for line in
               (world.repo / "data" / "checkins.json").read_text(encoding="utf-8").splitlines()]
     assert "user16" not in {e["username"] for e in entries}
-    assert len(entries) == 27
+    assert len(entries) == 19
 
 
 def test_corrupt_checkin_log_alerts_and_is_never_overwritten_with_an_empty_one(world):
@@ -4303,7 +4302,7 @@ def test_publish_snapshot_uses_saved_time_and_respects_hidden_users_without_savi
     stats = json.loads((world.repo / "site/stats.json").read_text())
     data = json.loads((world.repo / "site/data.json").read_text())
     assert stats["generated_at"] == data["generated_at"] == iso(FIXTURE_NOW)
-    assert stats["periods"]["all"]["summary"]["checkins"] == 27
+    assert stats["periods"]["all"]["summary"]["checkins"] == 19
     assert data["review_year"] == stats["year"]["year"]
     assert all((world.repo / path).read_bytes() == before for path, before in saved.items())
 
@@ -4452,4 +4451,23 @@ def test_anonymous_history_rejects_inconsistent_repeats():
     invalid = [replace(row, beer_id=11), replace(row, venue_id=88), replace(row, created_at=NOW-timedelta(seconds=1))]
     assert run_mod._verified_observations(state, _config(), invalid + [row], NOW) == [row]
     state.venues["7"].checkins.clear()
-    assert not run_mod._verified_observations(state, _config(), [row, invalid[0]], NOW)
+    assert all(c.author_conflict for c in run_mod._verified_observations(state, _config(), [row, invalid[0]], NOW))
+
+def test_conflicting_feeds_remember_opt_out_before_discarding_both_candidates():
+    from dataclasses import replace
+    from taps.sources.untappd_checkins import Checkin
+    from taps.checkin_log import record_checkins, checkin_fingerprint
+    state = empty_state(NOW)
+    a = Checkin(8, 42, "Lager", "Brewery", 7, "Bar", None, False, NOW, username="Hidden")
+    b = replace(a, created_at=NOW-timedelta(seconds=1), username="Other")
+    excluded = state.excluded_checkins
+    rows = run_mod._verified_observations(state, _config(), [a, b], NOW)
+    assert not record_checkins([], rows, {7}, {"Hidden"}, NOW, excluded=excluded)
+    assert checkin_fingerprint(8) in excluded
+    assert not record_checkins([], [b], {7}, set(), NOW, excluded=excluded)
+    assert not record_checkins([], [replace(b, username=None)], {7}, set(), NOW, excluded=excluded)
+
+def test_brewery_checkins_are_included_once_the_fixture_is_in_range(world):
+    assert world.run(datetime(2025, 11, 16, 12, tzinfo=timezone.utc), no_digest=True) == 0
+    log = run_mod.load_checkin_log(world.repo / "data/checkins.json")
+    assert len([e for e in log if e.venue_id == 4640403]) == 8

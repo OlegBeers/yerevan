@@ -11,7 +11,7 @@ import re
 import sys
 import time
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time as clock, timedelta
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
@@ -281,7 +281,8 @@ def _verified_observations(state: State, config: Config, rows: list[Checkin], no
             if seen.setdefault(cid, key) != key:
                 conflicts.add(cid)
         accepted.append(c)
-    return [c for c in accepted if c.checkin_id not in conflicts]
+    # Retain conflicting evidence until the log has registered hidden IDs. Never count it.
+    return [replace(c, author_conflict=True) if c.checkin_id in conflicts else c for c in accepted]
 
 
 def _beer_pages_pending(state: State, config: Config, now: datetime) -> bool:
@@ -655,7 +656,7 @@ def _beer_details(html: str, beer_id: int, beer_rows: list[Checkin] | None) -> d
 
 
 def _fetch_beer_pages(state: State, client: UntappdClient, now: datetime, candidates: list[tuple[str, str]],
-                      sampled: bool, beer_rows: list[Checkin] | None) -> bool:
+                      sampled: bool, beer_rows: list[Checkin] | None = None) -> bool:
     """Fetch each (key, url) beer page, filling state.beers rating/style/abv/ibu/logo/country/name/
     brewery; a budget or Cloudflare error stops this tier only, same client/pauses as the other
     Untappd sources. A page that doesn't come back parseable as a beer page is dumped for debugging
@@ -1441,7 +1442,8 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
             attributed = frozenset(known | {e.id for e in checkin_log} | excluded_ids)
             # Remember the number, not the author, while a new venue is waiting for its city check.
             bar_only = {(c.venue_id, c.checkin_id): c.created_at for c in rows
-                        if not c.from_beer_page and c.venue_id is not None and not c.at_home and c.checkin_id not in attributed
+                        if not c.from_beer_page and not c.author_conflict and c.venue_id is not None
+                        and not c.at_home and c.checkin_id not in attributed
                         and c.exact_time and c.created_at <= now}
             bar_beers = {(c.venue_id, c.checkin_id): c.beer_id for c in rows
                          if (c.venue_id, c.checkin_id) in bar_only and c.exact_time}

@@ -112,14 +112,14 @@ def test_record_checkins_with_tz_retains_full_review_year_through_january_then_p
 def test_incomplete_or_conflicting_repeats_do_not_replace_a_known_checkin():
     from dataclasses import replace
     original = checkin(1, 12281551, rating=4.5)
-    log = record_checkins([], [original], ARMENIA, set(), NOW)
+    log = record_checkins([], [original], ARMENIA, set(), NOW, excluded={})
     for change in (dict(rating=None, brewery=""), dict(venue_id=11856429), dict(beer_id=33),
                    dict(username="Other"), dict(created_at=NOW - timedelta(seconds=1))):
-        assert record_checkins(log, [replace(original, **change)], ARMENIA, set(), NOW) == log
-    assert not record_checkins([], [replace(original, exact_time=False)], ARMENIA, set(), NOW)
-    assert not record_checkins([], [original, replace(original, username="Other")], ARMENIA, set(), NOW)
+        assert record_checkins(log, [replace(original, **change)], ARMENIA, set(), NOW, excluded={}) == log
+    assert not record_checkins([], [replace(original, exact_time=False)], ARMENIA, set(), NOW, excluded={})
+    assert not record_checkins([], [original, replace(original, username="Other")], ARMENIA, set(), NOW, excluded={})
     poor = replace(original, rating=None, brewery="")
-    assert record_checkins([], [poor, original], ARMENIA, set(), NOW) == log
+    assert record_checkins([], [poor, original], ARMENIA, set(), NOW, excluded={}) == log
 
 
 def test_opt_out_blocks_conflicting_fallbacks_and_later_direct_links_for_the_same_id():
@@ -135,3 +135,30 @@ def test_opt_out_blocks_conflicting_fallbacks_and_later_direct_links_for_the_sam
     log = record_checkins([], [direct], ARMENIA, set(), NOW)
     assert not record_checkins(log, [], ARMENIA, set(), NOW, excluded=excluded)
     assert record_checkins(log, [hidden], ARMENIA, {"hidden"}, NOW, excluded={}) == log
+
+def test_yerevan_new_records_require_past_time_and_prefer_an_exact_compatible_copy():
+    from dataclasses import replace
+    from zoneinfo import ZoneInfo
+    exact = replace(checkin(1, 12281551), fallback_author=True)
+    short = replace(exact, created_at=NOW.replace(hour=0), exact_time=False, fallback_author=False)
+    for rows in ([short, exact], [exact, short]):
+        [e] = record_checkins([], rows, ARMENIA, set(), NOW, excluded={})
+        assert e.time == NOW.isoformat()
+    future = replace(exact, created_at=NOW + timedelta(days=31))
+    assert not record_checkins([], [future], ARMENIA, set(), NOW, excluded={})
+    # Ordinary city log without the Yerevan reconciliation rules keeps its date-only policy.
+    [e] = record_checkins([], [short], ARMENIA, set(), NOW, tz=ZoneInfo("Europe/Madrid"))
+    assert e.time == short.created_at.isoformat()
+
+
+def test_conflicting_stream_authors_preserve_opt_out_without_publishing_names():
+    from taps.checkin_log import checkin_fingerprint
+    from taps.sources.untappd_checkins import parse_checkins
+    html = """<div class="item" data-checkin-id="1"><p class="text"><a href="/user/Other">O</a>
+        <a href="/b/ipa/100">IPA</a><a href="/v/pub/12281551">Pub</a></p>
+        <a href="/user/Other/checkin/1" class="time">Thu, 24 Sep 2026 12:00:00 +0000</a></div>"""
+    for page in (html + html.replace("Other", "Hidden"), html.replace("Other/checkin", "Hidden/checkin")):
+        excluded = {}
+        assert not record_checkins([], parse_checkins(page), ARMENIA, {"hidden"}, NOW, excluded=excluded)
+        assert excluded == {checkin_fingerprint(1): "2026-09-24"}
+        assert not record_checkins([], parse_checkins(html), ARMENIA, set(), NOW, excluded=excluded)

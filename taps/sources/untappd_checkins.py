@@ -40,6 +40,7 @@ class Checkin:
     exact_time: bool = True       # False for the browser's date-only fallback; not stored in the public log
     fallback_author: bool = False  # photo, duplicate or time link filled a missing author
     author_conflict: bool = False  # do not guess an author from weaker evidence
+    conflict_users: frozenset[str] = frozenset()  # in memory only, for hide_users
     from_beer_page: bool = False  # attribution only, never venue activity
 
 
@@ -110,6 +111,7 @@ def _parse_item(item: Tag) -> Checkin | None:
     fallback_author = False
     # The timestamp is also a direct author link. Check it before considering a gallery.
     conflict = False
+    conflict_users = frozenset()
     if time_link is not None:
         href = time_link.get("href", "")
         link = PHOTO_CHECKIN_RE.fullmatch(href)
@@ -118,6 +120,7 @@ def _parse_item(item: Tag) -> Checkin | None:
                        or (username and link[1].casefold() != username.casefold())))
                 or (bare and bare[1] != item["data-checkin-id"])):
             conflict = True
+            conflict_users = frozenset(n for n in (username, link[1] if link and link[2] == item["data-checkin-id"] else None) if n)
             username = None
         elif link and not username and valid_photo_user(link[1]):
             username = link[1]
@@ -137,7 +140,7 @@ def _parse_item(item: Tag) -> Checkin | None:
         venue_url=f"https://untappd.com{venue[2]}" if venue else None,
         beer_url=f"https://untappd.com{beer[2]}",
         logo=logo["src"] if logo else None,
-        username=username, fallback_author=fallback_author, author_conflict=conflict,
+        username=username, fallback_author=fallback_author, author_conflict=conflict, conflict_users=conflict_users,
         rating=parse_rating(item),
         exact_time=exact_time,
     )
@@ -155,13 +158,18 @@ def parse_checkins(html: str) -> list[Checkin]:
             continue
         if checkin := _parse_item(item):
             old = by_id.setdefault(checkin.checkin_id, checkin)
-            if old is checkin or old.author_conflict:
+            if old is checkin:
                 continue
-            if (checkin.author_conflict or (old.username and checkin.username
-                                           and old.username.casefold() != checkin.username.casefold())
+            if (old.author_conflict or checkin.author_conflict
+                    or (old.username and checkin.username and old.username.casefold() != checkin.username.casefold())
                     or (old.venue_id, old.beer_id) != (checkin.venue_id, checkin.beer_id)
                     or (old.exact_time and checkin.exact_time and old.created_at != checkin.created_at)):
-                by_id[old.checkin_id] = replace(old, username=None, fallback_author=False, author_conflict=True)
+                users = old.conflict_users | checkin.conflict_users | frozenset(
+                    n for n in (old.username, checkin.username) if n)
+                by_id[old.checkin_id] = replace(old, username=None, fallback_author=False,
+                                                author_conflict=True, conflict_users=users)
+            elif checkin.exact_time and not old.exact_time:
+                by_id[old.checkin_id] = checkin
             elif not old.username and checkin.username and checkin.exact_time and old.exact_time:
                 by_id[old.checkin_id] = replace(old, username=checkin.username, fallback_author=True)
     return _with_photo_authors(soup, list(by_id.values()))
@@ -190,8 +198,8 @@ def beer_page_checkins(html: str, beer_id: int) -> list[Checkin]:
         if (not c or c.beer_id != beer_id or not c.username or not c.exact_time or not c.brewery
                 or c.at_home or c.venue_id is None or len(item.select("p.text a[href^='/v/']")) != 1):
             continue
-        times = item.select("a.time[href]")
-        if len(times) == 1 and times[0]["href"].rstrip("/") == f"/user/{c.username}/checkin/{cid}":
+        times = item.select("a.time")
+        if len(times) == 1 and times[0].get("href", "").rstrip("/") == f"/user/{c.username}/checkin/{cid}":
             by_id[cid] = replace(c, fallback_author=True, from_beer_page=True, rating=None)
     return [row for row in by_id.values() if row is not None]
 

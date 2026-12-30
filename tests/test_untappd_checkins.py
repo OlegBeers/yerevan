@@ -679,7 +679,9 @@ def test_beer_page_requires_canonical_beer_matching_permalink_and_actual_venue()
     [row] = beer_page_checkins(canonical + item, 1518439)
     assert (row.checkin_id, row.venue_id, row.username) == (1528967315, 9917985, "user1")
     assert row.from_beer_page and row.fallback_author and row.rating is None
-    for bad in (AT_HOME_HTML, item.replace(' at <a href="/v/at-home/9917985">Pub</a>', ''),
+    extra_time = '<a class="time">Sun, 16 Nov 2025 00:44:33 +0000</a>'
+    for bad in (AT_HOME_HTML, item.replace('<div class="bottom">', '<div class="bottom">' + extra_time),
+                item.replace(' at <a href="/v/at-home/9917985">Pub</a>', ''),
                 item.replace("/user/user1/checkin/", "/checkin/"), item.replace("/user/user1", "/user/anon"),
                 item.replace("Sun, 16 Nov 2025 00:44:33 +0000", "16 Nov 25"),
                 item.replace("/1518439", "/777"), item.replace("/user/user1/checkin/", "/user/Other/checkin/"),
@@ -687,3 +689,9 @@ def test_beer_page_requires_canonical_beer_matching_permalink_and_actual_venue()
         assert not beer_page_checkins(canonical + bad, 1518439)
     assert not beer_page_checkins(item, 1518439)
     assert not beer_page_checkins(canonical.replace("1518439", "777") + item, 1518439)
+
+def test_duplicate_with_an_exact_time_wins_in_either_order():
+    dated = AT_HOME_HTML.replace("Sun, 16 Nov 2025 00:44:33 +0000", "16 Nov 25")
+    [expected] = parse_checkins(AT_HOME_HTML)
+    for items in (dated + AT_HOME_HTML, AT_HOME_HTML + dated):
+        assert parse_checkins(items) == [expected]
