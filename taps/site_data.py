@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 from taps.config import CityConfig, Config, Place
 from taps.corrections import Corrections
-from taps.model import SOURCE_KINDS, style_family
+from taps.model import SOURCE_KINDS, style_family, untappd_n_key
 from taps.sources.manual import MANUAL_KEEP_DAYS, manual_result
 from taps.sources.untappd_checkins import is_target_city
 from taps.state import MARKERS, PairRec, ShopMatchRec, State
@@ -277,11 +277,12 @@ def _tap_rows(state: State, config: Config, now: datetime, corrections: Correcti
 
 
 def build_site_data(state: State, config: Config, now: datetime, *, review_year: int | None = None,
-                    corrections: Corrections | None = None) -> dict:
+                    corrections: Corrections | None = None, published_at: datetime | None = None) -> dict:
     city = config.city
     tz = city.tz
     rows, matches = [], []
-    boards = _tap_rows(state, config, now, corrections)
+    board_time = published_at or now
+    boards = _tap_rows(state, config, board_time, corrections)
     for place in config.places.values():
         board = boards.get(place.id, {})
         rows.extend(board.values())
@@ -290,12 +291,27 @@ def build_site_data(state: State, config: Config, now: datetime, *, review_year:
             if board and kind in ("manual", "checkin"):
                 day = next(iter(board.values()))["board_date"]
                 at = rec.info.get("checkin_at")
-                if key in board or (rec.info.get("serving") in ("Draft", "Nitro", "Cask") and at
-                                    and local_date(parse_iso(at), tz) < day):
+                if key in board:
                     continue
+                if rec.info.get("serving") in ("Draft", "Nitro", "Cask"):
+                    if at and local_date(parse_iso(at), tz) < day:
+                        continue
+                    # A board without an ID can corroborate a draft, but never guess a variant.
+                    named = board.get(untappd_n_key(rec.info.get("brewery"), rec.info.get("name") or "",
+                                                    corrections.brewery_aliases))
+                    if named and all(rec.info.get(k) is None or named[k] is None or rec.info[k] == named[k]
+                                     for k in ("abv", "ibu")):
+                        continue
             if kind and _visible(place, rec, kind, state, now, tz):
                 match = _active_match(state, key, kind)
-                rows.append(_row(place, key, rec, kind, now, match, _is_blocked(state, key), state, city))
+                row = _row(place, key, rec, kind, now, match, _is_blocked(state, key), state, city)
+                # A later check-in can inherit prices from an expired manual sighting.
+                manual_day = rec.info.get("manual_date")
+                if (kind == "checkin" and manual_day
+                        and not 0 <= _days_ago(manual_day, board_time, tz) <= MANUAL_KEEP_DAYS):
+                    row.update(container=None, price_amd=None, volume_ml=None)
+                    row.pop("servings", None)
+                rows.append(row)
                 if match:
                     matches.append(_match_entry(place, key, rec, match))
     data = {

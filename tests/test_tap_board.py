@@ -22,6 +22,9 @@ def test_display_only_photo_replaces_older_drafts_and_expires_without_touching_h
         f"u:{n}": PairRec(at, at, info=dict(kind="checkin", source="untappd_checkins", name="Test",
                                            checkin_at=at, serving=serving))
         for n, serving in enumerate(["Can", "Draft", "Bottle"], 1)}
+    stale = state.pair("ferment", "u:3")
+    stale.info.update(manual_date="2026-09-24", price_amd=2800, container="can", volume_ml=330,
+                      servings=[dict(price_amd=2800), dict(price_amd=3100)])
     saved = state.to_dict()
     rules, errors = parse_corrections({"tap_boards": [
         BOARD, dict(BOARD, date="2026-12-28"), dict(BOARD, date="2027-01-01")]}, CONFIG.places)
@@ -32,6 +35,11 @@ def test_display_only_photo_replaces_older_drafts_and_expires_without_touching_h
     assert [s["price_amd"] for s in rows[0]["servings"]] == [1200, 1600]
     assert all(s["volume_ml"] is None and s["container"] == "draft" for s in rows[0]["servings"])
     assert not rows[0]["new"] and not rows[0]["star"]
+    assert rows[1]["serving"] == "Bottle" and "servings" not in rows[1]
+    assert rows[1]["price_amd"] is rows[1]["volume_ml"] is rows[1]["container"] is None
+    republished = build_site_data(state, CONFIG, NOW, corrections=rules, published_at=NOW + timedelta(days=16))
+    assert republished["generated_at"] == iso(NOW) and len(republished["rows"]) == 3
+    assert not any(r.get("board_date") or r["price_amd"] for r in republished["rows"])
     after = build_site_data(state, CONFIG, NOW + timedelta(days=16), corrections=rules)["rows"]
     assert len(after) == 3 and all(r["badge"] == "checkin" for r in after)
     assert state.to_dict() == saved
@@ -49,3 +57,17 @@ def test_only_board_is_not_a_digest_source_and_hide_still_applies():
                                      CONFIG.places)
     assert not errors and not rules.sightings
     assert not build_site_data(empty_state(NOW), CONFIG, NOW, corrections=rules)["rows"]
+
+
+def test_unlinked_board_hides_matching_draft_without_assigning_a_beer_id_or_hiding_other_variants():
+    state = empty_state(NOW)
+    tap = dict(beer="Weizen", brewery="Brewmen", abv=4.7, ibu=7, prices=[1600, 2000])
+    rules, errors = parse_corrections({"tap_boards": [dict(BOARD, taps=[tap])]}, CONFIG.places)
+    assert not errors
+    at = iso(NOW - timedelta(hours=5))
+    info = dict(kind="checkin", checkin_at=at, name="Weizen", brewery="Brewmen", serving="Draft")
+    state.pairs["ferment"] = {f"u:{i}": PairRec(at, at, info=info | changes) for i, changes in
+                              enumerate([{}, dict(abv=5.1), dict(ibu=12), dict(serving="Bottle")], 1)}
+    rows = build_site_data(state, CONFIG, NOW, corrections=rules)["rows"]
+    assert [r["beer_key"] for r in rows] == ["n:brewmen weizen", "u:2", "u:3", "u:4"]
+    assert not rows[0]["url"] and state.pair("ferment", "u:1")
