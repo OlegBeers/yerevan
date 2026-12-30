@@ -164,7 +164,9 @@ def test_leaderboard_requires_at_least_three_checkins_and_reports_unique_beers_a
         entry(3, username="ann", beer_id=200, venue_id=2),
         entry(4, username="bob", beer_id=100, venue_id=1), entry(5, username="bob", beer_id=200, venue_id=1),
     ]
-    people = all_period(empty_state(NOW), CONFIG, log)["people"]
+    state = empty_state(NOW)
+    state.venues["2"] = VenueRec("Pub", "url", city="Yerevan", country="Armenia")
+    people = all_period(state, CONFIG, log)["people"]
     assert [p["username"] for p in people] == ["ann"]   # bob has only 2 check-ins: below the minimum
     ann = people[0]
     assert (ann["rank"], ann["checkins"], ann["unique_beers"], ann["venues"]) == (1, 3, 2, 2)
@@ -358,17 +360,30 @@ def test_bar_only_counts_require_verified_city_and_respect_local_year_and_disabl
     assert build_stats_data(state, replace(config, city=replace(config.city, id="valencia")), [], NOW)["year"] is None
 
 
-def test_period_bars_have_same_city_filter_as_year_and_leave_personal_ranking_alone():
+def test_period_tabs_use_same_city_filter_as_year():
     from dataclasses import replace
     state = empty_state(NOW)
     config = replace(CONFIG, known_venue_ids=frozenset({1, 3}))
     for vid, city in [(2, "Dilijan"), (3, "Yerevan"), (4, "Yerevan")]:
         state.venues[str(vid)] = VenueRec("Pub", "url", city=city, country="Armenia")
     state.venues["4"].checkins = [{"id": 8, "at": NOW.isoformat(), "bar_only": True, "date_only": True}]
-    log = [entry(n, venue_id=n) for n in range(1, 6)]
+    log = [entry(n, venue_id=n, beer_id=n) for n in range(1, 6)]
     stats = build_stats_data(state, config, log, NOW)
     for p in stats["periods"].values():
         assert {v["venue_id"] for v in p["venues"]} == {1, 4}
         assert p["summary"]["checkins"] == 3 and p["summary"]["venues"] == 2
-        assert p["people"][0]["checkins"] == p["journal_summary"]["checkins"] == 5
+        assert not p["people"] and p["journal_summary"]["checkins"] == 2
+        assert {b["beer_id"] for b in p["top_beers"]} == {1, 4}
     assert stats["year"]["weekdays"]["date_only"] == 1
+
+
+def test_first_appearance_and_start_date_ignore_out_of_town_and_excluded_records():
+    from taps.checkin_log import checkin_fingerprint
+    state = empty_state(NOW)
+    state.venues["1"] = VenueRec("Pub", "url", checkins=[{"id": 4, "at": NOW.isoformat(), "bar_only": True}])
+    state.excluded_checkins = {checkin_fingerprint(cid): "2026-09-24" for cid in (3, 4)}
+    data = build_stats_data(state, CONFIG, [entry(1, 100, venue_id=99), entry(2), entry(3, 50)], NOW)
+    assert data["first_record_at"] == NOW.isoformat()
+    assert data["year"]["summary"]["checkins"] == data["periods"]["all"]["summary"]["checkins"] == 1
+    assert [b["beer_id"] for b in data["periods"]["30d"]["new_beers"]] == [100]
+    assert data["periods"]["90d"]["new_breweries"] == [{"brewery": "Dargett"}]

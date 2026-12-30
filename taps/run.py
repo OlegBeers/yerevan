@@ -21,7 +21,7 @@ import yaml
 
 from taps.breaker import STALE_DAYS
 from taps.checkin_log import (
-    LOG_KEEP_DAYS, checkin_fingerprint, load_checkin_log, normalize_username, record_checkins,
+    LOG_KEEP_DAYS, checkin_fingerprint, load_checkin_log, record_checkins,
     resolve_fallback_authors, save_checkin_log,
 )
 from taps.config import Config, ConfigError, load_config
@@ -37,7 +37,7 @@ from taps.monthly import (
 )
 from taps.rules import CHECKIN_KEEP_DAYS, MergeOutcome, merge_results
 from taps.site_data import UNTAPPD_BEER_RE, build_site_data, write_site_data
-from taps.stats_data import _city_ids, build_stats_data, write_stats_data
+from taps.stats_data import _beer_lookup, _city_ids, build_stats_data, write_stats_data
 from taps.sources.beercity import fetch_beercity
 from taps.sources.carrefour import fetch_carrefour
 from taps.sources.cervezasonline import fetch_cervezasonline
@@ -52,7 +52,7 @@ from taps.sources.sas import fetch_sas
 from taps.sources.untappd_beer import parse_beer_page
 from taps.sources.untappd_brewery import fetch_brewery_checkins, fetch_brewery_list
 from taps.sources.untappd_checkins import (
-    Checkin, checkins_to_venue_checkins, fetch_venue_checkins, is_target_city, is_target_country,
+    Checkin, beer_page_checkins, checkins_to_venue_checkins, fetch_venue_checkins, is_target_city, is_target_country,
     parse_venue_location, parse_venue_meta,
     supplemental_checkins,
 )
@@ -219,7 +219,7 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
         if stats_only is not None:
             stats_only.extend(discovered)
         search_limit = config.settings.effective_search_per_run(today, SHOP_SEARCH_CANDIDATES_PER_RUN)
-        fetch_beer_page_tiers(state, config, client, now, search_limit)
+        fetch_beer_page_tiers(state, config, client, now, search_limit, stats_only)
     finally:
         close()
     if client.responded:
@@ -232,14 +232,56 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
 
 
 def fetch_beer_page_tiers(state: State, config: Config, client: UntappdClient, now: datetime,
-                          search_limit: int) -> None:
+                          search_limit: int, stats_only: list[Checkin] | None = None) -> None:
     """v1.3 owner priority, within whatever budget the client has left: bars, then shops, then search,
     then countries. search_limit 0 skips the search tier (the evening top-up reads beer pages only)."""
-    sampled = fetch_bar_beer_pages(state, config, client, now)      # tier A: bar/brewpub beers
-    sampled = fetch_shop_beer_pages(state, config, client, now, sampled)   # tier B: shop-matched/checkin beers
-    match_shop_beers(state, client, now, search_limit)     # v1.1 §3: search shop beers on Untappd
-    refresh_shop_matches(state, client, now)               # v1.1 §3: refresh matched shop ratings
-    fetch_country_beer_pages(state, client, now, sampled)  # tier D: one beer per brewery of unknown country
+    beer_rows = [] if stats_only is not None and config.city.id == "yerevan" else None
+    sampled = fetch_bar_beer_pages(state, config, client, now, beer_rows=beer_rows)
+    sampled = fetch_shop_beer_pages(state, config, client, now, sampled, beer_rows=beer_rows)
+    match_shop_beers(state, client, now, search_limit)
+    refresh_shop_matches(state, client, now, beer_rows=beer_rows)
+    fetch_country_beer_pages(state, client, now, sampled, beer_rows=beer_rows)
+    if beer_rows and stats_only is not None:
+        stats_only.extend(beer_rows)
+
+
+def _verified_observations(state: State, config: Config, rows: list[Checkin], now: datetime) -> list[Checkin]:
+    """Do not move an anonymous visit to another venue, time or beer when adding its author."""
+    targets = {}
+    for vid, venue in state.venues.items():
+        for row in venue.checkins:
+            if row.get("bar_only"):
+                cid = row["id"]
+                targets[cid] = (int(vid), row) if cid not in targets else None
+    local = _city_ids(state, config)
+    names = _beer_lookup(state) if any(c.from_beer_page for c in rows) else {}
+    accepted = []
+    seen = {}
+    conflicts = set()
+    for c in rows:
+        cid = c.checkin_id
+        if c.from_beer_page and (cid not in targets or c.venue_id not in local
+                                 or not names.get(c.beer_id, {}).get("name")):
+            continue  # Global beer activity can only fill an existing local visit.
+        if cid in targets:
+            target = targets[cid]
+            if not target or target[0] != c.venue_id or c.at_home or not c.exact_time or c.created_at > now:
+                continue
+            row = target[1]
+            if row.get("beer_id", c.beer_id) != c.beer_id:
+                continue
+            stamp = parse_iso(row["at"])
+            if row.get("date_only"):
+                if c.from_beer_page or c.created_at.date() != stamp.date():
+                    continue
+            elif c.created_at != stamp:
+                continue
+        if c.exact_time and c.venue_id is not None:
+            key = (c.venue_id, c.beer_id, c.created_at)
+            if seen.setdefault(cid, key) != key:
+                conflicts.add(cid)
+        accepted.append(c)
+    return [c for c in accepted if c.checkin_id not in conflicts]
 
 
 def _beer_pages_pending(state: State, config: Config, now: datetime) -> bool:
@@ -352,7 +394,7 @@ def collect_untappd_topup(state: State, config: Config, corrections: Corrections
             if stats_only is not None:
                 stats_only.extend(rows)
         client.daily_pages = daily_pages
-        fetch_beer_page_tiers(state, config, client, now, search_limit=0)
+        fetch_beer_page_tiers(state, config, client, now, search_limit=0, stats_only=stats_only)
     finally:
         close()
     return [r for r in results if r.error != "budget"], client
@@ -599,8 +641,21 @@ def _country_beer_page_candidates(state: State, now: datetime) -> list[tuple[str
     return _country_candidates(state, now)[:COUNTRY_PAGES_PER_RUN]
 
 
+def _beer_details(html: str, beer_id: int, beer_rows: list[Checkin] | None) -> dict | None:
+    try:
+        data = parse_beer_page(html)
+    except Exception:
+        return None
+    if data and beer_rows is not None and "data-checkin-id" in html:
+        try:
+            beer_rows.extend(beer_page_checkins(html, beer_id))
+        except Exception:
+            pass  # Optional activity must never erase the beer details or trigger a retry.
+    return data
+
+
 def _fetch_beer_pages(state: State, client: UntappdClient, now: datetime, candidates: list[tuple[str, str]],
-                      sampled: bool) -> bool:
+                      sampled: bool, beer_rows: list[Checkin] | None) -> bool:
     """Fetch each (key, url) beer page, filling state.beers rating/style/abv/ibu/logo/country/name/
     brewery; a budget or Cloudflare error stops this tier only, same client/pauses as the other
     Untappd sources. A page that doesn't come back parseable as a beer page is dumped for debugging
@@ -612,10 +667,7 @@ def _fetch_beer_pages(state: State, client: UntappdClient, now: datetime, candid
             html = client.get(url)
         except FetchError:
             break
-        try:
-            data = parse_beer_page(html)   # I-1: an unexpected page must fail this one beer, not the run
-        except Exception:
-            data = None
+        data = _beer_details(html, int(key[2:]), beer_rows)
         if not data or all(v is None for v in data.values()):
             dump_debug_html(f"untappd_beer_{key.removeprefix('u:')}", client)
         elif not sampled:
@@ -631,23 +683,24 @@ def _fetch_beer_pages(state: State, client: UntappdClient, now: datetime, candid
 
 
 def fetch_bar_beer_pages(state: State, config: Config, client: UntappdClient, now: datetime,
-                         sampled: bool = False) -> bool:
+                         sampled: bool = False, *, beer_rows: list[Checkin] | None = None) -> bool:
     """Tier A (v1.3 owner priority, first): up to BAR_BEER_PAGES_PER_RUN beer pages for bar/brewpub
     beers still missing a label, rating or style."""
-    return _fetch_beer_pages(state, client, now, _bar_beer_candidates(state, config, now), sampled)
+    return _fetch_beer_pages(state, client, now, _bar_beer_candidates(state, config, now), sampled, beer_rows)
 
 
 def fetch_shop_beer_pages(state: State, config: Config, client: UntappdClient, now: datetime,
-                          sampled: bool = False) -> bool:
+                          sampled: bool = False, *, beer_rows: list[Checkin] | None = None) -> bool:
     """Tier B (v1.3, second): up to SHOP_BEER_PAGES_PER_RUN beer pages for shop-matched beers with no
     canonical name and shop-place check-in beers still missing a label, rating or style."""
-    return _fetch_beer_pages(state, client, now, _shop_beer_page_candidates(state, config, now), sampled)
+    return _fetch_beer_pages(state, client, now, _shop_beer_page_candidates(state, config, now), sampled, beer_rows)
 
 
-def fetch_country_beer_pages(state: State, client: UntappdClient, now: datetime, sampled: bool = False) -> bool:
+def fetch_country_beer_pages(state: State, client: UntappdClient, now: datetime, sampled: bool = False, *,
+                             beer_rows: list[Checkin] | None = None) -> bool:
     """Tier D (v1.3, last): up to COUNTRY_PAGES_PER_RUN beer pages, one per brewery whose country is
     still unknown."""
-    return _fetch_beer_pages(state, client, now, _country_beer_page_candidates(state, now), sampled)
+    return _fetch_beer_pages(state, client, now, _country_beer_page_candidates(state, now), sampled, beer_rows)
 
 
 # --- v1.2 beer identity: match shop/menu/manual beers to Untappd, zero pages or search --------
@@ -871,7 +924,8 @@ def _shop_match_refresh_candidates(state: State, now: datetime) -> list[tuple[st
     return [(key, m.url) for key, m in due[:SHOP_MATCH_REFRESH_PER_RUN]]
 
 
-def refresh_shop_matches(state: State, client: UntappdClient, now: datetime) -> None:
+def refresh_shop_matches(state: State, client: UntappdClient, now: datetime, *,
+                         beer_rows: list[Checkin] | None = None) -> None:
     """Refresh up to SHOP_MATCH_REFRESH_PER_RUN matched shop beers' ratings via the beer's own page
     (v1.1 §3, the existing untappd_beer parser), same client/budget. A page that doesn't parse leaves
     the cached fields as they were, but still stamps checked_at so it isn't retried every run."""
@@ -880,11 +934,8 @@ def refresh_shop_matches(state: State, client: UntappdClient, now: datetime) -> 
             html = client.get(url)
         except FetchError:
             break
-        try:
-            data = parse_beer_page(html)   # I-1: an unexpected page must fail this one beer, not the run
-        except Exception:
-            data = None
         match = state.shop_matches[key]
+        data = _beer_details(html, match.untappd_beer_id, beer_rows)
         if data:
             for field in ("rating", "style", "abv", "logo"):
                 if data[field] is not None:
@@ -1360,10 +1411,12 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         # Prefer existing records and the normal feed over a duplicate from a compact list.
         rows = [c for c in stats_only if c.checkin_id not in known]
         rows.extend(c for r in results for c in r.checkins)
-        if any(c.fallback_author for c in rows):
-            protected = known if config.city.id == "yerevan" else {c.checkin_id for c in rows}
-            rows = resolve_fallback_authors(rows, protected, state.excluded_checkins)
-        checkin_log = record_checkins(previous, rows, local_venue_ids, corrections.hide_users, now, tz=tz)
+        if config.city.id == "yerevan":
+            rows = _verified_observations(state, config, rows, now)
+        else:
+            rows = resolve_fallback_authors(rows, {c.checkin_id for c in rows}, state.excluded_checkins)
+        checkin_log = record_checkins(previous, rows, local_venue_ids, corrections.hide_users, now, tz=tz,
+                                      excluded=state.excluded_checkins if config.city.id == "yerevan" else None)
     except Exception as e:
         alerter.alert("checkins:load", f"data/checkins.json не читается: {type(e).__name__}: {e}",
                       dedupe_by_key=True)
@@ -1371,7 +1424,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         alerter.resolve("checkins:load")
     # Keep the city of a confirmed venue while its check-ins can still contribute to the year.
     logged_venues = {entry.venue_id for entry in checkin_log or []}
-    bar_only, attributed, bar_venues = {}, frozenset(), frozenset()
+    bar_only, bar_beers, attributed, bar_venues = {}, {}, frozenset(), frozenset()
     bar_since = None
     if config.city.id == "yerevan":
         local = to_local(now, tz)
@@ -1379,34 +1432,30 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         bar_since = min(now - timedelta(days=LOG_KEEP_DAYS), datetime(year, 1, 1, tzinfo=tz))
         bar_venues = frozenset(_city_ids(state, config))
         if checkin_log is not None:
-            hidden = {normalize_username(u) for u in corrections.hide_users}
-            # A compact feed can show the same check-in again without its opted-out author.
-            # Retain a fingerprint and a day, without creating a public list of user IDs or venues.
-            excluded = state.excluded_checkins
-            for e in previous:
-                if normalize_username(e.username) in hidden:
-                    excluded[checkin_fingerprint(e.id)] = local_date(parse_iso(e.time), tz)
-            for c in rows:
-                if c.username and normalize_username(c.username) in hidden:
-                    excluded[checkin_fingerprint(c.checkin_id)] = local_date(c.created_at, tz)
             cutoff = local_date(bar_since, tz)
-            state.excluded_checkins = {k: day for k, day in excluded.items() if day >= cutoff}
-            attributed = frozenset(known | {e.id for e in checkin_log} |
-                                   {c.checkin_id for c in rows if checkin_fingerprint(c.checkin_id) in state.excluded_checkins})
+            state.excluded_checkins = {k: day for k, day in state.excluded_checkins.items() if day >= cutoff}
+            excluded_ids = {c.checkin_id for c in rows if checkin_fingerprint(c.checkin_id) in state.excluded_checkins}
+            if state.excluded_checkins:
+                excluded_ids.update(r["id"] for v in state.venues.values() for r in v.checkins
+                                    if r.get("bar_only") and checkin_fingerprint(r["id"]) in state.excluded_checkins)
+            attributed = frozenset(known | {e.id for e in checkin_log} | excluded_ids)
             # Remember the number, not the author, while a new venue is waiting for its city check.
             bar_only = {(c.venue_id, c.checkin_id): c.created_at for c in rows
-                        if c.venue_id is not None and not c.at_home and c.checkin_id not in attributed
+                        if not c.from_beer_page and c.venue_id is not None and not c.at_home and c.checkin_id not in attributed
                         and c.exact_time and c.created_at <= now}
+            bar_beers = {(c.venue_id, c.checkin_id): c.beer_id for c in rows
+                         if (c.venue_id, c.checkin_id) in bar_only and c.exact_time}
     activity = []
     if stats_only and checkin_log is not None:
         # Keep only accepted IDs/times for the next activity ranking. Never merge as a beer source.
         accepted = {(e.id, e.venue_id, e.username, e.time) for e in checkin_log}
         activity = checkins_to_venue_checkins([
-            c for c in stats_only if c.venue_id in config.known_venue_ids and (
+            c for c in stats_only if not c.from_beer_page and c.venue_id in config.known_venue_ids and (
                 (c.venue_id, c.checkin_id) in bar_only or
                 (c.checkin_id, c.venue_id, c.username, iso(c.created_at)) in accepted)])
     record_venues(state, results, now, config.known_venue_ids | logged_venues, extra_activity=activity,
-                  bar_only=bar_only, attributed=attributed, bar_since=bar_since, bar_venues=bar_venues)
+                  bar_only=bar_only, bar_beers=bar_beers, attributed=attributed, bar_since=bar_since,
+                  bar_venues=bar_venues)
     outcome = merge_results(state, results, config, corrections, now)
     apply_shop_matches(state)   # v1.1 §3: overlay this run's (or an earlier) Untappd match onto shop rows
     apply_known_beer_info(state)   # hand-entered beers borrow label/rating from the same beer elsewhere

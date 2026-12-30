@@ -31,7 +31,8 @@ def _entry(photo: dict, vid: int, observation: dict, now: datetime) -> CheckinLo
     name, bid, brewer = user.get("user_name"), beer.get("bid"), brewery.get("brewery_name")
     cid = observation["id"]
     if (not isinstance(name, str) or not valid_photo_user(name)
-            or type(bid) is not int or bid <= 0 or not isinstance(brewer, str) or not brewer.strip()):
+            or type(bid) is not int or bid <= 0 or bid != observation.get("beer_id", bid)
+            or not isinstance(brewer, str) or not brewer.strip()):
         return None
     stamp = parse_iso(observation["at"])
     if "checkin_url" in photo and photo["checkin_url"] != f"https://untappd.com/user/{name}/checkin/{cid}":
@@ -110,6 +111,7 @@ def preview(repo: Path, photos: list, dest: Path, now: datetime) -> int:
                 if cid in added:
                     row["at"] = added[cid].time
                 row.pop("bar_only")
+                row.pop("beer_id", None)
                 row.pop("date_only", None)
             kept.append(row)
         venue.checkins = kept

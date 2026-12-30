@@ -171,3 +171,8 @@ def test_gallery_preview_respects_opt_out_for_existing_and_recovered_authors(sta
     assert set(out.excluded_checkins) == {checkin_fingerprint(i) for i in (100, 101, 200)}
     assert [c["id"] for c in out.venues["7"].checkins] == [100]
     assert not any(c.get("bar_only") for c in out.venues["7"].checkins)
+
+
+def test_gallery_rejects_a_beer_that_disagrees_with_the_original_observation(state):
+    state.venues["7"].checkins[0]["beer_id"] = 92
+    assert not recover(state, [PHOTO])

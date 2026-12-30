@@ -649,3 +649,41 @@ def test_target_country_and_city_match_valencia_ignoring_accents():
     assert not is_target_country({"locality": "Valencia, Venezuela"}, vlc)
     assert not is_target_city("Alicante", vlc)
     assert not is_target_city("Yerevan", vlc)
+
+
+def test_tagged_friend_is_not_the_author_or_the_brewery():
+    html = AT_HOME_HTML.replace('<a href="/user/user1" class="user">User</a>', 'Someone').replace(
+        '</p>', ' with <a href="/user/Friend">Friend</a></p>', 1)
+    [row] = parse_checkins(html)
+    assert row.username == "user1" and row.fallback_author
+    [row] = parse_checkins(html.replace('/user/user1/checkin/', '/checkin/').replace(
+        '<a href="/Dargett">Dargett Brewery</a>', ''))
+    assert row.username is None and not row.brewery
+
+
+def test_conflicting_authors_cannot_be_resolved_by_photos_or_a_duplicate():
+    item = AT_HOME_HTML.replace("Untappd at Home", "Local pub")
+    photos = '''<div class="venue-page" data-venue-id="9917985"></div>
+    <div class="venue-photos"><div class="photo-boxes"><a href="/user/Other/checkin/1528967315"></a></div></div>'''
+    for conflict in (item.replace("/user/user1/checkin/", "/user/Other/checkin/"),
+                     item + item.replace("/user/user1", "/user/Other"),
+                     item.replace("/checkin/1528967315", "/checkin/123")):
+        [row] = parse_checkins(photos + conflict)
+        assert row.username is None
+
+
+def test_beer_page_requires_canonical_beer_matching_permalink_and_actual_venue():
+    from taps.sources.untappd_checkins import beer_page_checkins
+    canonical = '<link rel="canonical" href="https://untappd.com/b/dargett/1518439">'
+    item = AT_HOME_HTML.replace('Untappd at Home', 'Pub')
+    [row] = beer_page_checkins(canonical + item, 1518439)
+    assert (row.checkin_id, row.venue_id, row.username) == (1528967315, 9917985, "user1")
+    assert row.from_beer_page and row.fallback_author and row.rating is None
+    for bad in (AT_HOME_HTML, item.replace(' at <a href="/v/at-home/9917985">Pub</a>', ''),
+                item.replace("/user/user1/checkin/", "/checkin/"), item.replace("/user/user1", "/user/anon"),
+                item.replace("Sun, 16 Nov 2025 00:44:33 +0000", "16 Nov 25"),
+                item.replace("/1518439", "/777"), item.replace("/user/user1/checkin/", "/user/Other/checkin/"),
+                item + item.replace("/user/user1", "/user/Other")):
+        assert not beer_page_checkins(canonical + bad, 1518439)
+    assert not beer_page_checkins(item, 1518439)
+    assert not beer_page_checkins(canonical.replace("1518439", "777") + item, 1518439)

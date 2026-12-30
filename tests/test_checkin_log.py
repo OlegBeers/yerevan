@@ -107,3 +107,31 @@ def test_record_checkins_with_tz_retains_full_review_year_through_january_then_p
     feb_start = datetime(2027, 2, 1, 10, 0, tzinfo=timezone.utc)
     kept_in_feb = record_checkins([early_2026, late_2026], [], ARMENIA, set(), feb_start, tz=tz)
     assert [e.id for e in kept_in_feb] == [2]
+
+
+def test_incomplete_or_conflicting_repeats_do_not_replace_a_known_checkin():
+    from dataclasses import replace
+    original = checkin(1, 12281551, rating=4.5)
+    log = record_checkins([], [original], ARMENIA, set(), NOW)
+    for change in (dict(rating=None, brewery=""), dict(venue_id=11856429), dict(beer_id=33),
+                   dict(username="Other"), dict(created_at=NOW - timedelta(seconds=1))):
+        assert record_checkins(log, [replace(original, **change)], ARMENIA, set(), NOW) == log
+    assert not record_checkins([], [replace(original, exact_time=False)], ARMENIA, set(), NOW)
+    assert not record_checkins([], [original, replace(original, username="Other")], ARMENIA, set(), NOW)
+    poor = replace(original, rating=None, brewery="")
+    assert record_checkins([], [poor, original], ARMENIA, set(), NOW) == log
+
+
+def test_opt_out_blocks_conflicting_fallbacks_and_later_direct_links_for_the_same_id():
+    from dataclasses import replace
+    from taps.checkin_log import checkin_fingerprint
+    hidden = replace(checkin(1, 12281551, username="Hidden"), fallback_author=True)
+    other = replace(hidden, username="other")
+    excluded = {}
+    assert not record_checkins([], [hidden, other], ARMENIA, {"@hidden"}, NOW, excluded=excluded)
+    assert excluded == {checkin_fingerprint(1): "2026-09-24"}
+    direct = replace(other, fallback_author=False)
+    assert not record_checkins([], [direct], ARMENIA, set(), NOW, excluded=excluded)
+    log = record_checkins([], [direct], ARMENIA, set(), NOW)
+    assert not record_checkins(log, [], ARMENIA, set(), NOW, excluded=excluded)
+    assert record_checkins(log, [hidden], ARMENIA, {"hidden"}, NOW, excluded={}) == log

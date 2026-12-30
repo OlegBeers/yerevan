@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from taps.checkin_log import CheckinLogEntry
+from taps.checkin_log import CheckinLogEntry, checkin_fingerprint
 from taps.config import Config
 from taps.model import style_family
 from taps.site_data import _group_key
@@ -82,7 +82,8 @@ def _bar_only(state: State, config: Config, log: list[CheckinLogEntry], now: dat
         if int(key) not in local:
             continue
         for c in venue.checkins:
-            if c.get("bar_only") and c["id"] not in seen and parse_iso(c["at"]) <= now:
+            if (c.get("bar_only") and c["id"] not in seen and parse_iso(c["at"]) <= now
+                    and checkin_fingerprint(c["id"]) not in state.excluded_checkins):
                 seen.add(c["id"])
                 out.append((int(key), c["at"], bool(c.get("date_only"))))
     return out
@@ -233,15 +234,11 @@ def _period_data(all_entries: list[CheckinLogEntry], period: str, now: datetime,
     extra = bar_only if period == "all" else [
         row for row in bar_only if parse_iso(row[1]) >= now - timedelta(days=PERIOD_DAYS[period])]
     entries = _period_entries(all_entries, period, now)
-    # Only the bars tab uses city-verified venues. The personal and beer tabs keep their original log.
-    bars = entries
-    if config.city.id == "yerevan":
-        local = _city_ids(state, config)
-        bars = [e for e in entries if e.venue_id in local]
-    places_count, venues = _venue_totals(bars, extra, config, state, beer_lookup)
+    places_count, venues = _venue_totals(entries, extra, config, state, beer_lookup)
+    journal = _summary(entries)
     return {
-        "summary": {**_summary(bars), "venues": places_count, "checkins": len(bars) + len(extra)},
-        **({"journal_summary": _summary(entries)} if extra or len(bars) != len(entries) else {}),
+        "summary": {**journal, "venues": places_count, "checkins": len(entries) + len(extra)},
+        **({"journal_summary": journal} if extra else {}),
         "venues": venues,
         "top_beers": _top_beers(entries, beer_lookup),
         "top_breweries": _top_breweries(entries),
@@ -448,6 +445,11 @@ def _year_data(all_entries: list[CheckinLogEntry], now: datetime, config: Config
 def build_stats_data(state: State, config: Config, checkin_log: list[CheckinLogEntry], now: datetime) -> dict:
     beer_lookup = _beer_lookup(state)
     bar_only = _bar_only(state, config, checkin_log, now)
+    if config.city.id == "yerevan":
+        # Scope first appearances and the start date too, before slicing into periods.
+        local = _city_ids(state, config)
+        checkin_log = [e for e in checkin_log if e.venue_id in local
+                       and checkin_fingerprint(e.id) not in state.excluded_checkins]
     times = [e.time for e in checkin_log] + [at for _, at, _ in bar_only]
     first_record_at = min(times, key=parse_iso, default=None)
     data = {

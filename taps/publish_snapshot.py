@@ -19,7 +19,7 @@ def publish_snapshot(repo: Path) -> None:
     if config.city.id != "yerevan" or not rules.corrections or rules.errors or not (repo / "corrections.yaml").is_file():
         raise ValueError("Неверный город или некорректные правила")
     log = record_checkins(load_checkin_log(repo / "data/checkins.json"), [], set(),
-                          rules.corrections.hide_users, now, tz=config.city.tz)
+                          rules.corrections.hide_users, now, tz=config.city.tz, excluded=state.excluded_checkins)
     stats = build_stats_data(state, config, log, now)
     data = build_site_data(state, config, now, review_year=(stats["year"] or {}).get("year"))
     if not log or not data["rows"]:

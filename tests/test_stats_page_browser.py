@@ -199,6 +199,7 @@ def test_the_english_page_has_no_russian_left_on_any_tab(open_page, width):
 
 def test_the_footnote_names_the_first_record_date(open_page):
     page, problems = open_page(locale="ru-RU")
+    assert "подтверждённые заведения Еревана" in text(page, "#coverage")
     assert "с именем пользователя и местом" in text(page, "#coverage")
     page.click(".lang [data-lang=en]")
     assert "username and a venue" in text(page, "#coverage")

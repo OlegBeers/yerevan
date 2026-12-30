@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Collection
 
 from taps.sources.untappd_checkins import Checkin
-from taps.timeutil import age_days, iso, parse_iso, to_local
+from taps.timeutil import YEREVAN, age_days, iso, local_date, parse_iso, to_local
 from zoneinfo import ZoneInfo
 
 LOG_KEEP_DAYS = 120   # a check-in older than this is pruned every run
@@ -25,11 +25,11 @@ def checkin_fingerprint(cid: int) -> str:
 
 def resolve_fallback_authors(rows: list[Checkin], known: set[int], excluded: dict[str, str]) -> list[Checkin]:
     """Fallback links never take priority over opt-outs, the log or an explicit author."""
-    blocked = known | {c.checkin_id for c in rows if c.username and not c.fallback_author}
+    blocked = known | {c.checkin_id for c in rows if c.author_conflict or (c.username and not c.fallback_author)}
     seen = {}
     for c in rows:
         if c.fallback_author:
-            key = (c.venue_id, c.beer_id, normalize_username(c.username or ""))
+            key = (c.venue_id, c.beer_id, c.created_at, normalize_username(c.username or ""))
             if (seen.setdefault(c.checkin_id, key) != key
                     or checkin_fingerprint(c.checkin_id) in excluded):
                 blocked.add(c.checkin_id)
@@ -78,7 +78,8 @@ def _entry(c: Checkin) -> CheckinLogEntry:
 
 
 def record_checkins(log: list[CheckinLogEntry], checkins: Collection[Checkin], armenia_venue_ids: Collection[int],
-                    hidden_users: Collection[str], now: datetime, *, tz: ZoneInfo | None = None) -> list[CheckinLogEntry]:
+                    hidden_users: Collection[str], now: datetime, *, tz: ZoneInfo | None = None,
+                    excluded: dict[str, str] | None = None) -> list[CheckinLogEntry]:
     """Merge newly seen check-ins into the log: kept only at an Armenian venue, with a username, not
     at-home, and not from an opted-out user (corrections.yaml hide_users) -- which also purges that
     user's existing entries. Deduped by check-in id (across venue and brewery-page sources), pruned to
@@ -86,15 +87,42 @@ def record_checkins(log: list[CheckinLogEntry], checkins: Collection[Checkin], a
     through January), sorted by id (spec: small git diffs)."""
     armenia = set(armenia_venue_ids)
     hidden = {normalize_username(u) for u in hidden_users}
-    by_id = {e.id: e for e in log if normalize_username(e.username) not in hidden}
+    known = {e.id: e for e in log}
+    if excluded is not None:
+        # Register opt-outs before resolving conflicting sources, including a snapshot with no fetch.
+        for e in log:
+            if normalize_username(e.username) in hidden:
+                excluded[checkin_fingerprint(e.id)] = local_date(parse_iso(e.time), tz or YEREVAN)
+        for c in checkins:
+            if (c.username and normalize_username(c.username) in hidden
+                    and not (c.fallback_author and c.checkin_id in known)):
+                excluded[checkin_fingerprint(c.checkin_id)] = local_date(c.created_at, tz or YEREVAN)
+        checkins = resolve_fallback_authors(list(checkins), set(known), excluded)
+    by_id = {e.id: e for e in log if normalize_username(e.username) not in hidden
+             and not (excluded and checkin_fingerprint(e.id) in excluded)}
+    conflicts = {c.checkin_id for c in checkins if c.author_conflict}
     for c in checkins:
-        if c.venue_id is None or c.at_home or c.username is None:
+        if c.venue_id is None or c.at_home or not c.username or not c.exact_time:
             continue
         if c.venue_id not in armenia or normalize_username(c.username) in hidden:
             continue
-        if not c.exact_time and c.checkin_id in by_id:
-            continue  # a rewritten browser date cannot replace a known timestamp
-        by_id[c.checkin_id] = _entry(c)
+        cid = c.checkin_id
+        if cid in conflicts or (excluded and checkin_fingerprint(cid) in excluded):
+            continue
+        old = by_id.get(cid)
+        if old is None:
+            by_id[cid] = _entry(c)
+        elif ((old.venue_id, old.beer_id, normalize_username(old.username), parse_iso(old.time))
+              != (c.venue_id, c.beer_id, normalize_username(c.username), c.created_at)):
+            # Keep a previous confirmed record. Two conflicting new observations prove neither.
+            conflicts.add(cid)
+            if cid in known:
+                by_id[cid] = known[cid]
+            else:
+                del by_id[cid]
+        else:
+            by_id[cid] = replace(old, brewery=old.brewery or c.brewery,
+                                 rating=c.rating if c.rating is not None else old.rating)
     min_year = None
     if tz is not None:
         local_now = to_local(now, tz)

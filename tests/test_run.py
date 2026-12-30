@@ -2235,7 +2235,8 @@ breweries: []
     venue_ids = [c["id"] for c in world.state().venues["12252462"].checkins]
     assert venue_ids.count(101) == 1 and 102 not in venue_ids
     assert venue_ids.count(103) == 1 and 103 not in by_id
-    assert next(c for c in world.state().venues["12252462"].checkins if c["id"] == 103)["bar_only"]
+    anonymous = next(c for c in world.state().venues["12252462"].checkins if c["id"] == 103)
+    assert anonymous["bar_only"] and anonymous["beer_id"] == 103
     stats = json.loads((world.repo / "site/stats.json").read_text())
     bar = stats["periods"]["30d"]["venues"][0]
     assert bar["checkins"] == bar["named_checkins"] + 1
@@ -4405,3 +4406,50 @@ breweries: []
     stats = json.loads((world.repo / "site/stats.json").read_text())
     assert stats["year"]["summary"]["checkins"] == 2
     assert not world.sends
+
+
+def test_beer_page_recovery_is_passive_and_only_fills_an_exact_city_observation(world):
+    (world.repo / "places.yaml").write_text(PLACES_YAML)
+    (world.repo / "corrections.yaml").write_text("hide_users: [Hidden]\n")
+    state = empty_state(NOW)
+    state.pairs = {"gargoyle": {"u:1715344": _checkin_pair(iso(NOW - timedelta(days=1)), url=REAL_BEER_URL)}}
+    stamp = "2026-09-24T12:00:00+00:00"
+    def observation(cid, **kw):
+        return dict(id=cid, at=stamp, bar_only=True, stats_only=True) | kw
+    state.venues["12252462"] = VenueRec("Pub", GARGOYLE, checkins=[
+        observation(1), observation(2, date_only=True), observation(3, at=iso(NOW)), observation(4),
+        observation(5), observation(6, beer_id=99), observation(7), observation(8)])
+    state.venues["999"] = VenueRec("Other", "url", city="Gyumri", country="Armenia", checkins=[observation(9)])
+    state.excluded_checkins[run_mod.checkin_fingerprint(7)] = "2026-09-24"
+    save_state(world.repo / "state.json", state)
+    def item(cid, user="Visitor", venue=12252462):
+        return f'''<div class="item" data-checkin-id="{cid}"><p class="text"><a href="/user/{user}">A</a>
+        <a href="/b/fruit/1715344">Rodenbach Fruitage</a> by <a href="/w/b/1">Brewery</a>
+        at <a href="/v/pub/{venue}">Pub</a></p><a class="time" href="/user/{user}/checkin/{cid}"
+        data-gregtime="Thu, 24 Sep 2026 12:00:00 +0000">24 Sep 26</a></div>'''
+    page = REAL_BEER_PAGE + f'<link rel="canonical" href="{REAL_BEER_URL}">' + (
+        item(1) + item(2) + item(3) + item(4, venue=2162817) + item(5, "Hidden") + item(6) +
+        item(7) + item(8) + item(8, "Other") + item(9, venue=999) + item(10))
+    world.next_run(untappd=FakeUntappd({**UNTAPPD_PAGES, REAL_BEER_URL: page}))
+    assert world.run(NOW, no_digest=True) == 0
+    assert world.untappd.urls.count(REAL_BEER_URL) == 1
+    assert not any("/checkin/" in url for url in world.untappd.urls)
+    log = run_mod.load_checkin_log(world.repo / "data/checkins.json")
+    assert [(e.id, e.username, e.time, e.beer_id) for e in log if e.id <= 10] == [(1, "Visitor", stamp, 1715344)]
+    kept = world.state().venues["12252462"].checkins
+    assert {c["id"] for c in kept if c["id"] <= 10} == {2, 3, 4, 6, 8}
+    assert all(c.get("stats_only") for c in kept if c["id"] <= 10)
+    assert not world.sends
+
+
+def test_anonymous_history_rejects_inconsistent_repeats():
+    from dataclasses import replace
+    from taps.sources.untappd_checkins import Checkin
+    state = empty_state(NOW)
+    state.venues["7"] = VenueRec("Bar", "url", city="Yerevan", country="Armenia",
+                                 checkins=[dict(id=8, at=iso(NOW), bar_only=True, beer_id=42)])
+    row = Checkin(8, 42, "Lager", "Brewery", 7, "Bar", None, False, NOW, username="Name")
+    invalid = [replace(row, beer_id=11), replace(row, venue_id=88), replace(row, created_at=NOW-timedelta(seconds=1))]
+    assert run_mod._verified_observations(state, _config(), invalid + [row], NOW) == [row]
+    state.venues["7"].checkins.clear()
+    assert not run_mod._verified_observations(state, _config(), [row, invalid[0]], NOW)

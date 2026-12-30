@@ -16,7 +16,6 @@ from taps.model import Sighting, SourceResult, VenueCheckin, u_key
 BEER_HREF_RE = re.compile(r"^/b/[^/]+/(\d+)/?$")
 VENUE_HREF_RE = re.compile(r"^/v/[^/]+/(\d+)/?$")
 USER_HREF_RE = re.compile(r"^/user/([^/]+)/?$")
-CHECKIN_AUTHOR_RE = re.compile(r"/user/([^/?#\s]+)/checkin/[0-9]+/?")
 PHOTO_USER_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 PHOTO_CHECKIN_RE = re.compile(r"/user/([^/]+)/checkin/([1-9][0-9]*)/?")
 AT_HOME = "untappd at home"
@@ -40,6 +39,8 @@ class Checkin:
     rating: float | None = None   # this check-in's own rating (div.caps[data-rating]), never the beer's average
     exact_time: bool = True       # False for the browser's date-only fallback; not stored in the public log
     fallback_author: bool = False  # photo, duplicate or time link filled a missing author
+    author_conflict: bool = False  # do not guess an author from weaker evidence
+    from_beer_page: bool = False  # attribution only, never venue activity
 
 
 def _text(tag: Tag | None) -> str:
@@ -92,9 +93,11 @@ def _parse_item(item: Tag) -> Checkin | None:
     if text is None or created_at is None:
         return None
     beer = venue = brewery = username = None
-    for a in text.find_all("a", href=True):   # user, beer, brewery, venue - in this order
-        if username is None and (m := USER_HREF_RE.match(a["href"])):
-            username = m.group(1)
+    for index, a in enumerate(text.find_all("a", href=True)):
+        if m := USER_HREF_RE.fullmatch(a["href"]):
+            # A tagged friend after the beer is neither its drinker nor its brewery.
+            if index == 0 and valid_photo_user(m[1]) and not any(_text(s) for s in a.previous_siblings):
+                username = m[1]
         elif beer is None:
             if m := BEER_HREF_RE.match(a["href"]):
                 beer = (int(m.group(1)), _text(a), a["href"])
@@ -106,9 +109,17 @@ def _parse_item(item: Tag) -> Checkin | None:
         return None
     fallback_author = False
     # The timestamp is also a direct author link. Check it before considering a gallery.
-    if not username and time_link is not None:
-        link = PHOTO_CHECKIN_RE.fullmatch(time_link.get("href", ""))
-        if link and link[2] == item["data-checkin-id"] and valid_photo_user(link[1]):
+    conflict = False
+    if time_link is not None:
+        href = time_link.get("href", "")
+        link = PHOTO_CHECKIN_RE.fullmatch(href)
+        bare = re.fullmatch(r"/checkin/([0-9]+)/?", href)
+        if ((link and (link[2] != item["data-checkin-id"]
+                       or (username and link[1].casefold() != username.casefold())))
+                or (bare and bare[1] != item["data-checkin-id"])):
+            conflict = True
+            username = None
+        elif link and not username and valid_photo_user(link[1]):
             username = link[1]
             fallback_author = True
     serving = _text(item.select_one("p.serving span")) or None
@@ -126,7 +137,7 @@ def _parse_item(item: Tag) -> Checkin | None:
         venue_url=f"https://untappd.com{venue[2]}" if venue else None,
         beer_url=f"https://untappd.com{beer[2]}",
         logo=logo["src"] if logo else None,
-        username=username, fallback_author=fallback_author,
+        username=username, fallback_author=fallback_author, author_conflict=conflict,
         rating=parse_rating(item),
         exact_time=exact_time,
     )
@@ -144,13 +155,45 @@ def parse_checkins(html: str) -> list[Checkin]:
             continue
         if checkin := _parse_item(item):
             old = by_id.setdefault(checkin.checkin_id, checkin)
-            if not old.username and checkin.username and (old.venue_id, old.beer_id) == (checkin.venue_id, checkin.beer_id):
+            if old is checkin or old.author_conflict:
+                continue
+            if (checkin.author_conflict or (old.username and checkin.username
+                                           and old.username.casefold() != checkin.username.casefold())
+                    or (old.venue_id, old.beer_id) != (checkin.venue_id, checkin.beer_id)
+                    or (old.exact_time and checkin.exact_time and old.created_at != checkin.created_at)):
+                by_id[old.checkin_id] = replace(old, username=None, fallback_author=False, author_conflict=True)
+            elif not old.username and checkin.username and checkin.exact_time and old.exact_time:
                 by_id[old.checkin_id] = replace(old, username=checkin.username, fallback_author=True)
     return _with_photo_authors(soup, list(by_id.values()))
 
 
 def _page_venue_ids(soup: BeautifulSoup) -> set[str]:
     return {p["data-venue-id"] for p in soup.select("div.venue-page[data-venue-id]")}
+
+
+def beer_page_checkins(html: str, beer_id: int) -> list[Checkin]:
+    """Read only public check-in permalinks on this beer's own page, never purchase locations."""
+    soup = BeautifulSoup(html, "html.parser")
+    links = soup.select('link[rel="canonical"][href]')
+    if len(links) != 1 or not re.fullmatch(rf"https://untappd\.com/b/[^/?#]+/{beer_id}/?", links[0]["href"]):
+        return []
+    by_id = {}
+    for item in soup.select("div.item[data-checkin-id]"):
+        cid = item["data-checkin-id"]
+        if not cid.isdecimal():
+            continue
+        if cid in by_id:
+            by_id[cid] = None  # ambiguous duplicate, even if only one copy is parseable
+            continue
+        by_id[cid] = None
+        c = _parse_item(item)
+        if (not c or c.beer_id != beer_id or not c.username or not c.exact_time or not c.brewery
+                or c.at_home or c.venue_id is None or len(item.select("p.text a[href^='/v/']")) != 1):
+            continue
+        times = item.select("a.time[href]")
+        if len(times) == 1 and times[0]["href"].rstrip("/") == f"/user/{c.username}/checkin/{cid}":
+            by_id[cid] = replace(c, fallback_author=True, from_beer_page=True, rating=None)
+    return [row for row in by_id.values() if row is not None]
 
 
 def _matching_venue(soup: BeautifulSoup, venue_id: int) -> bool:
@@ -179,7 +222,7 @@ def _with_photo_authors(soup: BeautifulSoup, rows: list[Checkin]) -> list[Checki
         if previous and previous.casefold() != name.casefold():
             authors[cid] = None  # A later repeat must not undo a conflict.
     for i, row in enumerate(rows):
-        if (row.username is None and row.exact_time and not row.at_home and row.venue_id is not None
+        if (row.username is None and not row.author_conflict and row.exact_time and not row.at_home and row.venue_id is not None
                 and venues == {str(row.venue_id)} and (author := authors.get(str(row.checkin_id)))):
             rows[i] = replace(row, username=author, fallback_author=True)
     return rows
@@ -200,7 +243,7 @@ def parse_compact_checkins(html: str, venue_id: int, venue_name: str, venue_url:
         beer_link = li.find("a", href=BEER_HREF_RE)
         href = time_link["href"]
         checkin_id = href.rstrip("/").rsplit("/", 1)[-1]
-        author = CHECKIN_AUTHOR_RE.fullmatch(href)
+        author = PHOTO_CHECKIN_RE.fullmatch(href)
         if not author and not re.fullmatch(r"/checkin/[0-9]+/?", href):
             continue
         # A short browser date must not overwrite a previously recorded timestamp with midnight.
@@ -213,7 +256,7 @@ def parse_compact_checkins(html: str, venue_id: int, venue_name: str, venue_url:
             checkin_id=int(checkin_id), beer_id=int(BEER_HREF_RE.match(beer_link["href"]).group(1)),
             beer_name=_text(beer_link), brewery=brewery, venue_id=venue_id, venue_name=venue_name, serving=None,
             at_home=False, created_at=created_at, venue_url=venue_url,
-            username=author.group(1) if author else None,
+            username=author[1] if author and valid_photo_user(author[1]) else None,
             beer_url=f"https://untappd.com{beer_link['href']}", rating=parse_rating(li),
         ))
     return _with_photo_authors(soup, out)
