@@ -9,9 +9,9 @@ from typing import Any
 import yaml
 
 from taps.checkin_log import normalize_username
-from taps.model import untappd_n_key
+from taps.model import MAX_SERVINGS, untappd_n_key
 
-LIST_SECTIONS = ("sightings", "hide", "same_as", "not_craft", "hide_users")
+LIST_SECTIONS = ("sightings", "hide", "same_as", "not_craft", "hide_users", "tap_boards")
 MAP_SECTIONS = ("aliases", "brewery_aliases")
 SIGHTING_FIELDS = ("place", "brewery", "beer", "untappd", "by", "date", "container", "style", "abv", "ibu", "price")
 CONTAINERS = {"розлив": "draft", "банка": "can", "бутылка": "bottle"}
@@ -37,6 +37,12 @@ class ManualEntry:
 
 
 @dataclass(frozen=True)
+class TapBoard:
+    pours: tuple[ManualEntry, ...]
+    service_percent: int
+
+
+@dataclass(frozen=True)
 class Corrections:
     sightings: tuple[ManualEntry, ...] = ()
     hide: frozenset[tuple[str, str]] = frozenset()                   # (place_id, beer_key)
@@ -47,6 +53,7 @@ class Corrections:
     brewery_aliases: Mapping[str, str] = field(default_factory=dict)  # text -> text
     not_craft: tuple[str, ...] = ()
     hide_users: frozenset[str] = frozenset()   # Untappd usernames opted out of the check-in log (stats.html)
+    tap_boards: tuple[TapBoard, ...] = ()   # dated photos for the site only, never digest events
 
 
 @dataclass
@@ -156,6 +163,25 @@ def _sighting(entry: Any, place_ids: Collection[str], brewery_aliases: Mapping[s
                        abv=None if abv is None else float(abv), ibu=ibu, price_amd=price)
 
 
+def _tap_board(entry: Any, places: Collection[str], aliases: Mapping[str, str], decimals: int) -> TapBoard:
+    entry = _fields(entry, ("place", "date", "service_percent", "taps"))
+    place = _place(entry, places)
+    service, taps = entry.get("service_percent", 0), entry.get("taps")
+    if type(service) is not int or not 0 <= service <= 100 or not isinstance(taps, list) or not taps:
+        raise _Skip("проверьте процент за обслуживание и список кранов")
+    pours = []
+    for tap in taps:
+        tap = _fields(tap, ("brewery", "beer", "untappd", "style", "abv", "ibu", "prices"))
+        prices = tap.get("prices")
+        if not isinstance(prices, list) or not 1 <= len(prices) <= MAX_SERVINGS or None in prices:
+            raise _Skip("для каждого крана нужен список цен")
+        fields = {k: v for k, v in tap.items() if k != "prices"}
+        for price in prices:
+            row = dict(fields, place=place, date=entry.get("date"), by=place, container="розлив", price=price)
+            pours.append(_sighting(row, places, aliases, decimals))
+    return TapBoard(tuple(pours), service)
+
+
 def _hide(entry: Any, place_ids: Collection[str]) -> tuple[str, str]:
     entry = _fields(entry, HIDE_FIELDS)
     place = _place(entry, place_ids)
@@ -238,6 +264,8 @@ def parse_corrections(raw: dict, place_ids: Collection[str], decimals: int = 0) 
     same_as = {key: untappd_id for key, untappd_id, _ in same_as_entries}
     same_as_names = {key: names for key, _, names in same_as_entries if names != (None, None)}
     corrections = Corrections(
+        tap_boards=tuple(_parse_all("tap_boards", s["tap_boards"],
+                                    lambda b: _tap_board(b, place_ids, brewery_aliases, decimals), errors)),
         sightings=tuple(_parse_all("sightings", s["sightings"], lambda e: _sighting(e, place_ids, brewery_aliases, decimals), errors)),
         hide=frozenset(_parse_all("hide", s["hide"], lambda e: _hide(e, place_ids), errors)),
         same_as=same_as, same_as_names=same_as_names,

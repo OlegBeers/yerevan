@@ -472,6 +472,8 @@ const I18N = {
     "badge.checkin": "чекин",
     "badge.manual": "со слов",
     "badge.manual.by": "со слов ({by})",
+    "board.date": "доска от {date}",
+    "board.service": "обслуживание +{percent}%",
     "shop.in": "в магазине",
     "shop.name": "в магазине: {name}",
     "verified": "Верифицирован в Untappd",
@@ -609,6 +611,8 @@ const I18N = {
     "badge.checkin": "check-in",
     "badge.manual": "reported",
     "badge.manual.by": "reported by {by}",
+    "board.date": "tap board {date}",
+    "board.service": "+{percent}% service charge",
     "shop.in": "in the shop",
     "shop.name": "shop name: {name}",
     "verified": "Verified on Untappd",
@@ -746,6 +750,8 @@ const I18N = {
     "badge.checkin": "check-in",
     "badge.manual": "aviso",
     "badge.manual.by": "aviso de {by}",
+    "board.date": "pizarra del {date}",
+    "board.service": "servicio +{percent}%",
     "shop.in": "en tienda",
     "shop.name": "en tienda: {name}",
     "verified": "Verificado en Untappd",
@@ -1222,6 +1228,8 @@ function shopNameLine(r, name) {   // v1.2: what the shop calls a matched beer, 
 }
 const SOURCE_ICON = { menu: "✅", manual: "✍️", shop: "🛒" };   // a check-in's 👀 goes with its "seen" note instead
 function sourceLabel(r) {
+  if (r.board_date) return dot([t("board.date", { date: sinceText(r.board_date) }),
+    r.service_percent ? t("board.service", { percent: r.service_percent }) : null]);
   switch (r.badge) {
     case "menu": {
       if (r.source === "buyam") return t("badge.delivery");

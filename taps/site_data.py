@@ -1,14 +1,16 @@
 """Build site/data.json from state (spec §8)."""
 import json
 import re
+from dataclasses import asdict, replace
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import quote, urlencode
 from zoneinfo import ZoneInfo
 
 from taps.config import CityConfig, Config, Place
+from taps.corrections import Corrections
 from taps.model import SOURCE_KINDS, style_family
-from taps.sources.manual import MANUAL_KEEP_DAYS
+from taps.sources.manual import MANUAL_KEEP_DAYS, manual_result
 from taps.sources.untappd_checkins import is_target_city
 from taps.state import MARKERS, PairRec, ShopMatchRec, State
 from taps.style_guess import guess_style
@@ -240,13 +242,57 @@ def _matches_order(m: dict) -> tuple:
     return (not m["weak"], MATCH_VIA_ORDER.get(m["via"], len(MATCH_VIA_ORDER)), m["place_id"], m["shop_name"])
 
 
-def build_site_data(state: State, config: Config, now: datetime, *, review_year: int | None = None) -> dict:
+def _tap_rows(state: State, config: Config, now: datetime, corrections: Corrections | None) -> dict:
+    """A dated photo is a display layer. Never replace stored check-ins or queue a digest."""
+    boards = {}
+    for board in corrections.tap_boards if corrections else ():
+        first = board.pours[0]
+        if not 0 <= (to_local(now, config.city.tz).date() - first.date).days <= MANUAL_KEEP_DAYS:
+            continue
+        if first.place not in boards or first.date > boards[first.place].pours[0].date:
+            boards[first.place] = board
+    result = {}
+    for pid, board in boards.items():
+        place = config.places[pid]
+        if place.has_menu or place.kind == "shop":
+            continue
+        rows = {}
+        for s in manual_result(replace(corrections, sightings=board.pours), config, now).sightings:
+            key = s.beer_key
+            if (pid, key) in corrections.hide:
+                continue
+            info = dict(name=s.name, brewery=s.brewery, style=s.style, abv=s.abv, ibu=s.ibu,
+                        url=s.url, source="manual", container=s.container, price_amd=s.price_amd,
+                        servings=[asdict(v) for v in s.servings])
+            beer = state.beers.get(key)
+            if beer and key.startswith("u:"):
+                info.update(logo=beer.logo, rating=beer.rating, country=beer.country)
+            rec = PairRec(first_seen=iso(now), last_seen=iso(now), info=info)
+            row = _row(place, key, rec, "manual", now, None, False, state, config.city)
+            row.update(since=s.manual_date, since_at=s.manual_date, board_date=s.manual_date,
+                       service_percent=board.service_percent)
+            rows[key] = row
+        result[pid] = rows
+    return result
+
+
+def build_site_data(state: State, config: Config, now: datetime, *, review_year: int | None = None,
+                    corrections: Corrections | None = None) -> dict:
     city = config.city
     tz = city.tz
     rows, matches = [], []
+    boards = _tap_rows(state, config, now, corrections)
     for place in config.places.values():
+        board = boards.get(place.id, {})
+        rows.extend(board.values())
         for key, rec in state.pairs.get(place.id, {}).items():
             kind = _kind(rec)
+            if board and kind in ("manual", "checkin"):
+                day = next(iter(board.values()))["board_date"]
+                at = rec.info.get("checkin_at")
+                if key in board or (rec.info.get("serving") in ("Draft", "Nitro", "Cask") and at
+                                    and local_date(parse_iso(at), tz) < day):
+                    continue
             if kind and _visible(place, rec, kind, state, now, tz):
                 match = _active_match(state, key, kind)
                 rows.append(_row(place, key, rec, kind, now, match, _is_blocked(state, key), state, city))

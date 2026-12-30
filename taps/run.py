@@ -1479,7 +1479,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
                           dedupe_by_key=True)
         else:
             alerter.resolve("stats:build")
-    site_data = build_site_data(state, config, now, review_year=review_year)
+    site_data = build_site_data(state, config, now, review_year=review_year, corrections=corrections)
     write_site_data(repo / SITE_DATA, site_data)
 
     polled_ok = True   # getUpdates outcome this run; False (a failure) blocks deletion below regardless of replies
@@ -1496,7 +1496,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         preview = build_digest(announced, config, config.settings, now, tz)
         if preview:
             mark_sent(announced, preview, now, tz)
-            write_site_data(repo / SITE_DATA, build_site_data(announced, config, now, review_year=review_year))
+            write_site_data(repo / SITE_DATA, build_site_data(announced, config, now, review_year=review_year, corrections=corrections))
     if dry_run:   # the digest that would go out now, ignoring the time gate; nothing saved or sent
         print(digest.html if digest else "нет сводки")
         month = month_pending(state, now, tz) if telegram_enabled else None
@@ -1534,7 +1534,7 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         if pushed is None:
             return 1
         # the marks are settled now: rebuild so the rows just announced carry 🆕/⭐
-        write_site_data(repo / SITE_DATA, build_site_data(state, config, now, review_year=review_year))
+        write_site_data(repo / SITE_DATA, build_site_data(state, config, now, review_year=review_year, corrections=corrections))
     return _finish(repo, state, deps, alerter, to_admin, pushed, now)
 
 
