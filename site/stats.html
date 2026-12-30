@@ -138,19 +138,66 @@
     width: 100%; font: inherit; color: var(--text); background: var(--surface);
     border: 1px solid var(--border); border-radius: var(--radius); min-height: var(--hit); padding: var(--s2) var(--s3);
   }
+  #my-year-result { min-width: 0; container-type: inline-size; }
   .my-year-card {
-    background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius);
-    padding: var(--s3); display: grid; gap: var(--s3);
+    --honey: #ffbe43;
+    border-radius: 18px;
+    overflow: hidden;
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 3px 14px #37200812, 0 0 0 1px var(--border);
   }
-  .my-year-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
-  .my-year-user { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 800; font-size: 1.05rem; }
+  .my-year-card[data-city="valencia"] { --honey: #ffa568; }
+  .my-year-head {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; align-content: center; justify-items: start; gap: 8px;
+    padding: 20px min(41%, 220px) 20px clamp(14px, 5cqi, 30px);
+    background: #2a211e; color: #fff9ed;
+  }
+  .my-year-card[data-city="valencia"] .my-year-head { background: #123b43; }
+  .my-year-art { position: absolute; z-index: -1; right: 0; bottom: 0; width: min(56%, 270px); max-height: 100%; }
+  .my-year-card[data-city="valencia"] .ararat, .my-year-card:not([data-city="valencia"]) .coast { display: none; }
+  .year-city { font-size: .73rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--honey); }
+  .my-year-user { min-width: 0; max-width: 100%; font-size: clamp(1.15rem, 5.6cqi, 1.85rem); line-height: 1.2; font-weight: 800; }
+  .my-year-user a { color: inherit; }
+  .my-year-head :focus-visible { outline-color: var(--honey); }
+  .year-rank { font-size: .8rem; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+  .year-rank svg { width: 17px; color: var(--honey); }
+  .my-year-card .summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 18px 0; }
+  .my-year-card .stat-tile { background: none; border: none; border-radius: 0; padding: 0 3px; }
+  .my-year-card .stat-tile + .stat-tile { border-left: 1px solid var(--border); }
+  .my-year-card .num { font-size: clamp(1.2rem, 6cqi, 1.8rem); line-height: 1.2; letter-spacing: -.03em; }
+  .my-year-card .label { font-size: clamp(.67rem, 3.4cqi, .82rem); line-height: 1.4; margin-top: 4px; }
+  .year-favorites {
+    margin: 0 clamp(14px, 5cqi, 30px); padding-top: 14px; border-top: 1px dashed var(--border);
+    display: grid; gap: 9px; font-size: .86rem;
+  }
+  .year-favorites div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+  .year-favorites span { color: var(--muted); }
+  .year-favorites strong { font-weight: 800; }
   .share-btn {
-    min-height: var(--hit); padding: var(--s1) var(--s3); border: 1px solid var(--border); border-radius: 999px;
-    background: var(--surface-2); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
+    display: flex; gap: 8px; align-items: center; justify-content: center;
+    min-height: var(--hit); width: calc(100% - 32px); margin: 17px 16px 16px;
+    padding: 8px 12px; border: 0; border-radius: 12px; cursor: pointer;
+    background: var(--honey); color: #291d12; font: inherit; font-size: .9rem; font-weight: 800;
   }
-  .share-btn:hover { border-color: var(--accent); }
-  .taste-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
-  .taste-chips .chip { white-space: normal; }
+  .share-btn::before {
+    content: ""; background: currentColor; flex: none; width: 18px; height: 18px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2'/%3E%3C/svg%3E");
+  }
+  .share-btn:hover { filter: brightness(1.06); }
+  @container (max-width: 295px) {
+    .my-year-card .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+    .my-year-card .stat-tile:nth-child(3) { border: 0; }
+  }
+  @container (min-width: 720px) {
+    .my-year-card { display: grid; grid-template-columns: 38% minmax(0, 1fr); }
+    .my-year-head { grid-row: 1 / 4; align-content: start; padding: 24px 24px 122px; }
+    .my-year-user { font-size: clamp(1.3rem, 2.6cqi, 1.8rem); }
+    .my-year-art { width: 184px; }
+    .my-year-card .summary-grid, .year-favorites, .share-btn { grid-column: 2; }
+    .share-btn { margin: 18px 30px 22px; width: calc(100% - 60px); }
+  }
   .weekdays-box {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     padding: var(--s3); display: grid; gap: var(--s2);
@@ -256,6 +303,40 @@
     <p id="coverage" data-i18n="coverage"></p>
   </footer>
 </div>
+<template id="year-art">
+  <svg class="my-year-art" viewBox="0 0 210 150" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="131" cy="94" r="71" fill="var(--honey)"/>
+    <g class="ararat">
+      <path fill="#cb6a39" d="M0 150 46 119 72 99 110 119 164 60 179 58 207 85 210 89V150Z"/>
+      <path fill="#ffefd2" d="m134 93 30-33 10-4 7 3 29 30-25-13 6 11-19-16-9 11 1-9-16 17 4-12ZM51 116l21-17 24 13-18-5 3 6-10-7-9 7 3-6Z"/>
+      <path fill="#8a4431" d="m20 150 65-35 46 14 79-31v52Z"/>
+      <path fill="#562f28" d="m12 150 32-8 19-11 51 13 32-17 22 3 42-16v36Z"/>
+    </g>
+    <g class="coast">
+      <path fill="#f9d497" d="M60 80h142v21H60z"/>
+      <path fill="#298890" d="M35 99h175v51H0Z"/>
+      <path fill="#71c4bb" d="M50 106h62l-24 4H35Zm98 6h62v5h-39Zm-119 9h82l-25 5H23Z"/>
+      <path fill="#185660" d="M12 150q37-17 81-15t117-12v27Z"/>
+      <path fill="#123b43" d="M183 137q1-45-9-69 16 25 17 69ZM175 73q-17-15-33-5 8-17 30-4-10-16-22-15 21-6 27 13 9-24 27-20-15 6-21 21 22-12 27 4-16-7-28 4 16-1 15 18-7-12-19-14-17 3-22 17 0-20 19-19Z"/>
+    </g>
+    <path fill="#fff3ce" d="m50 33 2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM77 6l1.5 5.5L84 13l-5.5 1.5L77 20l-1.5-5.5L70 13l5.5-1.5Zm104 9 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+    <ellipse cx="113" cy="138" rx="51" ry="6" fill="#201912" opacity=".34"/>
+    <g transform="rotate(8 118 87)" stroke="#3b251a" stroke-width="3" stroke-linejoin="round">
+      <path fill="#fff4d7" d="M81 43h74l-10 86q0 8-8 8H99q-8 0-8-8Z"/>
+      <path fill="#ee8520" stroke="none" d="M86 55h64l-9 72H95Z"/>
+      <path fill="#ffbf39" stroke="none" d="M86 55h45l-6 72H95Z"/>
+      <path d="M95 68l5 48" stroke="#ffe6a2" stroke-width="5" stroke-linecap="round"/>
+      <path fill="#fff8df" d="M82 54q-11-7-3-18-1-15 15-15 9-17 25-7 17-6 23 8 19-1 15 15 9 16-6 20l-20-1v18q-5 10-11 0V55q-12 5-19-2-10 5-19 1Z"/>
+      <path fill="none" stroke="#e7c29b" stroke-linecap="round" d="M89 34q3-6 10-5m6-6q4-4 9-2"/>
+    </g>
+    <g fill="#fff0b7"><circle cx="115" cy="88" r="2.2"/><circle cx="108" cy="103" r="1.8"/><circle cx="121" cy="115" r="3"/><circle cx="110" cy="71" r="2.4"/><circle cx="130" cy="95" r="1.3"/></g>
+  </svg>
+</template>
+<template id="year-trophy">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10"/>
+  </svg>
+</template>
 <script>
 "use strict";
 const TZ = "Asia/Yerevan";
@@ -324,8 +405,9 @@ const I18N = {
     "year.my.hint": "Введите свой ник Untappd (нужно от 3 открытых чекинов в городе за {year} год).",
     "year.my.none": "Ник не найден: нужно минимум 3 открытых чекина в заведениях города за {year} год.",
     "year.my.rank": "#{rank} в городе",
-    "year.my.style": "Любимый стиль: {style}",
-    "year.my.brewery": "Любимая пивоварня: {brewery}",
+    "year.my.rating": "оценка",
+    "year.my.style": "Любимый стиль:",
+    "year.my.brewery": "Любимая пивоварня:",
     "year.my.share": "Поделиться карточкой",
     "year.my.copied": "Ссылка скопирована",
     "year.my.copy_failed": "Не удалось скопировать ссылку",
@@ -417,8 +499,9 @@ const I18N = {
     "year.my.hint": "Enter your Untappd username (at least 3 public check-ins in {year}).",
     "year.my.none": "Username not found: requires at least 3 public check-ins at city venues in {year}.",
     "year.my.rank": "#{rank} in the city",
-    "year.my.style": "Top style: {style}",
-    "year.my.brewery": "Top brewery: {brewery}",
+    "year.my.rating": "rating",
+    "year.my.style": "Top style:",
+    "year.my.brewery": "Top brewery:",
     "year.my.share": "Share card",
     "year.my.copied": "Link copied",
     "year.my.copy_failed": "Could not copy link",
@@ -510,8 +593,9 @@ const I18N = {
     "year.my.hint": "Escribe tu usuario de Untappd (mínimo 3 check-ins públicos en {year}).",
     "year.my.none": "Usuario no encontrado: hacen falta al menos 3 check-ins públicos en locales de la ciudad en {year}.",
     "year.my.rank": "#{rank} en la ciudad",
-    "year.my.style": "Estilo favorito: {style}",
-    "year.my.brewery": "Cervecera favorita: {brewery}",
+    "year.my.rating": "nota",
+    "year.my.style": "Estilo favorito:",
+    "year.my.brewery": "Cervecera favorita:",
     "year.my.share": "Compartir tarjeta",
     "year.my.copied": "Enlace copiado",
     "year.my.copy_failed": "No se pudo copiar el enlace",
@@ -815,20 +899,26 @@ function renderMyYear() {
   const shareBtn = el("button", { type: "button", class: "share-btn", "data-share-card": "1",
     "data-share-user": lowerUser }, shareBandLabel(activeStatus));
   shareBtn.addEventListener("click", () => shareUserCard(person.username));
-  const tiles = el("div", { class: "summary-grid", style: "margin-bottom:0" },
+  const city = ui.data.city?.id || "yerevan";
+  const tiles = el("div", { class: "summary-grid" },
     statTile(person.checkins, t("summary.checkins")),
     statTile(person.unique_beers, t("summary.beers")),
     statTile(person.venues, t("summary.venues")),
-    statTile(person.avg_rating != null ? person.avg_rating.toFixed(2) : t("summary.avg_rating.none"), t("summary.avg_rating")));
+    statTile(person.avg_rating != null ? person.avg_rating.toFixed(2) : t("summary.avg_rating.none"), t("year.my.rating")));
+  tiles.lastElementChild.title = t("summary.avg_rating");
+  const favorite = (key, value) => el("div", null, el("span", null, t(key)), " ", el("strong", null, value));
   const tastes = [];
-  if (person.top_style) tastes.push(el("span", { class: "chip" }, t("year.my.style", { style: person.top_style })));
-  if (person.top_brewery) tastes.push(el("span", { class: "chip" }, t("year.my.brewery", { brewery: person.top_brewery })));
-  const card = el("div", { class: "my-year-card" },
+  if (person.top_style) tastes.push(favorite("year.my.style", person.top_style));
+  if (person.top_brewery) tastes.push(favorite("year.my.brewery", person.top_brewery));
+  const card = el("div", { class: "my-year-card", "data-city": city },
     el("div", { class: "my-year-head" },
-      el("div", { class: "my-year-user" }, userNode, el("span", { class: "chip" }, t("year.my.rank", { rank: person.rank }))),
-      shareBtn),
+      $("year-art").content.cloneNode(true),
+      el("span", { class: "year-city" }, t(`city.${city}`), " · ", String(y.year)),
+      el("div", { class: "my-year-user" }, userNode),
+      el("span", { class: "year-rank" }, $("year-trophy").content.cloneNode(true), t("year.my.rank", { rank: person.rank }))),
     tiles,
-    tastes.length ? el("div", { class: "taste-chips" }, ...tastes) : null);
+    tastes.length ? el("div", { class: "year-favorites" }, ...tastes) : null,
+    shareBtn);
   box.replaceChildren(card);
 }
 function renderYear() {

@@ -264,6 +264,8 @@ def test_year_tab_renders_awards_personal_card_deep_link_and_translations(open_p
     page.fill("#year-user", "https://untappd.com/user/AnnaDrinks")
     assert "@annadrinks" in text(page, "#my-year-result")
     assert "#1 в городе" in text(page, "#my-year-result")
+    assert text(page, ".year-city") == "Ереван · 2026"
+    assert page.is_visible(".my-year-art .ararat") and page.is_hidden(".my-year-art .coast")
     assert "Любимый стиль: IPA" in text(page, "#my-year-result")
     assert "Любимая пивоварня: Dargett" in text(page, "#my-year-result")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
@@ -340,4 +342,22 @@ def test_year_personal_card_wraps_long_taste_chips_at_320px_and_protects_async_s
     page.wait_for_timeout(2650)
     assert text(page, "[data-share-card]") == "Поделиться карточкой"
     assert page.evaluate("document.activeElement === document.querySelector('.my-year-card a')")
+    assert problems == []
+
+
+
+def test_valencia_year_card_has_local_art_and_wraps_at_mobile_width(open_page):
+    data = make_year_stats()
+    data["city"] = {"id": "valencia", "timezone": "Europe/Madrid", "languages": ["ru", "en", "es"]}
+    page, problems = open_page(data, width=375)
+    page.click("#tab-year")
+    page.click(".lang [data-lang=es]")
+    page.fill("#year-user", "annadrinks")
+    assert text(page, ".year-city") == "Valencia · 2026"
+    assert page.is_visible(".my-year-art .coast") and page.is_hidden(".my-year-art .ararat")
+    for width, columns in [(320, 2), (375, 4), (768, 4), (1280, 4)]:
+        page.set_viewport_size({"width": width, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator(".my-year-card .summary-grid").evaluate(
+            "el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == columns
     assert problems == []
