@@ -44,6 +44,7 @@ def full_state() -> State:
     s.digest = DigestRec(last_sent_date="2026-09-22", last_sent_at=ago(1), sent_count=2,
                         last_message_id=555, last_to_admin=True, last_replied=True)
     s.telegram_offset = 918273
+    s.excluded_checkins = {"a" * 64: "2026-09-22"}
     s.alerts = {"failed:parma:parma": "0123456789ab"}
     s.corrections_snapshot = {"sightings": [{"place": "tap-station", "by": "Аня"}], "not_craft": ["Kilikia"]}
     s.announced_manual = ["tap-station|2026-09-22|Аня"]
@@ -67,6 +68,7 @@ def test_empty_state():
     assert s.digest == DigestRec(last_sent_date=None, last_sent_at=None, sent_count=0)
     assert s.corrections_snapshot is None
     assert s.announced_manual == []
+    assert s.excluded_checkins == {} and "excluded_checkins" not in s.to_dict()
     assert s.venues == {}
     assert s.discovery == DiscoveryRec(last_report_date=None, reported=[])
     assert s.shop_matches == {}
