@@ -479,7 +479,8 @@ def test_city_check_learns_an_armenian_venues_location_and_never_rechecks_it(wor
             name="KER U SUS", url="https://untappd.com/v/ker-u-sus/70001",
             checkins=[{"id": i, "at": iso(NEXT_EVENING - timedelta(days=1))} for i in range(2)])
     world.edit_state(add_venue)
-    pages = {**UNTAPPD_PAGES, "https://untappd.com/v/ker-u-sus/70001": fixture_text("untappd/vertigo_checkins.html")}
+    venue = fixture_text("untappd/vertigo_checkins.html").replace("11856429", "70001")
+    pages = {**UNTAPPD_PAGES, "https://untappd.com/v/ker-u-sus/70001": venue}
     world.next_run(untappd=FakeUntappd(pages))
 
     assert world.run(NEXT_EVENING) == 0
@@ -594,8 +595,9 @@ def test_city_check_survives_an_unparseable_venue_page(world):
             checkins=[{"id": i, "at": iso(NEXT_EVENING - timedelta(days=1))} for i in range(2)])
     world.edit_state(add_venues)
     weird_html = '<script type="application/ld+json">["just", "a", "list", "of", "strings"]</script>'
+    venue = fixture_text("untappd/vertigo_checkins.html").replace("11856429", "54324")
     pages = {**UNTAPPD_PAGES, "https://untappd.com/v/weird/54323": weird_html,
-             "https://untappd.com/v/ker-u-sus/54324": fixture_text("untappd/vertigo_checkins.html")}
+             "https://untappd.com/v/ker-u-sus/54324": venue}
     world.next_run(untappd=FakeUntappd(pages))
 
     assert world.run(NEXT_EVENING) == 0
@@ -627,7 +629,7 @@ def test_discover_venue_locations_survives_a_parse_crash_and_continues(monkeypat
                            "https://untappd.com/v/fine/2": "<html></html>"})
     calls = []
 
-    def fake_parse(html):
+    def fake_parse(html, city, *, expected_id):
         calls.append(html)
         if len(calls) == 1:
             raise ValueError("boom")
@@ -636,6 +638,7 @@ def test_discover_venue_locations_survives_a_parse_crash_and_continues(monkeypat
 
     run_mod.discover_venue_locations(state, config, client, NOW)
 
+    assert len(calls) == 2
     assert state.venues["1"].location_checked_at == iso(NOW)   # marked checked despite the crash
     assert state.venues["2"].location_checked_at == iso(NOW)   # loop continued to the next candidate
 
@@ -691,6 +694,45 @@ def test_checkin_log_is_saved_and_pushed_alongside_state_json(world):
     assert {e["venue_id"] for e in entries} == {12281551, 4640403}
     assert [e["id"] for e in entries] == sorted(e["id"] for e in entries)   # id order: small git diffs
     assert all(set(e) == {"id", "time", "venue_id", "username", "beer_id", "brewery", "rating"} for e in entries)
+
+
+def test_city_confirmation_recovers_visible_checkins_without_an_extra_request(world):
+    url = "https://untappd.com/v/vertigo-bar-and-bottleshop/11856429"
+    now = datetime(2025, 9, 25, 7, tzinfo=timezone.utc)
+    state = empty_state(now)
+    state.venues["11856429"] = VenueRec(name="Vertigo", url=url, checkins=[
+        {"id": n, "at": iso(now - timedelta(days=1))} for n in (1515988927, 1505021426)])
+    save_state(world.repo / "state.json", state)
+    (world.repo / "corrections.yaml").write_text("hide_users: [USER16]\n")
+    world.next_run(untappd=FakeUntappd({**UNTAPPD_PAGES, url: fixture_text("untappd/vertigo_checkins.html")}))
+    assert world.run(now, no_digest=True) == 0
+    assert world.untappd.urls.count(url) == 1
+    log = run_mod.load_checkin_log(world.repo / "data/checkins.json")
+    assert any(e.id == 1515988927 and e.username == "user21" and e.venue_id == 11856429 for e in log)
+    assert not any(e.id == 1505021426 or e.username == "user16" for e in log)
+    assert not any("11856429" in key for key in world.state().sources)
+    assert not world.sends
+
+
+def test_city_confirmation_requires_the_right_city_and_venue():
+    state = empty_state(NOW)
+    pages = {}
+    for n, city, page_id in [(1, "Yerevan", 1), (2, "Gyumri", 2), (3, "Yerevan", 999)]:
+        url = f"https://untappd.com/v/pub/{n}"
+        state.venues[str(n)] = VenueRec(name="Pub", url=url, checkins=[
+            {"id": i, "at": iso(NOW)} for i in (10*n, 10*n+1)])
+        pages[url] = f"""
+        <script type="application/ld+json">
+        {{"@type":"Location","address":{{"addressLocality":"{city} Հայաստան"}}}}</script>
+        <div class="venue-page" data-venue-id="{page_id}"></div>
+        <div class="venue-activity"><li><a href="/b/ipa/88">IPA</a>
+        <span class="time"><a href="/user/visitor/checkin/{10*n}">Thu, 24 Sep 2026 12:00:00 +0000</a></span>
+        </li></div>"""
+    client = _untappd_client(pages)
+    checks = run_mod.discover_venue_locations(state, _config(), client, NOW)
+    assert [(c.venue_id, c.checkin_id) for c in checks] == [(1, 10)]
+    assert client.untappd.pages_today == 3
+    assert state.venues["3"].city is None
 
 
 def test_stats_json_is_written_next_to_data_json(world):
@@ -2152,6 +2194,92 @@ def test_collect_untappd_topup_launches_nothing_when_no_source_overflowed():
 
     assert fetcher.started == 0 and results == [] and client is None
     assert state.untappd.topup_date == "2026-09-24"   # still marked done today, so it is not retried this evening
+
+
+def test_yerevan_shares_the_morning_menu_and_gets_a_fresh_evening_feed(world):
+    morning = NOW - timedelta(hours=8)
+    (world.repo / "places.yaml").write_text("""
+places:
+  - id: gargoyle
+    name: Gargoyle
+    kind: bar
+    sources:
+      untappd_menu: {slug: gargoyle-bar, venue_id: 12252462}
+      untappd_checkins: {slug: gargoyle-bar, venue_id: 12252462}
+breweries: []
+""")
+    (world.repo / "corrections.yaml").write_text("hide_users: [hidden]\n")
+
+    def activity(username, cid, hour):
+        return f"""<div class="venue-activity"><li><a href="/b/ipa/{cid}">IPA</a>
+        <span class="time"><a href="/user/{username}/checkin/{cid}">
+        Thu, 24 Sep 2026 {hour}:00:00 +0000</a></span></li></div>"""
+
+    world.next_run(untappd=FakeUntappd({**UNTAPPD_PAGES, GARGOYLE: UNTAPPD_PAGES[GARGOYLE]
+                                        + activity("eve", 100, "05")}))
+    assert world.run(morning, no_digest=True) == 0
+    assert world.untappd.urls.count(GARGOYLE) == 1
+    assert any(e.id == 100 for e in run_mod.load_checkin_log(world.repo / "data/checkins.json"))
+    world.next_run()
+    assert world.run(morning + timedelta(hours=1), no_digest=True) == 0
+    assert not world.untappd.urls and world.state().untappd.topup_date is None
+    evening = ('<div class="venue-page" data-venue-id="12252462"></div>' + activity("eve", 100, "08")
+               + activity("anna", 101, "13") + activity("hidden", 102, "13"))
+    world.next_run(untappd=FakeUntappd({GARGOYLE: evening}))
+    assert world.run(NOW, no_digest=True) == 0
+    assert world.untappd.urls.count(GARGOYLE) == 1
+    by_id = {e.id: e for e in run_mod.load_checkin_log(world.repo / "data/checkins.json")}
+    assert by_id[101].username == "anna" and 102 not in by_id
+    assert by_id[100].time == "2026-09-24T05:00:00+00:00"
+    assert "u:101" not in world.state().pairs["gargoyle"] and not world.sends
+    assert world.state().untappd.topup_date == "2026-09-24"
+    world.next_run()
+    assert world.run(NOW + timedelta(hours=1), no_digest=True) == 0
+    assert not world.untappd.urls
+
+
+def test_evening_prioritizes_overflow_then_short_feeds_and_respects_remaining_pages():
+    state, places = _topup_beer_state(0, pages_today=37, overflow=True)
+    state.untappd.last_attempt = iso(NOW - timedelta(hours=8))
+    for i in range(1, 10):
+        pid = "bar" if i == 1 else f"bar{i}"
+        src = {"slug": pid, "venue_id": i}
+        sources = {"untappd_checkins": src}
+        if i == 7:
+            sources["untappd_menu"] = src
+        places[pid] = Place(id=pid, name=pid, kind="shop" if i == 9 else "bar", sources=sources)
+        state.venues[str(i)] = VenueRec(name=pid, url=f"https://untappd.com/v/{pid}/{i}", checkins=[
+            {"id": 100*i+n, "at": iso(NOW - timedelta(days=9 if i == 8 else 1))} for n in range(10-i)])
+    config = _config(places=places)
+    fetcher = _run_topup(state, config)
+    assert fetcher.urls == ["https://untappd.com/v/bar/1", "https://untappd.com/v/bar7/7",
+                            "https://untappd.com/v/bar2/2"]
+    assert state.untappd.pages_today == 40
+    state.untappd.topup_date, state.untappd.pages_today = None, 20
+    urls = _run_topup(state, config).urls
+    assert len(urls) == len(set(urls)) == 6
+    assert not any(u.endswith(("/8", "/9")) for u in urls)
+
+
+def test_evening_probes_skip_stale_venues_and_stop_on_a_block():
+    state, places = _topup_beer_state(0, pages_today=20)
+    state.untappd.last_attempt = iso(NOW - timedelta(hours=8))
+    for i in (1, 2, 3):
+        pid = f"pub{i}"
+        places[pid] = Place(id=pid, name=pid, kind="brewpub",
+                            sources={"untappd_checkins": {"slug": pid, "venue_id": i}})
+        state.venues[str(i)] = VenueRec(name=pid, url=f"https://untappd.com/v/{pid}/{i}",
+                                        checkins=[{"id": i, "at": iso(NOW - timedelta(days=7 if i == 1 else 1))}])
+    fetcher = FakeUntappd(challenge=True)
+    deps = Deps(untappd_fetcher=fetcher, sleep=lambda s: None)
+    extra = []
+    results, client = run_mod.collect_untappd_topup(state, _config(places=places), run_mod.Corrections(), NOW,
+                                                   deps, Alerter(state), stats_only=extra)
+    assert client.blocked and not results and not extra
+    assert fetcher.urls == ["https://untappd.com/v/pub2/2"]
+    assert state.untappd.pages_today == 21
+    state.untappd.topup_date, state.untappd.last_attempt = None, iso(NOW)
+    assert not _run_topup(state, _config(places=places)).urls
 
 
 def test_collect_untappd_topup_rereads_only_overflowed_checkin_sources_capped_at_six():

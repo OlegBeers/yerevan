@@ -9,6 +9,7 @@ from taps.model import VenueCheckin
 from taps.sources.untappd_checkins import (
     Checkin, checkins_to_sightings, checkins_to_venue_checkins, fetch_venue_checkins, is_armenia_location,
     is_yerevan_city, parse_checkins, parse_compact_checkins, parse_venue_location, parse_venue_meta,
+    supplemental_checkins,
 )
 from tests.helpers import fixture_text
 
@@ -508,6 +509,21 @@ def test_compact_activity_never_replaces_checkin_time_with_a_short_browser_date(
     html = fixture_text("untappd/beatles_menu.html").replace("Sat, 19 Jul 2025 12:55:23 +0000", "19 Jul 25")
     rows = parse_compact_checkins(html, 2162817, "Beatles", "url")
     assert rows and 1497512942 not in {c.checkin_id for c in rows}
+
+
+def test_supplemental_feed_requires_exact_time_and_matching_public_venue():
+    def item(cid, venue, time="Thu, 24 Sep 2026 11:24:43 +0000"):
+        return f"""<div class="item" data-checkin-id="{cid}"><p class="text">
+        <a href="/user/visitor">Visitor</a><a href="/b/ipa/8">IPA</a>{venue}</p>
+        <a class="time">{time}</a></div>"""
+
+    pub = '<a href="/v/pub/7">Pub</a>'
+    rows = (item(1, pub) + item(2, pub, "24 Sep 26") + item(3, "") + item(4, '<a href="/v/other/8">Other</a>')
+            + item(5, '<a href="/v/pub/7">Untappd at Home</a>'))
+    page = '<div class="venue-page" data-venue-id="7"></div>'
+    assert [c.checkin_id for c in supplemental_checkins(page + rows, 7, "Pub", "url")] == [1]
+    assert supplemental_checkins(rows, 7, "Pub", "url") == []
+    assert supplemental_checkins(page + rows, 8, "Other", "url") == []
 
 
 def test_fetch_verified_venue_falls_back_to_compact_list_in_one_page():

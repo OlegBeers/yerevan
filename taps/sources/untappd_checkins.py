@@ -72,7 +72,7 @@ def _created_at(text: str, *, require_time: bool = False) -> datetime | None:
     return dt.astimezone(timezone.utc)
 
 
-def _parse_item(item: Tag) -> Checkin | None:
+def _parse_item(item: Tag, *, require_time: bool = False) -> Checkin | None:
     """One div.item; None when the beer link or a readable time is missing.
 
     Only links inside p.text count: p.purchased also holds a /v/ link (where it was bought)."""
@@ -80,8 +80,9 @@ def _parse_item(item: Tag) -> Checkin | None:
     time_link = item.select_one("a.time")
     # data-gregtime keeps the exact server time even after the page script rewrote the link text
     # (to '31 Oct 24', or to '3 hours ago' for fresh check-ins, which _created_at cannot read)
-    created_at = _created_at(time_link.get("data-gregtime", "")) if time_link is not None else None
-    created_at = created_at or _created_at(_text(time_link))
+    stamp = time_link.get("data-gregtime", "") if time_link is not None else ""
+    created_at = (_created_at(stamp, require_time=require_time)
+                  or _created_at(_text(time_link), require_time=require_time))
     if text is None or created_at is None:
         return None
     beer = venue = brewery = username = None
@@ -117,7 +118,7 @@ def _parse_item(item: Tag) -> Checkin | None:
     )
 
 
-def parse_checkins(html: str) -> list[Checkin]:
+def parse_checkins(html: str, *, require_time: bool = False) -> list[Checkin]:
     """Check-ins of a venue or brewery page in page order, each id once.
 
     Venue pages may also have a compact div.venue-activity list: it repeats the same
@@ -128,7 +129,7 @@ def parse_checkins(html: str) -> list[Checkin]:
         cid = item["data-checkin-id"]
         if not cid.isdigit() or cid in seen:
             continue
-        if checkin := _parse_item(item):
+        if checkin := _parse_item(item, require_time=require_time):
             seen.add(cid)
             out.append(checkin)
     return out
@@ -162,6 +163,17 @@ def parse_compact_checkins(html: str, venue_id: int, venue_name: str, venue_url:
             beer_url=f"https://untappd.com{beer_link['href']}", rating=parse_rating(li),
         ))
     return out
+
+
+def supplemental_checkins(html: str, venue_id: int, name: str, url: str) -> list[Checkin]:
+    """Statistics only. Compact items inherit their venue from the page, so verify its identity."""
+    soup = BeautifulSoup(html, "html.parser")
+    if {page["data-venue-id"] for page in soup.select("div.venue-page[data-venue-id]")} != {str(venue_id)}:
+        return []
+    # If a full stream is present, never reinterpret incomplete entries as a compact feed.
+    rows = (parse_checkins(html, require_time=True) if soup.select_one("div.item[data-checkin-id]")
+            else parse_compact_checkins(html, venue_id, name, url))
+    return [c for c in rows if c.venue_id == venue_id and c.username and not c.at_home]
 
 
 def checkins_to_venue_checkins(checkins: list[Checkin]) -> list[VenueCheckin]:
@@ -217,11 +229,14 @@ def _split_locality(locality: str, city: CityConfig | None = None) -> tuple[str,
     return locality, None
 
 
-def parse_venue_location(html: str, city: CityConfig | None = None) -> dict | None:
+def parse_venue_location(html: str, city: CityConfig | None = None, *, expected_id: int | None = None) -> dict | None:
     """City/country from the venue's own JSON-LD "Location" block (v1.1 city check, §4); None if the
     page carries no such block. A JSON-LD script may hold a single object or a list of them (I-1); any
     entry that isn't a dict, or whose "address" isn't a dict, is skipped rather than raising."""
     soup = BeautifulSoup(html, "html.parser")
+    page = soup.select_one("div.venue-page[data-venue-id]")
+    if expected_id is not None and page is not None and page["data-venue-id"] != str(expected_id):
+        return None
     for script in soup.find_all("script", type="application/ld+json"):
         try:
             data = json.loads(script.get_text())

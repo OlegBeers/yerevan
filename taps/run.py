@@ -49,7 +49,8 @@ from taps.sources.sas import fetch_sas
 from taps.sources.untappd_beer import parse_beer_page
 from taps.sources.untappd_brewery import fetch_brewery_checkins, fetch_brewery_list
 from taps.sources.untappd_checkins import (
-    fetch_venue_checkins, is_target_city, is_target_country, parse_venue_location, parse_venue_meta,
+    Checkin, fetch_venue_checkins, is_target_city, is_target_country, parse_venue_location, parse_venue_meta,
+    supplemental_checkins,
 )
 from taps.sources.untappd_menu import fetch_menu
 from taps.sources.untappd_search import (
@@ -103,7 +104,8 @@ QUIET_READ_EVERY = 2          # Phase 2b: a quiet source is then read only every
                               # next successful read into a silent baseline instead of merging it
 assert QUIET_READ_EVERY < STALE_DAYS
 UNTAPPD_HOURS = (clock(9, 0), clock(22, 0))   # Yerevan: Untappd is read only in the daytime
-TOPUP_MAX_PAGES = 6           # Phase 2a: evening top-up cap on re-read overflowed check-in sources
+TOPUP_MAX_PAGES = 6           # evening check-in reserve, overflow first
+YEREVAN_TOPUP_START = clock(18, 0)
 REPLY_POLL_MAX_PAGES = 5      # small cap on getUpdates pages per run; one empty page normally ends it
 DELETE_WINDOW_HOURS = 47      # Telegram lets a bot delete its own messages only within 48h; 1h safety margin
 
@@ -161,7 +163,8 @@ def _checkin_source_due(state: State, key: str, now: datetime, tz: ZoneInfo = YE
 
 
 def collect_untappd(state: State, config: Config, corrections: Corrections, now: datetime, deps: Deps,
-                    alerter: Alerter) -> tuple[list[SourceResult], UntappdClient | None]:
+                    alerter: Alerter, *, stats_only: list[Checkin] | None = None
+                    ) -> tuple[list[SourceResult], UntappdClient | None]:
     """Menus -> brewery check-ins -> venue check-ins -> 1-2 brewery lists -> city check for a few
     discovered venues (v1.1, §4) -> bar beer pages -> shop beer pages -> shop search -> shop
     refresh -> country beer pages (v1.3 owner priority: bars, then shops, then countries, within the
@@ -181,7 +184,8 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
           for b in config.breweries if _checkin_source_due(state, f"untappd_brewery:{b.brewery_id}", now, tz)],
         *[(f"untappd_checkins:{p.id}", p.id, lambda c, p=p: fetch_venue_checkins(c, p, config, now, ba))
           for p in places if "untappd_checkins" in p.sources
-          and _checkin_source_due(state, f"untappd_checkins:{p.id}", now, tz)],
+          and ((config.city.id == "yerevan" and p.menu_is_authoritative)
+               or _checkin_source_due(state, f"untappd_checkins:{p.id}", now, tz))],
         *[(f"untappd_brewery_list:{b.brewery_id}", None, lambda c, b=b: fetch_brewery_list(c, b, now))
           for b in picked],
     ]
@@ -196,9 +200,8 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
         today = local_date(now, tz)
         daily_pages = config.settings.effective_daily_pages(today)   # owner's temporary boost, if active
         client = UntappdClient(state.untappd, daily_pages, now, fetch_page, sleep=deps.sleep, tz=tz)
-        if not config.city.telegram_enabled:
-            # Menu and compact check-ins share a venue page. Reuse only within this collection.
-            client.venue_cache = {}
+        # Menu and compact check-ins share a venue page. Reuse only within this collection.
+        client.venue_cache = {}
         # once blocked, the sources themselves return error "blocked" without spending pages
         results = []
         for key, place_id, job in jobs:
@@ -208,7 +211,9 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
         # Phase 2a: reserve TOPUP_MAX_PAGES of today's budget for the evening top-up -- menus and
         # check-ins (above) already got the full budget; only the lower-priority tiers below yield.
         client.daily_pages = max(daily_pages - TOPUP_MAX_PAGES, 0)
-        discover_venue_locations(state, config, client, now)   # v1.1 city check, same client/budget
+        discovered = discover_venue_locations(state, config, client, now)
+        if stats_only is not None:
+            stats_only.extend(discovered)
         search_limit = config.settings.effective_search_per_run(today, SHOP_SEARCH_CANDIDATES_PER_RUN)
         fetch_beer_page_tiers(state, config, client, now, search_limit)
     finally:
@@ -271,20 +276,47 @@ def _overflowed_checkin_jobs(state: State, config: Config, corrections: Correcti
     return jobs[:TOPUP_MAX_PAGES]
 
 
+def _active_venue_pages(state: State, config: Config, now: datetime) -> list[tuple[int, str, str]]:
+    """One page per active venue, prioritising short menu feeds, then the busiest of the past week."""
+    pages = []
+    for p in config.places.values():
+        source = p.sources.get("untappd_checkins")
+        if not source or p.kind not in ("bar", "brewpub") or _overflowed(state, f"untappd_checkins:{p.id}"):
+            continue
+        for venue in source.get("venues", [source]):
+            vid = venue["venue_id"]
+            rec = state.venues.get(str(vid))
+            if not rec:
+                continue
+            count = sum(0 <= age_days(parse_iso(c["at"]), now) < 7 for c in rec.checkins)
+            if count:
+                url = f"https://untappd.com/v/{venue['slug']}/{vid}"
+                pages.append((not p.menu_is_authoritative, -count, vid, p.name, url))
+    return [(vid, name, url) for _, _, vid, name, url in sorted(pages)]
+
+
 def collect_untappd_topup(state: State, config: Config, corrections: Corrections, now: datetime, deps: Deps,
-                          alerter: Alerter) -> tuple[list[SourceResult], UntappdClient | None]:
+                          alerter: Alerter, *, stats_only: list[Checkin] | None = None
+                          ) -> tuple[list[SourceResult], UntappdClient | None]:
     """Phase 2a: evening top-up, within the same daily Untappd budget (the hard cap, never exceeded).
-    First re-reads the check-in sources that overflowed at today's (morning's) regular read; then spends
+    First re-reads overflowing sources, then active Yerevan venues for statistics only, then spends
     whatever budget is left on the beer-page tiers (same selection and per-tier caps as the morning, so
     a boosted day can read another batch) to clear the backlog of beers without Untappd details. The
     rest of the daily pass (menus, check-ins, brewery lists, city checks, shop search) stays morning-only."""
     tz = config.city.tz
     if not _topup_due(state.untappd, now, tz):
         return [], None
+    yerevan = config.city.id == "yerevan"
+    if yerevan and to_local(now, tz).time() < YEREVAN_TOPUP_START:
+        return [], None  # a duplicate morning dispatch must not consume the evening slot
     today = local_date(now, tz)
     state.untappd.topup_date = today
     jobs = _overflowed_checkin_jobs(state, config, corrections, now)
-    if not jobs and not _beer_pages_pending(state, config, now):
+    # If the first collection was itself delayed until the evening, the feeds are already fresh.
+    active = []
+    if yerevan and to_local(parse_iso(state.untappd.last_attempt), tz).time() < YEREVAN_TOPUP_START:
+        active = _active_venue_pages(state, config, now)
+    if not jobs and not active and not _beer_pages_pending(state, config, now):
         return [], None
     daily_pages = config.settings.effective_daily_pages(today)
     if state.untappd.pages_today >= daily_pages:   # the morning run already spent today's whole budget
@@ -299,10 +331,23 @@ def collect_untappd_topup(state: State, config: Config, corrections: Corrections
     try:
         client = UntappdClient(state.untappd, daily_pages, now, fetch_page, sleep=deps.sleep, tz=tz)
         results = []
+        checkin_limit = min(daily_pages, state.untappd.pages_today + TOPUP_MAX_PAGES)
         for key, place_id, job in jobs:
             result = _guard(key, place_id, lambda: job(client))
             _maybe_dump_debug(result, client)
             results.append(result)
+        # The extra reads only fill gaps in statistics. They must not generate catalog or digest events.
+        client.daily_pages = checkin_limit
+        for vid, name, url in active:
+            if client.blocked or state.untappd.pages_today >= checkin_limit:
+                break
+            try:
+                rows = supplemental_checkins(client.get(url), vid, name, url)
+            except Exception:
+                continue  # unavailable or malformed optional feed must not break the regular collection
+            if stats_only is not None:
+                stats_only.extend(rows)
+        client.daily_pages = daily_pages
         fetch_beer_page_tiers(state, config, client, now, search_limit=0)
     finally:
         close()
@@ -362,7 +407,7 @@ def collect_shops(state: State, config: Config, corrections: Corrections, now: d
 # --- v1.1: city check for discovered venues (§4) ------------------------------
 
 def _location_candidates(state: State, config: Config, now: datetime) -> list:
-    """Untracked venues with >= LOCATION_MIN_CHECKINS check-ins in the last 30 days and no known
+    """Untracked venues with >= LOCATION_MIN_CHECKINS check-ins in the venue window and no known
     location yet -- never checked, or checked long enough ago to deserve a retry (a location once
     known, Armenian or not, is never rechecked). Most check-ins first, capped per run.
 
@@ -379,12 +424,12 @@ def _location_candidates(state: State, config: Config, now: datetime) -> list:
             continue
         recent = len([c for c in rec.checkins if age_days(parse_iso(c["at"]), now) <= VENUE_KEEP_DAYS])
         if recent >= LOCATION_MIN_CHECKINS:
-            due.append((recent, rec))
+            due.append((recent, int(vid_str), rec))
     due.sort(key=lambda t: -t[0])
-    return [rec for _, rec in due[:LOCATION_CANDIDATES_PER_RUN]]
+    return [(vid, rec) for _, vid, rec in due[:LOCATION_CANDIDATES_PER_RUN]]
 
 
-def discover_venue_locations(state: State, config: Config, client: UntappdClient, now: datetime) -> None:
+def discover_venue_locations(state: State, config: Config, client: UntappdClient, now: datetime) -> list[Checkin]:
     """Fetch up to LOCATION_CANDIDATES_PER_RUN untracked venue pages to learn their city/country, so a
     foreign venue -- seen worldwide on an Armenian brewery's check-in page -- can be excluded from the
     weekly report and the site's "Все места" tab. Any fetch failure (network, Cloudflare, out of
@@ -394,21 +439,25 @@ def discover_venue_locations(state: State, config: Config, client: UntappdClient
 
     I-1: an unexpected page (odd markup, a parser bug) must fail this one venue only, never the run --
     it is marked checked (so LOCATION_RECHECK_DAYS applies) and the loop moves on to the next candidate."""
-    for rec in _location_candidates(state, config, now):
+    discovered = []
+    for vid, rec in _location_candidates(state, config, now):
         try:
             html = client.get(rec.url)
         except FetchError:
             break
         try:
-            loc = parse_venue_location(html, config.city)
+            loc = parse_venue_location(html, config.city, expected_id=vid if config.city.id == "yerevan" else None)
             rec.city = loc["locality"] if loc else None
             rec.country = config.city.country if is_target_country(loc, config.city) else (loc["country"] if loc else None)
             meta = parse_venue_meta(html)
             if meta is not None:
                 rec.logo, rec.verified = meta["logo"], meta["verified"]
+            if config.city.id == "yerevan" and is_target_city(rec.city, config.city, rec.country):
+                discovered.extend(supplemental_checkins(html, vid, rec.name, rec.url))
         except Exception:
             pass
         rec.location_checked_at = iso(now)
+    return discovered
 
 
 # --- v1.3 owner priority: bars before shops before countries ----------------
@@ -1268,15 +1317,17 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
     apply_same_as(state, corrections, now)   # v1.2 beer identity: manual override, wins over local/search
     match_shop_beers_locally(state, now)     # v1.2 beer identity: zero-page match, before search
     tz = config.city.tz
+    stats_only: list[Checkin] = []
     # Allow the initial site-only baseline before the first daytime schedule.
     first_site_run = not config.city.telegram_enabled and state.untappd.last_attempt is None
     if not first_site_run and not UNTAPPD_HOURS[0] <= to_local(now, tz).time() < UNTAPPD_HOURS[1]:
         # a GitHub cron that fires hours late lands at night: it must not spend the day's Untappd budget
         untappd_results, client = [], None
     elif untappd_due(state.untappd, now, tz):
-        untappd_results, client = collect_untappd(state, config, corrections, now, deps, alerter)
+        untappd_results, client = collect_untappd(state, config, corrections, now, deps, alerter, stats_only=stats_only)
     else:   # Phase 2a: already collected today -- consider a small evening top-up instead
-        untappd_results, client = collect_untappd_topup(state, config, corrections, now, deps, alerter)
+        untappd_results, client = collect_untappd_topup(state, config, corrections, now, deps, alerter,
+                                                      stats_only=stats_only)
     results = [*untappd_results, *collect_shops(state, config, corrections, now, deps.http),
                manual_result(corrections, config, now)]
     # Phase 1: the check-in log (data/checkins.json) -- local-city venues only (our places, plus any
@@ -1288,9 +1339,12 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         and (config.city.id == "yerevan" or is_target_city(rec.city, config.city, rec.country))}
     checkin_log = None
     try:
-        checkin_log = record_checkins(load_checkin_log(repo / CHECKINS_FILE),
-                                      [c for r in results for c in r.checkins],
-                                      local_venue_ids, corrections.hide_users, now, tz=tz)
+        previous = load_checkin_log(repo / CHECKINS_FILE)
+        known = {e.id for e in previous}
+        # Prefer existing records and the normal feed over a duplicate from a compact list.
+        rows = [c for c in stats_only if c.checkin_id not in known]
+        rows.extend(c for r in results for c in r.checkins)
+        checkin_log = record_checkins(previous, rows, local_venue_ids, corrections.hide_users, now, tz=tz)
     except Exception as e:
         alerter.alert("checkins:load", f"data/checkins.json не читается: {type(e).__name__}: {e}",
                       dedupe_by_key=True)
