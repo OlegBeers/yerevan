@@ -54,10 +54,12 @@ def parse_rating(tag: Tag) -> float | None:
     return rating or None
 
 
-def _created_at(text: str) -> datetime | None:
+def _created_at(text: str, *, require_time: bool = False) -> datetime | None:
     """Server HTML has 'Thu, 31 Oct 2024 15:50:09 +0000'. In a real browser the page script
     refreshTime(".timezoner", "D MMM YY") rewrites it to '31 Oct 24', a browser-local date:
     that is read as 00:00 UTC of that day."""
+    if require_time and ":" not in text:
+        return None
     try:
         dt = parsedate_to_datetime(text)
     except (TypeError, ValueError):
@@ -146,7 +148,9 @@ def parse_compact_checkins(html: str, venue_id: int, venue_name: str, venue_url:
         href = time_link["href"]
         checkin_id = href.rstrip("/").rsplit("/", 1)[-1]
         author = CHECKIN_AUTHOR_RE.fullmatch(href)
-        created_at = _created_at(time_link.get("data-gregtime", "")) or _created_at(_text(time_link))
+        # A short browser date must not overwrite a previously recorded timestamp with midnight.
+        created_at = (_created_at(time_link.get("data-gregtime", ""), require_time=True)
+                      or _created_at(_text(time_link), require_time=True))
         if beer_link is None or created_at is None or not checkin_id.isdecimal():
             continue
         brewery = _text(li.select_one("h5:not(:has(a))"))

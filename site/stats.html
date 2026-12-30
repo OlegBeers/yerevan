@@ -345,6 +345,7 @@
 <script>
 "use strict";
 const TZ = "Asia/Yerevan";
+const YEREVAN_TRACKING_START = "30.09.2026";
 const LANG_KEY = "yerevan.lang";   // same key as index.html: the choice follows across both pages
 const I18N = {
   ru: {
@@ -395,7 +396,7 @@ const I18N = {
     "people.venues": "{n} мест",
     "people.note": "Чтобы убрать свой ник из рейтинга и скрыть карточку, напишите @oleg_sorokin. Закрытие профиля в Untappd не удаляет прежние отметки.",
     "footnote": "В журнале есть отметки с {date}.",
-    "coverage": "Учитываем только видимые чекины с именем пользователя и местом. Короткие списки без имён в статистику не попадают.",
+    "coverage": "Учитываем только открытые чекины с именем пользователя и местом. Некоторые бары показывают всего пять последних отметок, поэтому часть чекинов мы не видим.",
     "error.load": "Не удалось загрузить статистику. Обновите страницу через минуту.",
     "cities.label": "Города",
     "city.yerevan": "Ереван",
@@ -407,11 +408,12 @@ const I18N = {
     "year.my.title": "Мой {year} по нику Untappd",
     "year.my.label": "Ник в Untappd",
     "year.my.placeholder": "Ваш ник или ссылка Untappd",
-    "year.yerevan2026": "Регулярно собираем открытые чекины с 30.09.2026. Самая ранняя отметка в архиве за этот год датирована {date}. Рейтинг учитывает только собранные чекины.",
+    "year.yerevan2026": "Регулярно собираем открытые чекины с {start}. Самая ранняя отметка за этот год в нашей выборке датирована {date}.",
     "year.my.hint": "Введите ник Untappd. Для карточки нужно хотя бы 3 чекина в нашей выборке за {year} год.",
     "year.my.none": "По этому нику в нашей выборке за {year} год меньше 3 чекинов.",
     "year.my.rank": "#{rank} в выборке",
-    "year.my.since": "Чекины с {date}",
+    "year.my.first": "Первый учтённый чекин",
+    "year.my.tracking": "Регулярный сбор с",
     "year.my.partial": "Данные неполные",
     "year.my.rating": "оценка",
     "year.my.style": "Любимый стиль:",
@@ -492,7 +494,7 @@ const I18N = {
     "people.venues": "{n} venues",
     "people.note": "Message @oleg_sorokin to remove your username and card. Making your Untappd profile private does not remove earlier check-ins.",
     "footnote": "The earliest check-in in the current log is from {date}.",
-    "coverage": "Only visible check-ins with a username and a venue count. Short lists without usernames are excluded.",
+    "coverage": "We only count public check-ins with a username and a venue. Some bars show just the five most recent check-ins, so we miss some.",
     "error.load": "Could not load the stats. Please refresh the page in a minute.",
     "cities.label": "Cities",
     "city.yerevan": "Yerevan",
@@ -504,11 +506,12 @@ const I18N = {
     "year.my.title": "My {year} by Untappd username",
     "year.my.label": "Untappd username",
     "year.my.placeholder": "Your Untappd username or URL",
-    "year.yerevan2026": "Regular collection of public check-ins began on 30.09.2026. Our earliest check-in for this year is dated {date}. Rankings cover only the check-ins we collected.",
+    "year.yerevan2026": "We began tracking public check-ins regularly on {start}. The earliest check-in in this year's sample is dated {date}.",
     "year.my.hint": "Enter your Untappd username. Your card needs at least 3 check-ins in our {year} sample.",
     "year.my.none": "We have fewer than 3 check-ins for this username in our {year} sample.",
     "year.my.rank": "#{rank} in this sample",
-    "year.my.since": "Check-ins from {date}",
+    "year.my.first": "First recorded check-in",
+    "year.my.tracking": "Regular tracking since",
     "year.my.partial": "Partial data",
     "year.my.rating": "rating",
     "year.my.style": "Top style:",
@@ -589,7 +592,7 @@ const I18N = {
     "people.venues": "{n} locales",
     "people.note": "Para retirar tu usuario y tu tarjeta, escribe a @oleg_sorokin. Hacer privado tu perfil de Untappd no elimina los registros anteriores.",
     "footnote": "El primer check-in del registro actual es del {date}.",
-    "coverage": "Solo contamos los check-ins visibles con usuario y local. Las listas breves sin nombres de usuario quedan fuera.",
+    "coverage": "Solo contamos los check-ins públicos con usuario y local. Algunos bares solo muestran los cinco últimos, así que se nos escapan algunos.",
     "error.load": "No se pudieron cargar las estadísticas. Actualiza la página en un minuto.",
     "cities.label": "Ciudades",
     "city.yerevan": "Ereván",
@@ -601,11 +604,12 @@ const I18N = {
     "year.my.title": "Mi {year} por usuario de Untappd",
     "year.my.label": "Usuario de Untappd",
     "year.my.placeholder": "Tu usuario o enlace de Untappd",
-    "year.yerevan2026": "Empezamos a recopilar check-ins públicos regularmente el 30.09.2026. El más antiguo del año en nuestro registro es del {date}. La clasificación solo incluye los check-ins recogidos.",
+    "year.yerevan2026": "Empezamos a recopilar check-ins públicos regularmente el {start}. El más antiguo de la muestra de este año es del {date}.",
     "year.my.hint": "Escribe tu usuario de Untappd. Tu tarjeta requiere al menos 3 check-ins en nuestra muestra de {year}.",
     "year.my.none": "Hay menos de 3 check-ins de este usuario en nuestra muestra de {year}.",
     "year.my.rank": "#{rank} en la muestra",
-    "year.my.since": "Check-ins desde el {date}",
+    "year.my.first": "Primer check-in registrado",
+    "year.my.tracking": "Registro regular desde el",
     "year.my.partial": "Datos parciales",
     "year.my.rating": "nota",
     "year.my.style": "Estilo favorito:",
@@ -890,6 +894,9 @@ function shareUserCard(username) {
     fallback();
   }
 }
+function isYerevanLaunchYear(y) {
+  return (ui.data.city?.id || "yerevan") === "yerevan" && y.year === 2026;
+}
 function renderMyYear() {
   const y = ui.data && ui.data.year;
   const box = $("my-year-result");
@@ -922,21 +929,21 @@ function renderMyYear() {
     statTile(person.avg_rating != null ? person.avg_rating.toFixed(2) : t("summary.avg_rating.none"), t("year.my.rating")));
   tiles.lastElementChild.title = t("summary.avg_rating");
   if (person.avg_rating == null) tiles.lastElementChild.classList.add("no-rating");
-  const favorite = (key, value) => el("div", null, el("span", null, t(key)), " ", el("strong", null, value));
-  const tastes = [];
-  if (person.top_style) tastes.push(favorite("year.my.style", person.top_style));
-  if (person.top_brewery) tastes.push(favorite("year.my.brewery", person.top_brewery));
+  const detail = (key, value) => el("div", null, el("span", null, t(key)), " ", el("strong", null, value));
+  const details = [];
+  if (firstDay) details.push(detail("year.my.first", firstDay));
+  if (isYerevanLaunchYear(y)) details.push(detail("year.my.tracking", YEREVAN_TRACKING_START));
+  if (person.top_style) details.push(detail("year.my.style", person.top_style));
+  if (person.top_brewery) details.push(detail("year.my.brewery", person.top_brewery));
   const card = el("div", { class: "my-year-card", "data-city": city },
     el("div", { class: "my-year-head" },
       $("year-art").content.cloneNode(true),
       el("span", { class: "year-city" }, t(`city.${city}`), " · ", String(y.year)),
       el("div", { class: "my-year-user" }, userNode),
       el("span", { class: "year-rank" }, $("year-trophy").content.cloneNode(true), t("year.my.rank", { rank: person.rank })),
-      el("div", { class: "year-coverage" },
-        firstDay ? el("div", null, t("year.my.since", { date: firstDay })) : null,
-        t("year.my.partial"))),
+      el("div", { class: "year-coverage" }, t("year.my.partial"))),
     tiles,
-    tastes.length ? el("div", { class: "year-favorites" }, ...tastes) : null,
+    details.length ? el("div", { class: "year-favorites" }, ...details) : null,
     shareBtn);
   box.replaceChildren(card);
 }
@@ -950,9 +957,9 @@ function renderYear() {
   }
   $("tab-year-label").textContent = String(y.year);
   $("year-title").textContent = t("year.title", { year: y.year });
-  const sampleKey = (ui.data.city?.id || "yerevan") === "yerevan" && y.year === 2026
-    ? "year.yerevan2026" : "year.sample";
-  $("year-sample").textContent = y.first_record_at ? t(sampleKey, { date: fullDate(y.first_record_at) }) : "";
+  const sampleKey = isYerevanLaunchYear(y) ? "year.yerevan2026" : "year.sample";
+  $("year-sample").textContent = y.first_record_at
+    ? t(sampleKey, { date: fullDate(y.first_record_at), start: YEREVAN_TRACKING_START }) : "";
   $("my-year-title").textContent = t("year.my.title", { year: y.year });
   const s = y.summary;
   const summaryTiles = [

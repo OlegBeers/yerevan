@@ -266,7 +266,8 @@ def test_year_tab_renders_awards_personal_card_deep_link_and_translations(open_p
     page.fill("#year-user", "https://untappd.com/user/AnnaDrinks")
     assert "@annadrinks" in text(page, "#my-year-result")
     assert "#1 в выборке" in text(page, "#my-year-result")
-    assert "Чекины с 04.10.2026" in text(page, ".my-year-card")
+    assert "Первый учтённый чекин 04.10.2026" in text(page, ".my-year-card")
+    assert "Регулярный сбор с 30.09.2026" in text(page, ".my-year-card")
     assert "Данные неполные" in text(page, ".my-year-card")
     assert text(page, ".year-city") == "Ереван · 2026"
     assert page.is_visible(".my-year-art .ararat") and page.is_hidden(".my-year-art .coast")
@@ -295,7 +296,8 @@ def test_year_tab_renders_awards_personal_card_deep_link_and_translations(open_p
     page.wait_for_selector("#my-year-result .my-year-card")
     assert page.get_attribute("#tab-year", "aria-pressed") == "true"
     assert "#1 in this sample" in text(page, "#my-year-result")
-    assert "Check-ins from 04.10.2026" in text(page, ".my-year-card")
+    assert "First recorded check-in 04.10.2026" in text(page, ".my-year-card")
+    assert "Regular tracking since 30.09.2026" in text(page, ".my-year-card")
     assert "Partial data" in text(page, ".my-year-card")
     assert problems == []
 
@@ -387,6 +389,7 @@ def test_valencia_year_card_has_local_art_and_wraps_at_mobile_width(open_page):
     page.fill("#year-user", "annadrinks")
     assert text(page, ".year-city") == "Valencia · 2026"
     assert "30.09.2026" not in text(page, "#year-sample")
+    assert "30.09.2026" not in text(page, ".my-year-card")
     assert page.is_visible(".my-year-art .coast") and page.is_hidden(".my-year-art .ararat")
     for width, columns in [(320, 2), (375, 4), (768, 4), (1280, 4)]:
         page.set_viewport_size({"width": width, "height": 800})

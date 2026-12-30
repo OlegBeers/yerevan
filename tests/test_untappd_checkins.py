@@ -504,6 +504,12 @@ def test_compact_activity_accepts_server_time_and_keeps_missing_authors_anonymou
     assert rows[0].checkin_id == 1497512942 and rows[0].username is None
 
 
+def test_compact_activity_never_replaces_checkin_time_with_a_short_browser_date():
+    html = fixture_text("untappd/beatles_menu.html").replace("Sat, 19 Jul 2025 12:55:23 +0000", "19 Jul 25")
+    rows = parse_compact_checkins(html, 2162817, "Beatles", "url")
+    assert rows and 1497512942 not in {c.checkin_id for c in rows}
+
+
 def test_fetch_verified_venue_falls_back_to_compact_list_in_one_page():
     client = FakeClient(fixture_text("untappd/gargoyle_verified_main.html"))
     config = Config(places={"gargoyle": GARGOYLE}, breweries=(), settings=Settings())
