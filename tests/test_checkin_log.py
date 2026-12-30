@@ -162,3 +162,22 @@ def test_conflicting_stream_authors_preserve_opt_out_without_publishing_names():
         assert not record_checkins([], parse_checkins(page), ARMENIA, {"hidden"}, NOW, excluded=excluded)
         assert excluded == {checkin_fingerprint(1): "2026-09-24"}
         assert not record_checkins([], parse_checkins(html), ARMENIA, set(), NOW, excluded=excluded)
+
+
+def test_short_hidden_copy_survives_exact_anonymous_duplicate_and_alternate_photo():
+    from taps.checkin_log import checkin_fingerprint
+    from taps.sources.untappd_checkins import parse_checkins
+    page = '<div class="venue-page" data-venue-id="12281551"></div>'
+    photo = '<div class="venue-photos"><div class="photo-boxes"><a href="/user/Other/checkin/1"></a></div></div>'
+    exact = """<div class="item" data-checkin-id="1"><p class="text"><a href="/b/ipa/100">IPA</a>
+        <a href="/v/pub/12281551">Pub</a></p><a href="/checkin/1" class="time">Thu, 24 Sep 2026 12:00:00 +0000</a></div>"""
+    short = exact.replace('<p class="text">', '<p class="text"><a href="/user/Hidden">H</a>').replace(
+        "Thu, 24 Sep 2026 12:00:00 +0000", "24 Sep 26")
+    for items in (short+exact, exact+short):
+        for photos in ("", photo):
+            excluded = {}
+            [row] = parse_checkins(page + items + photos)
+            assert row.exact_time
+            assert not record_checkins([], [row], ARMENIA, {"hidden"}, NOW, excluded=excluded)
+            assert checkin_fingerprint(1) in excluded
+            assert not record_checkins([], [checkin(1, 12281551)], ARMENIA, set(), NOW, excluded=excluded)

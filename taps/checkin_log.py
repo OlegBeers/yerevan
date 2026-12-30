@@ -27,11 +27,16 @@ def resolve_fallback_authors(rows: list[Checkin], known: set[int], excluded: dic
     """Fallback links never take priority over opt-outs, the log or an explicit author."""
     blocked = known | {c.checkin_id for c in rows
                        if c.author_conflict or (c.username and c.exact_time and not c.fallback_author)}
+    partial = {}
+    for c in rows:
+        if not c.exact_time and c.username:
+            partial.setdefault(c.checkin_id, set()).add(normalize_username(c.username))
     seen = {}
     for c in rows:
         if c.fallback_author and c.exact_time:
             key = (c.venue_id, c.beer_id, c.created_at, normalize_username(c.username or ""))
             if (seen.setdefault(c.checkin_id, key) != key
+                    or partial.get(c.checkin_id, set()) - {key[-1]}
                     or checkin_fingerprint(c.checkin_id) in excluded):
                 blocked.add(c.checkin_id)
     return [replace(c, username=None, fallback_author=False)

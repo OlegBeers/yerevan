@@ -4471,3 +4471,22 @@ def test_brewery_checkins_are_included_once_the_fixture_is_in_range(world):
     assert world.run(datetime(2025, 11, 16, 12, tzinfo=timezone.utc), no_digest=True) == 0
     log = run_mod.load_checkin_log(world.repo / "data/checkins.json")
     assert len([e for e in log if e.venue_id == 4640403]) == 8
+
+
+def test_partial_opt_out_cannot_be_lost_when_matching_a_beer_page_to_bar_only():
+    from dataclasses import replace
+    from taps.sources.untappd_checkins import Checkin
+    state = empty_state(NOW)
+    state.venues["7"] = VenueRec("Bar", "url", city="Yerevan", country="Armenia",
+                                 checkins=[dict(id=8, at=iso(NOW), bar_only=True, beer_id=42)])
+    state.beers["u:42"] = BeerRec(first_seen_city=iso(NOW), name="IPA")
+    full = Checkin(8, 42, "IPA", "Brewery", 7, "Bar", None, False, NOW,
+                   username="Other", fallback_author=True, from_beer_page=True)
+    short = replace(full, created_at=NOW.replace(hour=0, minute=0), username="Hidden", exact_time=False,
+                    from_beer_page=False, fallback_author=False)
+    for sources in ([short, full], [full, short]):
+        excluded = {}
+        rows = run_mod._verified_observations(state, _config(), sources, NOW)
+        assert not run_mod.record_checkins([], rows, {7}, {"hidden"}, NOW, excluded=excluded)
+        assert run_mod.checkin_fingerprint(8) in excluded
+        assert not run_mod.record_checkins([], [full], {7}, set(), NOW, excluded=excluded)

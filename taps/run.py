@@ -265,10 +265,14 @@ def _verified_observations(state: State, config: Config, rows: list[Checkin], no
             continue  # Global beer activity can only fill an existing local visit.
         if cid in targets:
             target = targets[cid]
-            if not target or target[0] != c.venue_id or c.at_home or not c.exact_time or c.created_at > now:
+            if not target or target[0] != c.venue_id or c.at_home or c.created_at > now:
                 continue
             row = target[1]
             if row.get("beer_id", c.beer_id) != c.beer_id:
+                continue
+            if not c.exact_time:
+                # A short copy can still identify an opted-out user. The log never credits it.
+                accepted.append(c)
                 continue
             stamp = parse_iso(row["at"])
             if row.get("date_only"):

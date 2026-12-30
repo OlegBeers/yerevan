@@ -168,9 +168,14 @@ def parse_checkins(html: str) -> list[Checkin]:
                     n for n in (old.username, checkin.username) if n)
                 by_id[old.checkin_id] = replace(old, username=None, fallback_author=False,
                                                 author_conflict=True, conflict_users=users)
-            elif checkin.exact_time and not old.exact_time:
-                by_id[old.checkin_id] = checkin
-            elif not old.username and checkin.username and checkin.exact_time and old.exact_time:
+            elif checkin.exact_time != old.exact_time:
+                exact, dated = (checkin, old) if checkin.exact_time else (old, checkin)
+                # The short copy is evidence for an opt-out, never a source of precise time.
+                users = exact.conflict_users | dated.conflict_users
+                if dated.username and not exact.username:
+                    users = users | {dated.username}
+                by_id[old.checkin_id] = replace(exact, conflict_users=users)
+            elif not old.username and checkin.username:
                 by_id[old.checkin_id] = replace(old, username=checkin.username, fallback_author=True)
     return _with_photo_authors(soup, list(by_id.values()))
 
@@ -232,7 +237,8 @@ def _with_photo_authors(soup: BeautifulSoup, rows: list[Checkin]) -> list[Checki
     for i, row in enumerate(rows):
         if (row.username is None and not row.author_conflict and row.exact_time and not row.at_home and row.venue_id is not None
                 and venues == {str(row.venue_id)} and (author := authors.get(str(row.checkin_id)))):
-            rows[i] = replace(row, username=author, fallback_author=True)
+            if not any(name.casefold() != author.casefold() for name in row.conflict_users):
+                rows[i] = replace(row, username=author, fallback_author=True)
     return rows
 
 
