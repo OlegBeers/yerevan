@@ -133,7 +133,7 @@
     background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
     padding: var(--s3); margin-bottom: var(--s4); display: grid; gap: var(--s3);
   }
-  .my-year-box h2 { margin: 0; }
+  .my-year-box h2, #year-scope { margin: 0; }
   #year-user {
     width: 100%; font: inherit; color: var(--text); background: var(--surface);
     border: 1px solid var(--border); border-radius: var(--radius); min-height: var(--hit); padding: var(--s2) var(--s3);
@@ -286,9 +286,10 @@
       <div id="year-summary" class="summary-grid"></div>
       <div class="my-year-box" id="my-year-box">
         <h2 id="my-year-title"></h2>
+        <p class="meta" id="year-scope" data-i18n="year.my.scope"></p>
         <div>
           <label for="year-user" class="sr-only" data-i18n="year.my.label">Ник в Untappd</label>
-          <input type="search" id="year-user" placeholder="Ваш ник или ссылка Untappd" data-i18n-placeholder="year.my.placeholder" autocomplete="off">
+          <input type="search" id="year-user" aria-describedby="year-scope" placeholder="Ваш ник или ссылка Untappd" data-i18n-placeholder="year.my.placeholder" autocomplete="off">
         </div>
         <div id="my-year-result"></div>
         <p class="meta" data-i18n="people.note"></p>
@@ -406,6 +407,7 @@ const I18N = {
     "year.sample": "Часть открытых чекинов с {date}. Рейтинг рассчитан по этой выборке.",
     "summary.catalog": "в каталоге",
     "year.my.title": "Мой {year} по нику Untappd",
+    "year.my.scope": "Учитываем только открытые чекины в заведениях города. Домашние чекины (Untappd at Home) и отметки без указания места в рейтинг не входят.",
     "year.my.label": "Ник в Untappd",
     "year.my.placeholder": "Ваш ник или ссылка Untappd",
     "year.yerevan2026": "Регулярно собираем открытые чекины с {start}. Самая ранняя отметка за этот год в нашей выборке датирована {date}.",
@@ -504,6 +506,7 @@ const I18N = {
     "year.sample": "Rankings are based on a sample of public check-ins from {date} onwards.",
     "summary.catalog": "in catalog",
     "year.my.title": "My {year} by Untappd username",
+    "year.my.scope": "Only public check-ins at venues in the city count. The ranking excludes Untappd at Home and check-ins without a venue.",
     "year.my.label": "Untappd username",
     "year.my.placeholder": "Your Untappd username or URL",
     "year.yerevan2026": "We began tracking public check-ins regularly on {start}. The earliest check-in in this year's sample is dated {date}.",
@@ -602,6 +605,7 @@ const I18N = {
     "year.sample": "Clasificación basada en una muestra de check-ins públicos desde el {date}.",
     "summary.catalog": "en catálogo",
     "year.my.title": "Mi {year} por usuario de Untappd",
+    "year.my.scope": "Solo cuentan los check-ins públicos en locales de la ciudad. La clasificación excluye los de Untappd at Home y los que no indican un lugar.",
     "year.my.label": "Usuario de Untappd",
     "year.my.placeholder": "Tu usuario o enlace de Untappd",
     "year.yerevan2026": "Empezamos a recopilar check-ins públicos regularmente el {start}. El más antiguo de la muestra de este año es del {date}.",

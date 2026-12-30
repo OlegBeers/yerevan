@@ -261,6 +261,9 @@ def test_year_tab_renders_awards_personal_card_deep_link_and_translations(open_p
     assert "30.09.2026" in text(page, "#year-sample")
     assert "410" in text(page, "#year-summary")
     assert "суббота" in text(page, "#year-weekdays")
+    note = "#my-year-box #year-scope"
+    assert page.is_visible(note)
+    assert "Untappd at Home" in text(page, note) and "без указания места" in text(page, note)
 
     # Personal lookup accepts Untappd profile URL or @handle
     page.fill("#year-user", "https://untappd.com/user/AnnaDrinks")
@@ -269,6 +272,7 @@ def test_year_tab_renders_awards_personal_card_deep_link_and_translations(open_p
     assert "Первый учтённый чекин 04.10.2026" in text(page, ".my-year-card")
     assert "Регулярный сбор с 30.09.2026" in text(page, ".my-year-card")
     assert "Данные неполные" in text(page, ".my-year-card")
+    assert page.is_visible(note) and "Untappd at Home" in text(page, note)
     assert text(page, ".year-city") == "Ереван · 2026"
     assert page.is_visible(".my-year-art .ararat") and page.is_hidden(".my-year-art .coast")
     assert "Любимый стиль: IPA" in text(page, "#my-year-result")
@@ -299,6 +303,7 @@ def test_year_tab_renders_awards_personal_card_deep_link_and_translations(open_p
     assert "First recorded check-in 04.10.2026" in text(page, ".my-year-card")
     assert "Regular tracking since 30.09.2026" in text(page, ".my-year-card")
     assert "Partial data" in text(page, ".my-year-card")
+    assert "Untappd at Home" in text(page, note) and "without a venue" in text(page, note)
     assert problems == []
 
 
