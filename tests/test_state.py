@@ -521,6 +521,15 @@ def test_prune_returns_total_count_over_places():
 
 # --- record_venues (v1.1 discovery) ---------------------------------------------------
 
+def test_activity_uses_exact_evening_time_when_a_brewery_reports_only_the_date():
+    state = empty_state(NOW)
+    exact = VenueCheckin(7, "Pub", "url", 10, NOW)
+    short = VenueCheckin(7, "Pub", "url", 10, NOW.replace(hour=0))
+    source = SourceResult("untappd_brewery:1", "untappd_brewery", True, venue_checkins=[short])
+    record_venues(state, [source], NOW, extra_activity=[exact])
+    assert state.venues["7"].checkins == [{"id": 10, "at": iso(NOW)}]
+
+
 def test_record_venues_stores_meta_and_checkins():
     s = empty_state(NOW)
     result = SourceResult(

@@ -1326,10 +1326,13 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         untappd_results, client = [], None
     elif untappd_due(state.untappd, now, tz):
         untappd_results, client = collect_untappd(state, config, corrections, now, deps, alerter, stats_only=stats_only)
+    elif dry_run and config.city.id == "yerevan":
+        # A preview cannot save the evening slot or account for pages on the next runner.
+        untappd_results, client = [], None
     else:   # Phase 2a: already collected today -- consider a small evening top-up instead
         # Another runner may start from the last successful push if saving tonight's results fails.
         # Claim the evening pass first, without persisting this run's other in-memory changes.
-        if (not dry_run and config.city.id == "yerevan" and _topup_due(state.untappd, now, tz)
+        if (config.city.id == "yerevan" and _topup_due(state.untappd, now, tz)
                 and to_local(now, tz).time() >= YEREVAN_TOPUP_START
                 and state.untappd.pages_today < config.settings.effective_daily_pages(local_date(now, tz))):
             reserved = load_state(repo / STATE_FILE, now)

@@ -2240,6 +2240,16 @@ breweries: []
     assert not world.untappd.urls
 
 
+def test_yerevan_dry_run_does_not_spend_the_evening_reserve(world):
+    state = empty_state(NOW)
+    state.untappd = UntappdRec(last_attempt=iso(NOW - timedelta(hours=8)), pages_today=34, pages_date="2026-09-24")
+    state.source("untappd_checkins:craft-story").checkin_overflow = True
+    save_state(world.repo / "state.json", state)
+    assert world.run(NOW, dry_run=True) == 0
+    assert not world.untappd.started and not world.pushes
+    assert world.state().untappd.topup_date is None
+
+
 @pytest.mark.parametrize("reserve_ok", [False, True])
 def test_yerevan_reserves_evening_slot_before_spending_pages_even_if_final_save_fails(world, reserve_ok):
     state = empty_state(NOW)

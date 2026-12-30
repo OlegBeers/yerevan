@@ -342,6 +342,9 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
                 rec.checkins.append({"id": vc.checkin_id, "at": iso(vc.at)})
                 ids.add(vc.checkin_id)
 
+    # Accepted supplemental entries have an exact timestamp. Take it before deduping a brewery's
+    # date-only copy of the same check-in, so the active window agrees with the statistics log.
+    add_checkins(extra_activity)
     for result in results:
         if result.venue_meta:
             m = result.venue_meta
@@ -349,7 +352,6 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
             rec.name, rec.url, rec.logo, rec.verified, rec.has_meta = (
                 m["name"], m["url"], m["logo"], m["verified"], True)
         add_checkins(result.venue_checkins)
-    add_checkins(extra_activity)
     for rec in state.venues.values():
         rec.checkins = [c for c in rec.checkins if age_days(parse_iso(c["at"]), now) <= VENUE_KEEP_DAYS]
     for vid in [v for v, rec in state.venues.items() if not rec.checkins and int(v) not in known_venue_ids]:
