@@ -309,3 +309,46 @@ def test_year_excludes_other_cities_disabled_and_unknown_venues_and_merges_bottl
     assert year["summary"]["checkins"] == year["summary"]["venues"] == 2
     assert not year["people"]
     assert "Чекинов: 2 · людей: 1 · мест: 2" in build_yearly(state, config, log, 2026)
+
+
+def test_bar_only_counts_are_unique_within_period_and_do_not_change_personal_or_beer_rankings():
+    state = empty_state(NOW)
+    log = [entry(n, days_ago=50 if n == 3 else 1, rating=4) for n in (1, 2, 3)]
+    original = build_stats_data(state, CONFIG, log, NOW)
+
+    def mark(cid, days):
+        return {"id": cid, "at": (NOW - timedelta(days=days)).isoformat(), "bar_only": True}
+
+    state.venues["1"] = VenueRec("Bar", "url", checkins=[mark(3, 1), mark(4, 1), mark(4, 1), mark(5, 31),
+                                                           mark(6, 91), mark(10, -1)])
+    state.venues["2"] = VenueRec("Other", "url", city="Gyumri", country="Armenia", checkins=[mark(7, 1)])
+    state.venues["4"] = VenueRec("Pub", "url", city="Yerevan", country="Armenia", checkins=[mark(8, 1)])
+    data = build_stats_data(state, CONFIG, log, NOW)
+    for period, count in [("30d", 4), ("90d", 6), ("all", 7)]:
+        p = data["periods"][period]
+        assert p["summary"]["checkins"] == count and p["summary"]["venues"] == 2
+        assert p["venues"][0]["checkins"] == count-1
+        assert p["venues"][0]["unique_visitors"] == 1 and p["venues"][0]["avg_rating"] == 4
+        assert p["venues"][1]["unique_visitors"] == 0 and p["venues"][1]["top_beer"] is None
+        for k in ["people", "top_beers", "top_breweries", "top_styles", "new_beers", "new_breweries"]:
+            assert p[k] == original["periods"][period][k]
+    y = data["year"]
+    assert y["summary"]["checkins"] == 7 and y["summary"]["venues"] == 2
+    assert sum(y["weekdays"]["counts"]) == 7 and y["people"] == original["year"]["people"]
+    assert y["top_venues"][0]["checkins"] == 6 and y["top_venues"][0]["named_checkins"] == 3
+    assert y["top_venues"][1]["named_checkins"] == 0
+
+
+def test_bar_only_counts_require_verified_city_and_respect_local_year_and_disabled_places():
+    from dataclasses import replace
+    state = empty_state(NOW)
+    config = replace(CONFIG, known_venue_ids=frozenset({1, 2}))
+    for vid in (1, 2, 3, 4):
+        state.venues[str(vid)] = VenueRec("Pub", "url", city="Yerevan" if vid != 3 else None, country="Armenia",
+            checkins=[{"id": vid, "at": "2025-12-31T21:10:00+00:00", "bar_only": True}])
+    data = build_stats_data(state, config, [], NOW)
+    assert data["year"]["summary"]["checkins"] == 2 and not data["year"]["people"]
+    assert {v["venue_id"] for v in data["year"]["top_venues"]} == {1, 4}
+    assert data["periods"]["30d"]["summary"]["checkins"] == 0
+    assert data["periods"]["all"]["summary"]["people"] == 0
+    assert build_stats_data(state, replace(config, city=replace(config.city, id="valencia")), [], NOW)["year"] is None

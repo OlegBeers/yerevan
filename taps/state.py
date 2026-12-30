@@ -321,10 +321,13 @@ def prune(state: State, now: datetime) -> int:
 
 def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
                   known_venue_ids: frozenset[int] = frozenset(), *,
-                  extra_activity: Sequence[VenueCheckin] = ()) -> None:
+                  extra_activity: Sequence[VenueCheckin] = (), bar_only: frozenset[int] = frozenset(),
+                  attributed: frozenset[int] = frozenset(), bar_since: datetime | None = None,
+                  bar_venues: frozenset[int] = frozenset()) -> None:
     """v1.1: state.venues from every fetch's venue_meta (own venue: logo/verified) and venue_checkins
     (every venue seen in check-ins, tracked or not); check-ins deduped by id, pruned to VENUE_KEEP_DAYS (60) days.
 
+    Only confirmed bar-only IDs use the longer statistics window. An attributed ID loses this flag.
     known_venue_ids: configured venue ids plus those still represented in the retained check-in log.
     A venue record left with no check-in in the last VENUE_KEEP_DAYS days is dropped unless its id is known, so that
     worldwide venues surfacing on brewery pages don't accumulate in state.json forever, while a disabled
@@ -339,7 +342,10 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
                 rec.name, rec.url = vc.venue_name, vc.venue_url
             ids = seen_ids.setdefault(key, {c["id"] for c in rec.checkins})
             if vc.checkin_id not in ids:
-                rec.checkins.append({"id": vc.checkin_id, "at": iso(vc.at)})
+                item = {"id": vc.checkin_id, "at": iso(vc.at)}
+                if vc.checkin_id in bar_only:
+                    item["bar_only"] = True
+                rec.checkins.append(item)
                 ids.add(vc.checkin_id)
 
     # Accepted supplemental entries have an exact timestamp. Take it before deduping a brewery's
@@ -352,7 +358,15 @@ def record_venues(state: State, results: Sequence[SourceResult], now: datetime,
             rec.name, rec.url, rec.logo, rec.verified, rec.has_meta = (
                 m["name"], m["url"], m["logo"], m["verified"], True)
         add_checkins(result.venue_checkins)
-    for rec in state.venues.values():
-        rec.checkins = [c for c in rec.checkins if age_days(parse_iso(c["at"]), now) <= VENUE_KEEP_DAYS]
+    for vid, rec in state.venues.items():
+        kept = []
+        for c in rec.checkins:
+            if c["id"] in attributed:
+                c.pop("bar_only", None)
+            at = parse_iso(c["at"])
+            if (age_days(at, now) <= VENUE_KEEP_DAYS or
+                    (c.get("bar_only") and bar_since is not None and at >= bar_since and int(vid) in bar_venues)):
+                kept.append(c)
+        rec.checkins = kept
     for vid in [v for v, rec in state.venues.items() if not rec.checkins and int(v) not in known_venue_ids]:
         del state.venues[vid]

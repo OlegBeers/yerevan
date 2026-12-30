@@ -402,3 +402,19 @@ def test_valencia_year_card_has_local_art_and_wraps_at_mobile_width(open_page):
         assert page.locator(".my-year-card .summary-grid").evaluate(
             "el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == columns
     assert problems == []
+
+
+def test_bars_show_total_named_subset_and_no_invented_visitors(open_page):
+    data = make_stats()
+    bars = data["periods"]["30d"]["venues"]
+    bars[0].update(checkins=90, named_checkins=5, unique_visitors=3)
+    bars.append(dict(name="Pub", checkins=7, unique_visitors=0, named_checkins=0, avg_rating=None, top_beer=None))
+    page, problems = open_page(data, locale="ru-RU", width=320)
+    cards = page.locator("#bars-list .card")
+    assert "90 чекинов · с ником 5" in cards.first.inner_text()
+    assert "Разных ников 3" in cards.first.inner_text()
+    assert "с ником 0" in cards.last.inner_text() and "человек" not in cards.last.inner_text()
+    page.click(".lang [data-lang=en]")
+    assert "90 check-ins · 5 with a username" in cards.first.inner_text()
+    assert "0 people" not in cards.last.inner_text()
+    assert not problems

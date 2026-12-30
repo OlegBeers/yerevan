@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 import yaml
 
 from taps.breaker import STALE_DAYS
-from taps.checkin_log import load_checkin_log, record_checkins, save_checkin_log
+from taps.checkin_log import LOG_KEEP_DAYS, load_checkin_log, normalize_username, record_checkins, save_checkin_log
 from taps.config import Config, ConfigError, load_config
 from taps.corrections import Corrections, load_corrections
 from taps.digest import Digest, SentMark, build_digest, drop_stale_events, is_due, mark_sent, rollback
@@ -34,7 +34,7 @@ from taps.monthly import (
 )
 from taps.rules import CHECKIN_KEEP_DAYS, MergeOutcome, merge_results
 from taps.site_data import UNTAPPD_BEER_RE, build_site_data, write_site_data
-from taps.stats_data import build_stats_data, write_stats_data
+from taps.stats_data import _city_ids, build_stats_data, write_stats_data
 from taps.sources.beercity import fetch_beercity
 from taps.sources.carrefour import fetch_carrefour
 from taps.sources.cervezasonline import fetch_cervezasonline
@@ -1365,14 +1365,29 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
         alerter.resolve("checkins:load")
     # Keep the city of a confirmed venue while its check-ins can still contribute to the year.
     logged_venues = {entry.venue_id for entry in checkin_log or []}
+    bar_only, attributed, bar_venues = frozenset(), frozenset(), frozenset()
+    bar_since = None
+    if config.city.id == "yerevan":
+        local = to_local(now, tz)
+        year = local.year - 1 if local.month == 1 else local.year
+        bar_since = min(now - timedelta(days=LOG_KEEP_DAYS), datetime(year, 1, 1, tzinfo=tz))
+        bar_venues = frozenset(_city_ids(state, config))
+        if checkin_log is not None:
+            hidden = {normalize_username(u) for u in corrections.hide_users}
+            attributed = frozenset(known | {e.id for e in checkin_log} |
+                                   {c.checkin_id for c in rows if c.username and normalize_username(c.username) in hidden})
+            # Remember the number, not the author, while a new venue is waiting for its city check.
+            bar_only = frozenset(c.checkin_id for c in rows if c.venue_id is not None and not c.at_home
+                                 and c.checkin_id not in attributed and c.exact_time and c.created_at <= now)
     activity = []
     if stats_only and checkin_log is not None:
         # Keep only accepted IDs/times for the next activity ranking. Never merge as a beer source.
         accepted = {(e.id, e.venue_id, e.username, e.time) for e in checkin_log}
         activity = checkins_to_venue_checkins([
-            c for c in stats_only if c.venue_id in config.known_venue_ids
-            and (c.checkin_id, c.venue_id, c.username, iso(c.created_at)) in accepted])
-    record_venues(state, results, now, config.known_venue_ids | logged_venues, extra_activity=activity)
+            c for c in stats_only if c.checkin_id in bar_only or (c.venue_id in config.known_venue_ids
+            and (c.checkin_id, c.venue_id, c.username, iso(c.created_at)) in accepted)])
+    record_venues(state, results, now, config.known_venue_ids | logged_venues, extra_activity=activity,
+                  bar_only=bar_only, attributed=attributed, bar_since=bar_since, bar_venues=bar_venues)
     outcome = merge_results(state, results, config, corrections, now)
     apply_shop_matches(state)   # v1.1 §3: overlay this run's (or an earlier) Untappd match onto shop rows
     apply_known_beer_info(state)   # hand-entered beers borrow label/rating from the same beer elsewhere

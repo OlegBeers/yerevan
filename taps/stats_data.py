@@ -71,21 +71,57 @@ def _summary(entries: list[CheckinLogEntry]) -> dict:
     }
 
 
-def _venues_ranking(entries: list[CheckinLogEntry], config: Config, state: State, beer_lookup: dict) -> list[dict]:
-    by_venue: dict[int, list[CheckinLogEntry]] = defaultdict(list)
-    for e in entries:
-        by_venue[e.venue_id].append(e)
+def _bar_only(state: State, config: Config, log: list[CheckinLogEntry], now: datetime) -> list[tuple[int, str]]:
+    """Verified anonymous observations, never a source of personal, beer or rating data."""
+    if config.city.id != "yerevan":
+        return []
+    local = _city_ids(state, config)
+    seen = {e.id for e in log}
     out = []
-    for venue_id, es in by_venue.items():
-        top_beer_id, _ = Counter(e.beer_id for e in es).most_common(1)[0]
+    for key, venue in state.venues.items():
+        if int(key) not in local:
+            continue
+        for c in venue.checkins:
+            if c.get("bar_only") and c["id"] not in seen and parse_iso(c["at"]) <= now:
+                seen.add(c["id"])
+                out.append((int(key), c["at"]))
+    return out
+
+
+def _venue_totals(entries: list[CheckinLogEntry], extra: list[tuple[int, str]], config: Config, state: State,
+                  beer_lookup: dict, *, annual: bool = False) -> tuple[int, list[dict]]:
+    # Yearly results merge branches. The period tabs count individual venues.
+    def place(vid):
+        return _year_place_key_name(vid, config, state) if annual else (vid, _venue_name(vid, config, state))
+
+    groups = {}
+    by_key = defaultdict(list)
+    counts = Counter()
+    for e in entries:
+        key, name = place(e.venue_id)
+        groups.setdefault(key, (e.venue_id, name))
+        by_key[key].append(e)
+        counts[key] += 1
+    for vid, _ in extra:
+        key, name = place(vid)
+        groups.setdefault(key, (vid, name))
+        counts[key] += 1
+    out = []
+    for key, (vid, name) in groups.items():
+        es = by_key[key]
+        top = None
+        if es:
+            beer_id, _ = Counter(e.beer_id for e in es).most_common(1)[0]
+            top = {"beer_id": beer_id, "name": beer_lookup.get(beer_id, {}).get("name")}
         out.append({
-            "venue_id": venue_id, "name": _venue_name(venue_id, config, state), "checkins": len(es),
+            "venue_id": vid, "name": name, "checkins": counts[key],
+            **({"named_checkins": len(es)} if len(es) != counts[key] else {}),
             "unique_visitors": len({e.username for e in es}),
             "avg_rating": _avg([e.rating for e in es if e.rating is not None]),
-            "top_beer": {"beer_id": top_beer_id, "name": beer_lookup.get(top_beer_id, {}).get("name")},
+            "top_beer": top,
         })
     out.sort(key=lambda v: (-v["checkins"], v["name"]))
-    return out[:TOP_N]
+    return len(groups), out[:YEAR_TOP_N if annual else TOP_N]
 
 
 def _top_beers(entries: list[CheckinLogEntry], beer_lookup: dict) -> list[dict]:
@@ -193,11 +229,14 @@ def _leaderboard(entries: list[CheckinLogEntry]) -> list[dict]:
 
 
 def _period_data(all_entries: list[CheckinLogEntry], period: str, now: datetime, config: Config, state: State,
-                 beer_lookup: dict) -> dict:
+                 beer_lookup: dict, bar_only: list[tuple[int, str]]) -> dict:
+    extra = bar_only if period == "all" else [
+        row for row in bar_only if parse_iso(row[1]) >= now - timedelta(days=PERIOD_DAYS[period])]
     entries = _period_entries(all_entries, period, now)
+    places_count, venues = _venue_totals(entries, extra, config, state, beer_lookup)
     return {
-        "summary": _summary(entries),
-        "venues": _venues_ranking(entries, config, state, beer_lookup),
+        "summary": {**_summary(entries), "venues": places_count, "checkins": len(entries) + len(extra)},
+        "venues": venues,
         "top_beers": _top_beers(entries, beer_lookup),
         "top_breweries": _top_breweries(entries),
         "top_styles": _top_styles(entries, beer_lookup),
@@ -231,31 +270,6 @@ def _year_place_key_name(venue_id: int, config: Config, state: State) -> tuple[t
         return ("p", place.id), place.name
     rec = state.venues.get(str(venue_id))
     return ("v", venue_id), rec.name if rec else str(venue_id)
-
-
-def _year_venues(entries: list[CheckinLogEntry], config: Config, state: State,
-                 beer_lookup: dict) -> tuple[int, list[dict]]:
-    by_key: dict[tuple, list[CheckinLogEntry]] = defaultdict(list)
-    names: dict[tuple, str] = {}
-    first_vid: dict[tuple, int] = {}
-    for e in entries:
-        key, name = _year_place_key_name(e.venue_id, config, state)
-        by_key[key].append(e)
-        names[key] = name
-        first_vid.setdefault(key, e.venue_id)
-    out = []
-    for key, es in by_key.items():
-        top_beer_id, _ = Counter(e.beer_id for e in es).most_common(1)[0]
-        out.append({
-            "venue_id": first_vid[key],
-            "name": names[key],
-            "checkins": len(es),
-            "unique_visitors": len({e.username for e in es}),
-            "avg_rating": _avg([e.rating for e in es if e.rating is not None]),
-            "top_beer": {"beer_id": top_beer_id, "name": beer_lookup.get(top_beer_id, {}).get("name")},
-        })
-    out.sort(key=lambda v: (-v["checkins"], v["name"]))
-    return len(by_key), out[:YEAR_TOP_N]
 
 
 def _year_best_beers(entries: list[CheckinLogEntry], beer_lookup: dict) -> tuple[list[dict], int]:
@@ -373,37 +387,44 @@ def _year_people(entries: list[CheckinLogEntry], beer_lookup: dict, config: Conf
     ]
 
 
-def _city_year_entries(log: list[CheckinLogEntry], state: State, config: Config, year: int) -> list[CheckinLogEntry]:
-    # Older logs include other cities and disabled venues with incorrect Untappd addresses.
+def _city_ids(state: State, config: Config) -> set[int]:
     local = {vid for p in config.places.values() for vid in p.venue_ids}
     local.update(int(vid) for vid, rec in state.venues.items()
                  if int(vid) not in config.known_venue_ids and is_target_city(rec.city, config.city, rec.country))
+    return local
+
+
+def _city_year_entries(log: list[CheckinLogEntry], state: State, config: Config, year: int) -> list[CheckinLogEntry]:
+    # Older logs include other cities and disabled venues with incorrect Untappd addresses.
+    local = _city_ids(state, config)
     return [e for e in log if e.venue_id in local and to_local(parse_iso(e.time), config.city.tz).year == year]
 
 
 def _year_data(all_entries: list[CheckinLogEntry], now: datetime, config: Config, state: State,
-               beer_lookup: dict) -> dict | None:
+               beer_lookup: dict, bar_only: list[tuple[int, str]]) -> dict | None:
     tz = config.city.tz
     local_now = to_local(now, tz)
     target_year = local_now.year - 1 if local_now.month == 1 else local_now.year
     entries = _city_year_entries(all_entries, state, config, target_year)
-    if not entries:
+    extra = [row for row in bar_only if to_local(parse_iso(row[1]), tz).year == target_year]
+    if not entries and not extra:
         return None
-    places_count, top_venues = _year_venues(entries, config, state, beer_lookup)
+    times = [e.time for e in entries] + [at for _, at in extra]
+    places_count, top_venues = _venue_totals(entries, extra, config, state, beer_lookup, annual=True)
     best_beers, best_min = _year_best_beers(entries, beer_lookup)
     top_local, top_imported = _year_brewery_split(entries, beer_lookup, config)
     known_styles = [s for s in _top_styles(entries, beer_lookup) if s["style"] is not None]
     known_styles.sort(key=lambda s: (-s["checkins"], s["style"]))
     top_style = known_styles[0] if known_styles else None
     weekday_counts = [0] * 7
-    for e in entries:
-        weekday_counts[to_local(parse_iso(e.time), tz).weekday()] += 1
+    for at in times:
+        weekday_counts[to_local(parse_iso(at), tz).weekday()] += 1
     busiest = max(range(7), key=lambda d: (weekday_counts[d], -d))
-    summary = {**_summary(entries), "venues": places_count,
+    summary = {**_summary(entries), "venues": places_count, "checkins": len(times),
                "catalog_beers": _catalog_beers_in_year(state, config, target_year)}
     return {
         "year": target_year,
-        "first_record_at": min(entries, key=lambda e: parse_iso(e.time)).time,
+        "first_record_at": min(times, key=parse_iso),
         "summary": summary,
         "top_venues": top_venues,
         "best_beers": best_beers,
@@ -418,12 +439,14 @@ def _year_data(all_entries: list[CheckinLogEntry], now: datetime, config: Config
 
 def build_stats_data(state: State, config: Config, checkin_log: list[CheckinLogEntry], now: datetime) -> dict:
     beer_lookup = _beer_lookup(state)
-    first_record_at = min((e.time for e in checkin_log), default=None)
+    bar_only = _bar_only(state, config, checkin_log, now)
+    times = [e.time for e in checkin_log] + [at for _, at in bar_only]
+    first_record_at = min(times, key=parse_iso, default=None)
     data = {
         "generated_at": iso(now),
         "first_record_at": first_record_at,
-        "periods": {p: _period_data(checkin_log, p, now, config, state, beer_lookup) for p in PERIODS},
-        "year": _year_data(checkin_log, now, config, state, beer_lookup),
+        "periods": {p: _period_data(checkin_log, p, now, config, state, beer_lookup, bar_only) for p in PERIODS},
+        "year": _year_data(checkin_log, now, config, state, beer_lookup, bar_only),
     }
     city = config.city
     if city.id != "yerevan":

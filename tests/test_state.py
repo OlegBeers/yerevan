@@ -618,3 +618,16 @@ def test_merge_beer_keeps_the_page_name_and_brewery():
     b = BeerRec(first_seen_city="2026-09-24T10:00:00+00:00", name="Rodenbach Fruitage", brewery="Brouwerij Rodenbach")
     merged = _merge_beer(a, b)
     assert (merged.name, merged.brewery) == ("Rodenbach Fruitage", "Brouwerij Rodenbach")
+
+
+def test_bar_only_retention_keeps_verified_ids_until_attributed_then_uses_the_discovery_window():
+    state = empty_state(NOW)
+    raw = [VenueCheckin(n, "Pub", "url", n, NOW - timedelta(days=80)) for n in (1, 2, 3)]
+    source = SourceResult("untappd_brewery:1", "untappd_brewery", True, venue_checkins=raw)
+    since = NOW - timedelta(days=120)
+    record_venues(state, [source], NOW, frozenset({1, 2}), bar_only=frozenset({2, 3}), bar_since=since,
+                  bar_venues=frozenset({1, 2}))
+    assert state.venues["1"].checkins == [] and "3" not in state.venues
+    assert state.venues["2"].checkins == [{"id": 2, "at": ago(80), "bar_only": True}]
+    record_venues(state, [], NOW, frozenset({2}), attributed=frozenset({2}), bar_since=since)
+    assert state.venues["2"].checkins == []

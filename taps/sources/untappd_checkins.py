@@ -183,7 +183,7 @@ def supplemental_checkins(html: str, venue_id: int, name: str, url: str) -> list
     # If a full stream is present, never reinterpret incomplete entries as a compact feed.
     rows = (parse_checkins(html) if soup.select_one("div.item[data-checkin-id]")
             else parse_compact_checkins(html, venue_id, name, url))
-    return [c for c in rows if c.venue_id == venue_id and c.username and c.exact_time and not c.at_home]
+    return [c for c in rows if c.venue_id == venue_id and c.exact_time and not c.at_home]
 
 
 def checkins_to_venue_checkins(checkins: list[Checkin]) -> list[VenueCheckin]:

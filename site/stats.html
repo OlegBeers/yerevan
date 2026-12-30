@@ -374,6 +374,8 @@ const I18N = {
     "bars.intro": "Бары и пивоварни по числу чекинов за период.",
     "bars.empty": "За этот период чекинов не было.",
     "venue.visitors": "{n} человек",
+    "venue.named": "с ником {n}",
+    "venue.users": "Разных ников {n}",
     "venue.rating": "рейтинг {rating}",
     "venue.top_beer": "чаще всего: {name}",
     "beer.top_title": "Топ пива",
@@ -397,7 +399,7 @@ const I18N = {
     "people.venues": "{n} мест",
     "people.note": "Чтобы убрать свой ник из рейтинга и скрыть карточку, напишите @oleg_sorokin. Закрытие профиля в Untappd не удаляет прежние отметки.",
     "footnote": "В журнале есть отметки с {date}.",
-    "coverage": "Учитываем только открытые чекины с именем пользователя и местом. Некоторые бары показывают всего пять последних отметок, поэтому часть чекинов мы не видим.",
+    "coverage": "Для рейтинга баров считаем все подтверждённые чекины. Для личных итогов нужны отметки с именем пользователя и местом. Некоторые бары показывают всего пять последних отметок, поэтому часть чекинов мы не видим.",
     "error.load": "Не удалось загрузить статистику. Обновите страницу через минуту.",
     "cities.label": "Города",
     "city.yerevan": "Ереван",
@@ -473,6 +475,8 @@ const I18N = {
     "bars.intro": "Bars and breweries ranked by check-ins for the period.",
     "bars.empty": "No check-ins in this period.",
     "venue.visitors": "{n} people",
+    "venue.named": "{n} with a username",
+    "venue.users": "{n} distinct usernames",
     "venue.rating": "rating {rating}",
     "venue.top_beer": "most checked-in: {name}",
     "beer.top_title": "Top beers",
@@ -496,7 +500,7 @@ const I18N = {
     "people.venues": "{n} venues",
     "people.note": "Message @oleg_sorokin to remove your username and card. Making your Untappd profile private does not remove earlier check-ins.",
     "footnote": "The earliest check-in in the current log is from {date}.",
-    "coverage": "We only count public check-ins with a username and a venue. Some bars show just the five most recent check-ins, so we miss some.",
+    "coverage": "Bar rankings count all confirmed check-ins. Personal stats require a username and a venue. Some bars show just the five most recent check-ins, so we miss some.",
     "error.load": "Could not load the stats. Please refresh the page in a minute.",
     "cities.label": "Cities",
     "city.yerevan": "Yerevan",
@@ -572,6 +576,8 @@ const I18N = {
     "bars.intro": "Bares y cerveceras ordenados por check-ins en el periodo.",
     "bars.empty": "No hubo check-ins en este periodo.",
     "venue.visitors": "{n} personas",
+    "venue.named": "{n} con usuario",
+    "venue.users": "{n} usuarios distintos",
     "venue.rating": "nota {rating}",
     "venue.top_beer": "más registrada: {name}",
     "beer.top_title": "Top cervezas",
@@ -595,7 +601,7 @@ const I18N = {
     "people.venues": "{n} locales",
     "people.note": "Para retirar tu usuario y tu tarjeta, escribe a @oleg_sorokin. Hacer privado tu perfil de Untappd no elimina los registros anteriores.",
     "footnote": "El primer check-in del registro actual es del {date}.",
-    "coverage": "Solo contamos los check-ins públicos con usuario y local. Algunos bares solo muestran los cinco últimos, así que se nos escapan algunos.",
+    "coverage": "Para los bares contamos todos los check-ins confirmados. Para las estadísticas personales se necesitan un usuario y un local. Algunos bares solo muestran los cinco últimos, así que se nos escapan algunos.",
     "error.load": "No se pudieron cargar las estadísticas. Actualiza la página en un minuto.",
     "cities.label": "Ciudades",
     "city.yerevan": "Ereván",
@@ -761,15 +767,17 @@ function beerNameNode(name, id) {
   return url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : el("span", null, text);
 }
 function venueCard(v) {
-  const meta = [t("venue.visitors", { n: v.unique_visitors })];
+  const partial = v.named_checkins != null;
+  const count = t("checkins.count", { n: v.checkins }) + (partial ? " · " + t("venue.named", { n: v.named_checkins }) : "");
+  const meta = [t(partial ? "venue.users" : "venue.visitors", { n: v.unique_visitors })];
   if (v.avg_rating != null) meta.push(t("venue.rating", { rating: v.avg_rating.toFixed(2) }));
   if (v.top_beer && (v.top_beer.name || v.top_beer.beer_id != null)) {
     meta.push(t("venue.top_beer", { name: v.top_beer.name || t("unknown.beer") }));
   }
   return el("li", { class: "card" },
     el("div", { class: "card-name" }, v.name),
-    el("div", { class: "meta" }, t("checkins.count", { n: v.checkins })),
-    el("div", { class: "meta" }, meta.join(" · ")));
+    el("div", { class: "meta" }, count),
+    ...(v.named_checkins === 0 ? [] : [el("div", { class: "meta" }, meta.join(" · "))]));
 }
 function renderBars() {
   const venues = periodData().venues;
