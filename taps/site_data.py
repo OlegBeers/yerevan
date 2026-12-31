@@ -42,6 +42,16 @@ def _section(place: Place) -> str:
     return "shops" if place.kind == "shop" else "bars"
 
 
+def _confirmed(at: str | None, now: datetime, days: int | None = None) -> bool:
+    if not at:
+        return False
+    try:
+        age = age_days(parse_iso(at), now)
+    except (TypeError, ValueError):
+        return False
+    return age >= 0 and (days is None or age <= days)
+
+
 def _latest(values) -> str | None:
     values = [v for v in values if v]
     return max(values, key=parse_iso) if values else None
@@ -61,16 +71,26 @@ def _location(name: str, addresses: list[str], map_url: str | None = None,
     return {"address": ", ".join(addresses) or None, "map_url": f"{YANDEX_MAPS}?{query}"}
 
 
+def _menu_changes(place: Place, state: State, now: datetime, tz: ZoneInfo) -> list[dict]:
+    if place.kind == "shop" or not place.menu_is_authoritative:
+        return []
+    changes = [change for pair in state.pairs.get(place.id, {}).values() if not pair.info.get("hidden")
+               for change in pair.info.get("menu_changes", ()) if 0 <= _days_ago(change["date"], now, tz) < 7]
+    return sorted(changes, key=lambda c: (c["date"], c["kind"] == "added"), reverse=True)
+
+
 def _place(place: Place, state: State, now: datetime, city: CityConfig | None = None) -> dict:
     recs = [state.sources[k] for k in place.source_keys() if k in state.sources]  # never create records
-    last_ok = _latest(r.last_ok for r in recs)
+    last_ok = _latest(r.last_ok for r in recs if _confirmed(r.last_ok, now))
     failed = [r for r in recs if r.fail_streak > 0]
     # A fresh check-in does not reset the time since a failed menu was last read.
-    failing_days = max([0] + [int(age_days(parse_iso(r.last_ok or state.started_at), now)) for r in failed])
+    since = [r.last_ok if _confirmed(r.last_ok, now) else state.started_at for r in failed]
+    failing_days = max([0] + [int(age_days(parse_iso(at), now)) for at in since])
     venue = state.venues.get(str(place.venue_id)) if place.venue_id is not None else None
     return {
         "id": place.id, "name": place.name, "kind": place.kind, "section": _section(place),
-        "last_ok": last_ok, "menu_updated_at": _latest(r.menu_updated_at for r in recs),
+        "last_ok": last_ok, "menu_updated_at": _latest(r.menu_updated_at for r in recs if _confirmed(r.menu_updated_at, now)),
+        "menu_changes": _menu_changes(place, state, now, city.tz if city else YEREVAN),
         "failing": bool(failed), "failing_days": failing_days,
         "logo": venue.logo if venue else None,
         "verified": venue.verified if venue else False,
@@ -125,12 +145,12 @@ def _visible(place: Place, rec: PairRec, kind: str, state: State, now: datetime,
             # Beer City partial runs add items without refreshing last_in_result
             last_full = state.sources.get(f"beercity:{place.id}")
             last_full = last_full.last_full if last_full else None
-            if last_full and parse_iso(rec.first_seen) > parse_iso(last_full):
+            if _confirmed(last_full, now) and parse_iso(rec.first_seen) > parse_iso(last_full):
                 in_result = True
         return in_result and rec.in_stock is not False
     if kind == "checkin":
         at = info.get("checkin_at")
-        return bool(at) and age_days(parse_iso(at), now) <= CHECKIN_KEEP_DAYS
+        return _confirmed(at, now, CHECKIN_KEEP_DAYS)
     if kind == "manual":
         day = info.get("manual_date")
         return rec.last_in_result and bool(day) and 0 <= _days_ago(day, now, tz) <= MANUAL_KEEP_DAYS
@@ -187,18 +207,24 @@ def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: 
            "group_key": _group_key(key, info),
            "name": info.get("u_name") or _shop_name(info, key)}
     row.update({f: info.get(f) for f in INFO_FIELDS})
-    if info.get("source") == "untappd_menu" and info.get("menu_updated_at"):
-        row["menu_updated_at"] = info["menu_updated_at"]
-    if city.id == "valencia":
-        if kind in ("shop", "menu"):
-            row["checked_at"] = rec.last_seen
-            src = state.sources.get(f"{info.get('source')}:{place.id}")
-            if src and src.fail_streak:
-                row["check_failed"] = True
-        if kind == "menu" and info.get("menu_oldest_at"):
-            row["menu_updated_at"] = info["menu_oldest_at"]
+    if info.get("source") == "untappd_menu":
+        updated = info.get("menu_oldest_at") or info.get("menu_updated_at")
+        if _confirmed(updated, now):
+            row["menu_updated_at"] = updated
+    if kind in ("shop", "menu"):
+        src = state.sources.get(f"{info.get('source')}:{place.id}")
+        full = src.last_full if src else None
+        # A partial Beer City pass updates last_seen even for items whose prices it never refreshed.
+        checked = (not info.get("partial_only") and not info.get("unverified_price")
+                   and _confirmed(full, now) and _confirmed(rec.last_seen, now)
+                   and parse_iso(rec.first_seen) <= parse_iso(full) <= parse_iso(rec.last_seen)
+                   and not any(item.get("unverified_price") and item.get("in_stock") is not False
+                               for item in info.get("items", {}).values()))
+        row["checked_at"] = full if checked else None
+        row["check_failed"] = bool(src and src.fail_streak)
+    if kind in ("menu", "checkin"):
         at = info.get("menu_checkin_at") if kind == "menu" else info.get("checkin_at")
-        if at and 0 <= age_days(parse_iso(at), now) <= CHECKIN_KEEP_DAYS:
+        if _confirmed(at, now, CHECKIN_KEEP_DAYS):
             row["checkin_at"] = at
     # No Untappd behind a shop/menu beer: its own name may state the style. Shown as inferred and kept out of the
     # pair (the digest reads info["style"]); an Untappd style, matched or not, always wins.
@@ -267,12 +293,12 @@ def build_site_data(state: State, config: Config, now: datetime, *, review_year:
                 rows.append(_row(place, key, rec, kind, now, match, _is_blocked(state, key), state, city))
                 if match:
                     matches.append(_match_entry(place, key, rec, match))
-    if city.id == "valencia" and checkin_log:
-        # Older runs kept sightings of listed beers only in the city log. Show the time, never the author.
+    if checkin_log:
+        # Old menu pairs may have no stored check-in. Use only the matching venue and beer, never the author.
         listed = {(config.places[r["place_id"]].venue_id, r["beer_key"]): r for r in rows if r["badge"] == "menu"}
         for entry in checkin_log:
             row = listed.get((entry.venue_id, u_key(entry.beer_id)))
-            if row and 0 <= age_days(parse_iso(entry.time), now) <= CHECKIN_KEEP_DAYS:
+            if row and _confirmed(entry.time, now, CHECKIN_KEEP_DAYS):
                 row["checkin_at"] = _latest([row.get("checkin_at"), entry.time])
     data = {
         "generated_at": iso(now),

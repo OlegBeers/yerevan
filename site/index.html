@@ -242,7 +242,6 @@
   .chip-source, .chip-note { background: transparent; color: var(--muted); font-weight: 500; white-space: normal; }
   a.chip-source { color: var(--text); border-color: var(--accent); }
   a.chip-source:hover { text-decoration: none; }
-  .chip-source.uncertain { background: var(--warn-bg); color: var(--warn-text); }
   .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
   .card { display: grid; gap: var(--s2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s3); }
   /* header: photo | name | rating slot. The slot is left out, gap and all, when a beer has neither a rating nor a flag. */
@@ -271,6 +270,49 @@
   footer h2 { font-size: .95rem; color: var(--text); margin: 20px 0 var(--s2); font-weight: 700; }
   footer p { margin: var(--s1) 0; }
   .legend { list-style: none; margin: 0; padding: 0; }
+  .guide { scroll-margin-top: 12px; position: relative; margin: 0 0 16px; padding: clamp(14px, 2vw, 24px); border-radius: 18px;
+    background: var(--surface-2); border: 1px solid var(--border); }
+  .guide-top { display: flex; align-items: flex-start; gap: 12px; }
+  .guide-info { flex: 1; min-width: 0; }
+  .guide h2, #report h2 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.25; }
+  .guide h2 a { color: var(--text); }
+  .guide .map-link, .guide .guide-address { font-size: .9rem; margin-top: 6px; color: var(--accent); }
+  .guide .meta { margin-top: 5px; font-size: .82rem; }
+  .guide-photo { display: block; width: clamp(88px, 17vw, 156px); font-size: .74rem; text-align: center; font-weight: 700; }
+  .guide-photo img { display: block; width: 100%; aspect-ratio: 1.6; object-fit: cover; border-radius: 10px; margin-bottom: 4px; }
+  .guide-sources, .guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .guide-sources button { border-radius: 10px; font-weight: 600; }
+  .guide-sources b { font-size: 1rem; margin-right: 6px; }
+  .guide-sources button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+  .guide-actions a, #report a { display: inline-flex; align-items: center; justify-content: center; }
+  .guide details { margin-top: 12px; font-size: .86rem; }
+  .guide summary { cursor: pointer; color: var(--accent); font-weight: 700; padding: 10px 0; }
+  .guide .guide-change { padding: 4px 0; }
+  .guide .guide-change b { color: var(--accent); }
+  .guide .guide-actions { border-top: 1px solid var(--border); padding-top: 12px; }
+  .report-link { color: var(--accent); background: none; border: 0; font: inherit; font-size: .78rem; font-weight: 600;
+    cursor: pointer; min-height: var(--hit); padding: 0 5px; margin-left: auto; }
+  .place-block .chips { align-items: center; }
+  .report-link:hover { text-decoration: underline; }
+  #report { width: min(410px, 94vw); border-radius: 18px; color: var(--text); background: var(--surface);
+    padding: 20px; border: 1px solid var(--border); }
+  #report::backdrop { background: rgb(18 14 7 / 60%); }
+  #report .report-choices { display: grid; gap: 10px; margin: 14px 0; }
+  #report select { width: 100%; min-width: 0; }
+  #report .report-choices > * { min-width: 0; }
+  #report a[aria-disabled=true] { opacity: .6; }
+  .chip-source.uncertain { background: var(--warn-bg); color: var(--warn-text); }
+  .chip-source[data-age], .chip-note[data-age] { white-space: normal; }
+  [data-age]::before { content: ""; display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--dot); }
+  [data-age=current] { --dot: #209464; }
+  [data-age=seen] { --dot: #dfa400; }
+  [data-age=check] { --dot: #dc732e; }
+  .chip-source[data-age=old] { --dot: #d24038; color: var(--danger); background: var(--surface); border-color: currentColor; }
+  @media (max-width: 560px) {
+    .guide .guide-top > .logo, .guide .guide-top > .avatar { display: none; }
+    .guide-actions .fav-action, .guide-sources .fav-action { flex-grow: 1; }
+    .guide-photo img { aspect-ratio: 1; }
+  }
 </style>
 </head>
 <body>
@@ -319,8 +361,8 @@
       </span>
       <button type="button" id="filters-toggle" aria-expanded="false" aria-controls="filters-panel"><span data-i18n="filters.button">Фильтры</span><span id="filters-badge" class="filters-badge" hidden>0</span></button>
       <label class="toggle"><input type="checkbox" id="only-new"><span class="ico" aria-hidden="true">🆕</span><span data-i18n="only.new">только новинки за 7 дней</span></label>
-      <label class="toggle" id="fresh-toggle" hidden><input type="checkbox" id="only-fresh" aria-describedby="fresh-help"><span data-i18n="only.fresh">только свежие данные</span></label>
-      <span class="meta" id="fresh-help" hidden data-i18n="fresh.help">Меню или чекин за 7 дней, интернет-каталог за 24 часа. Чекин не гарантирует наличие.</span>
+      <label class="toggle" id="fresh-toggle"><input type="checkbox" id="only-fresh" aria-describedby="fresh-help"><span data-i18n="only.fresh">только свежие данные</span></label>
+      <span class="meta" id="fresh-help" hidden data-i18n="fresh.help">Меню, доска или чекин за 7 дней, интернет-каталог за 24 часа. Чекин не гарантирует наличие.</span>
       <button type="button" id="fav-toggle" aria-pressed="false"><span class="ico" aria-hidden="true">♥</span><span data-i18n="fav.button">Избранное</span><span id="fav-badge" class="filters-badge" hidden>0</span></button>
     </div>
     <div id="filters-panel" class="filters-panel" hidden>
@@ -348,6 +390,8 @@
     <div id="fav-bar" class="fav-bar" hidden></div>
     <div id="places" class="places" role="group" aria-label="Места" data-i18n-aria-label="places.label"></div>
     <section id="purchases" class="card" hidden></section>
+    <section id="place-guide" class="guide" aria-labelledby="guide-title" hidden></section>
+    <dialog id="report" aria-labelledby="report-title"></dialog>
     <p id="count" class="count" aria-live="polite"></p>
     <div id="rows"></div>
     <section id="venues-section" hidden>
@@ -359,6 +403,7 @@
   <footer>
     <h2 data-i18n="legend.title">Значки</h2>
     <ul class="legend">
+      <li data-i18n="guide.legend">Зелёная точка означает меню или доску за 3 дня либо каталог за сутки. Жёлтая отмечает недавний чекин. Оранжевая советует уточнить наличие. Красная означает, что сведениям больше 30 дней.</li>
       <li data-i18n="legend.menu">✅ — в меню бара (Untappd или buy.am)</li>
       <li data-i18n="legend.checkin">👀 Видели в чекинах Untappd. Наличие сейчас не подтверждено.</li>
       <li data-i18n="legend.manual">✍️ — со слов: кто-то из друзей видел сам</li>
@@ -392,6 +437,12 @@ const LANG_KEY = "yerevan.lang";   // localStorage key; namespaced because the o
 // One entry per line, so the tests can read it without a JavaScript engine.
 const I18N = {
   ru: {
+    "hours.valhalla.valencia": "пн-чт 18:00-00:30, пт-сб 18:00-01:30, вс закрыто",
+    "hours.olhops.craft.beer.house": "вс-чт 18:30-23:30, пт-сб 18:30-01:30",
+    "hours.bukowski.craft.beer.bar": "вс-ср 17:30-22:30, чт 17:30-23:00, пт-сб 17:30-01:30",
+    "hours.the.market.craft.beer": "пн-чт 18:00-00:30, сб 12:00-01:00, пт и вс уточните",
+    "hours.ruzanuvol": "пн-чт 18:00-00:00, пт-вс с 13:00",
+    "hours.beers.travels": "вт-вс 12:00-01:00, пн уточните",
     // the static markup; its Russian text stays in the HTML as well, so the page is never blank before this script runs
     "title": "Ереван на кранах",
     "meta.description": "Крафтовое пиво в барах и магазинах Еревана: что наливают и что продают сейчас",
@@ -415,7 +466,7 @@ const I18N = {
     "badge.cheapest": "дешевле всего",
     "only.new": "только новинки за 7 дней",
     "only.fresh": "только свежие данные",
-    "fresh.help": "Меню или чекин за 7 дней, интернет-каталог за 24 часа. Чекин не гарантирует наличие.",
+    "fresh.help": "Меню, доска или чекин за 7 дней, интернет-каталог за 24 часа. Чекин не гарантирует наличие.",
     "fresh.unknown": "меню без точной даты",
     "fresh.check": "уточните наличие",
     "fresh.shop": "онлайн · проверено {dm} в {hm}",
@@ -538,8 +589,43 @@ const I18N = {
     "fav.shared.close": "К своему списку",
     "fav.empty": "В избранном пока пусто. Нажмите ♡ рядом с нужным пивом.",
     "fav.empty.filtered": "Избранные сорта не подходят под выбранные фильтры или сейчас отсутствуют.",
+    "fresh.old": "данные старше 30 дней",
+    "fresh.recent": "недавно пили",
+    "fresh.current": "свежее меню",
+    "guide.legend": "Зелёная точка означает меню или доску за 3 дня либо каталог за сутки. Жёлтая отмечает недавний чекин. Оранжевая советует уточнить наличие. Красная означает, что сведениям больше 30 дней.",
+    "guide.route": "Маршрут",
+    "guide.hours": "Уточнить часы на карте",
+    "guide.usual": "Обычные часы · {hours}",
+    "guide.share": "Поделиться",
+    "guide.close": "Закрыть",
+    "guide.board": "На доске",
+    "guide.menu": "В меню",
+    "guide.manual": "От посетителей",
+    "guide.shop": "В каталоге",
+    "guide.delivery": "В доставке",
+    "guide.seen": "Только чекины",
+    "guide.changes": "Изменения в меню за 7 дней",
+    "guide.add": "Добавили",
+    "guide.drop": "Убрали из меню",
+    "guide.pending": "Пока нет зафиксированных изменений за неделю.",
+    "guide.unconfirmed": "Чекины показывают, что здесь пили. Наличие уточняйте в заведении.",
+    "guide.none": "Нет свежего списка. Это не значит, что пиво закончилось.",
+    "guide.report": "Сообщить об изменении",
+    "guide.fix": "Уточнить",
+    "report.photo": "Прислать фото меню",
+    "report.missing": "Этого пива уже нет",
+    "report.new": "Нашёл новый сорт",
+    "report.info": "Откроется черновик для @oleg_sorokin в Telegram. Добавьте подробности или фото и отправьте сами. Олег проверит сообщение перед обновлением сайта.",
+    "report.beer": "Выберите сорт",
+    "report.beerChange": "Сообщить об изменении · {place} · {beer}",
   },
   en: {
+    "hours.valhalla.valencia": "Mon-Thu 18:00-00:30, Fri-Sat 18:00-01:30, Sun closed",
+    "hours.olhops.craft.beer.house": "Sun-Thu 18:30-23:30, Fri-Sat 18:30-01:30",
+    "hours.bukowski.craft.beer.bar": "Sun-Wed 17:30-22:30, Thu 17:30-23:00, Fri-Sat 17:30-01:30",
+    "hours.the.market.craft.beer": "Mon-Thu 18:00-00:30, Sat 12:00-01:00, check Fri and Sun hours",
+    "hours.ruzanuvol": "Mon-Thu 18:00-00:00, Fri-Sun from 13:00",
+    "hours.beers.travels": "Tue-Sun 12:00-01:00, check Monday hours",
     // the static markup
     "title": "Yerevan on Tap",
     "meta.description": "Craft beer in Yerevan's bars and shops: what's on tap and what's on sale right now",
@@ -563,7 +649,7 @@ const I18N = {
     "badge.cheapest": "cheapest",
     "only.new": "only new arrivals (last 7 days)",
     "only.fresh": "recent data only",
-    "fresh.help": "Menus or check-ins from the last 7 days, online stock checked within 24 hours. A check-in does not guarantee availability.",
+    "fresh.help": "Menu, board or check-in within 7 days, online shop checked within 24 hours. A check-in does not guarantee availability.",
     "fresh.unknown": "menu date unknown",
     "fresh.check": "check availability",
     "fresh.shop": "online · checked {dm} at {hm}",
@@ -686,8 +772,43 @@ const I18N = {
     "fav.shared.close": "Back to mine",
     "fav.empty": "No saved beers yet. Tap ♡ next to any beer.",
     "fav.empty.filtered": "No saved beers match the current filters or availability.",
+    "fresh.old": "over 30 days old",
+    "fresh.recent": "recently tried",
+    "fresh.current": "recent menu",
+    "guide.legend": "Green means a menu or tap board from the last 3 days or a shop checked within 24 hours. Yellow marks a recent check-in. Orange means check availability. Red marks data over 30 days old.",
+    "guide.route": "Directions",
+    "guide.hours": "Check hours on the map",
+    "guide.usual": "Usual hours · {hours}",
+    "guide.share": "Share",
+    "guide.close": "Close",
+    "guide.board": "On the board",
+    "guide.menu": "On the menu",
+    "guide.manual": "Visitor tips",
+    "guide.shop": "Online listings",
+    "guide.delivery": "Delivery",
+    "guide.seen": "Check-ins only",
+    "guide.changes": "Menu changes in the last 7 days",
+    "guide.add": "Added",
+    "guide.drop": "Removed from menu",
+    "guide.pending": "No changes recorded this week yet.",
+    "guide.unconfirmed": "Check-ins show what people tried here. Ask the venue about availability.",
+    "guide.none": "No recent listings. The venue may still have beer.",
+    "guide.report": "Report a change",
+    "guide.fix": "Report",
+    "report.photo": "Send a menu photo",
+    "report.missing": "No longer available",
+    "report.new": "Found a new beer",
+    "report.info": "Telegram will open a draft for @oleg_sorokin. Add details or a photo and send it yourself. Oleg will review it before updating the site.",
+    "report.beer": "Choose a beer",
+    "report.beerChange": "Report a change · {place} · {beer}",
   },
   es: {
+    "hours.valhalla.valencia": "lu-ju 18:00-00:30, vi-sá 18:00-01:30, do cerrado",
+    "hours.olhops.craft.beer.house": "do-ju 18:30-23:30, vi-sá 18:30-01:30",
+    "hours.bukowski.craft.beer.bar": "do-mi 17:30-22:30, ju 17:30-23:00, vi-sá 17:30-01:30",
+    "hours.the.market.craft.beer": "lu-ju 18:00-00:30, sá 12:00-01:00, consultar vi y do",
+    "hours.ruzanuvol": "lu-ju 18:00-00:00, vi-do desde las 13:00",
+    "hours.beers.travels": "ma-do 12:00-01:00, consultar lunes",
     // the static markup
     "title": "Ereván de grifo",
     "meta.description": "Cerveza artesana en bares y tiendas de Ereván: qué hay de grifo y en venta ahora mismo",
@@ -711,7 +832,7 @@ const I18N = {
     "badge.cheapest": "más barato",
     "only.new": "solo novedades (7 días)",
     "only.fresh": "solo datos recientes",
-    "fresh.help": "Cartas o check-ins de los últimos 7 días y tiendas online consultadas en las últimas 24 horas. Un check-in no garantiza la disponibilidad.",
+    "fresh.help": "Carta, pizarra o check-in de los últimos 7 días, tienda online consultada en las últimas 24 horas. Un check-in no garantiza la disponibilidad.",
     "fresh.unknown": "carta sin fecha exacta",
     "fresh.check": "consulta la disponibilidad",
     "fresh.shop": "online · consultado el {dm} a las {hm}",
@@ -834,6 +955,35 @@ const I18N = {
     "fav.shared.close": "Volver a mi lista",
     "fav.empty": "Aún no hay favoritas. Pulsa ♡ junto a una cerveza.",
     "fav.empty.filtered": "Ninguna favorita coincide con los filtros o la disponibilidad actual.",
+    "fresh.old": "datos de hace más de 30 días",
+    "fresh.recent": "probada hace poco",
+    "fresh.current": "carta reciente",
+    "guide.legend": "El punto verde indica una carta o pizarra de los últimos 3 días o una tienda consultada en las últimas 24 horas. El amarillo indica un check-in reciente. El naranja recomienda consultar la disponibilidad. El rojo marca datos de hace más de 30 días.",
+    "guide.route": "Cómo llegar",
+    "guide.hours": "Consultar horario en el mapa",
+    "guide.usual": "Horario habitual · {hours}",
+    "guide.share": "Compartir",
+    "guide.close": "Cerrar",
+    "guide.board": "En la pizarra",
+    "guide.menu": "En la carta",
+    "guide.manual": "Avisos de clientes",
+    "guide.shop": "En el catálogo",
+    "guide.delivery": "A domicilio",
+    "guide.seen": "Solo check-ins",
+    "guide.changes": "Cambios en la carta en 7 días",
+    "guide.add": "Añadida",
+    "guide.drop": "Retirada de la carta",
+    "guide.pending": "Aún no hay cambios registrados esta semana.",
+    "guide.unconfirmed": "Los check-ins muestran qué se ha probado aquí. Consulta la disponibilidad en el local.",
+    "guide.none": "No hay una lista reciente. Puede que aún haya cerveza.",
+    "guide.report": "Avisar de un cambio",
+    "guide.fix": "Avisar",
+    "report.photo": "Enviar foto de la carta",
+    "report.missing": "Ya no está disponible",
+    "report.new": "He encontrado una cerveza nueva",
+    "report.info": "Se abrirá un borrador en Telegram para @oleg_sorokin. Añade detalles o una foto y envíalo. Oleg lo revisará antes de actualizar la web.",
+    "report.beer": "Elige una cerveza",
+    "report.beerChange": "Avisar de un cambio · {place} · {beer}",
   },
 };
 const LANGS = Object.keys(I18N);
@@ -1187,23 +1337,45 @@ function matchesCountry(r) {
 }
 function recent(value, hours) {
   const at = parseTime(value);
-  const now = Math.max(Date.now(), parseTime(ui.data.generated_at)?.getTime() || 0);
-  const age = at ? now - at.getTime() : Infinity;
+  const age = at ? Math.max(Date.now(), ui.generated) - at.getTime() : Infinity;
   return age >= 0 && age <= hours * 36e5;
 }
+function boardAge(r) {
+  // A board is dated in the city, with no capture time.
+  return (Date.parse(yerevan(new Date(Math.max(Date.now(), ui.generated))).ymd) - Date.parse(r.board_date)) / 864e5;
+}
 function freshRow(r) {
-  if (r.check_failed) return r.badge === "menu" && recent(r.checkin_at, 7 * 24);
-  if (r.badge === "shop") return recent(r.checked_at, 24);
-  return recent(r.checkin_at, 7 * 24) || (r.badge === "menu" && recent(r.menu_updated_at, 7 * 24));
+  if (r.check_failed) return r.badge === "menu" && recent(r.checkin_at, 168);
+  if (r.badge === "shop" || r.source === "buyam") return recent(r.checked_at, 24);
+  if (r.board_date) { const age = boardAge(r); return age >= 0 && age < 7; }
+  return recent(r.checkin_at, 168) || (r.badge === "menu" && recent(r.menu_updated_at, 168));
+}
+function ageBadge(r) {
+  // A recent check-in can corroborate a beer, never its menu price or serving.
+  const shop = r.badge === "shop" || r.source === "buyam";
+  const date = shop ? r.checked_at : r.badge === "menu" ? r.menu_updated_at : r.checkin_at;
+  const at = parseTime(date);
+  if (r.board_date) {
+    const days = boardAge(r);
+    if (!(days >= 0 && days < 7)) return "check";
+    return days < 3 ? "current" : null;
+  }
+  if (!r.check_failed && recent(date, shop ? 24 : 72) && r.badge !== "checkin") return "current";
+  if (r.badge === "checkin" && recent(date, 168)) return "seen";
+  if (at && Math.max(Date.now(), ui.generated) - at > 30 * 864e5) return "old";
+  if (r.check_failed || (!at && (r.source === "untappd_menu" || (shop && "checked_at" in r)))) return "check";
+  if (at && !recent(date, shop ? 24 : 168)) return "check";
+  return null;
 }
 function filteredRows() {
   const q = $("search").value.trim().toLowerCase();
   const onlyNew = $("only-new").checked;
-  const fresh = ui.data.city?.id === "valencia" && $("only-fresh").checked;
+  const fresh = $("only-fresh").checked;
   return ui.data.rows.filter((r) => inSection(r)
     && (!onlyNew || r.new)
     && (!fresh || freshRow(r))
     && (!ui.place || r.place_id === ui.place)
+    && (!ui.source || sourceType(r) === ui.source)
     && matchesServe(r) && matchesStyle(r) && matchesCountry(r)
     && (!q || [r.name, r.style_inferred ? null : r.style, r.brewery,
       ui.data.city?.id === "valencia" && r.section === "shops" ? placeObj(r.place_id).name : null]
@@ -1248,7 +1420,7 @@ function groupBeers(rows) {   // one beer can be on the menu at several places; 
 function shopOffers(rows) {
   // Multiply integer cents before dividing so equal unit prices stay tied.
   const scale = 10 ** (ui.data?.city?.currency?.decimals || 0);
-  return rows.filter((r) => r.section === "shops" && !r.check_failed && (!r.checked_at || recent(r.checked_at, 24)))
+  return rows.filter((r) => r.section === "shops" && !r.check_failed && (!("checked_at" in r) || recent(r.checked_at, 24)))
     .flatMap((r) => r.servings || [r])
     .filter((s) => s.price_amd > 0 && s.volume_ml > 0)
     .map((s) => ({ s, litre: Math.round(s.price_amd * scale) * 1000 / (s.volume_ml * scale) }));
@@ -1284,7 +1456,7 @@ function sourceLabel(r) {
     case "menu": {
       if (r.source === "buyam") return t("badge.delivery");
       const updated = parseTime(r.menu_updated_at);
-      if (!updated) return ui.data.city?.id === "valencia" ? t("fresh.unknown") : t("badge.menu");
+      if (!updated) return r.source === "untappd_menu" || ui.data.city?.id === "valencia" ? t("fresh.unknown") : t("badge.menu");
       const date = yerevan(updated).ymd.split("-").reverse().join(".");
       return t("badge.menu.date", { date });
     }
@@ -1297,25 +1469,26 @@ function sourceLabel(r) {
     default: return "";
   }
 }
-function sourceBadge(r) {   // where the sighting comes from; a shop row matched to Untappd links to the shop's own page
+function sourceBadge(r) {
   const label = sourceLabel(r);
   if (!label) return null;
-  const uncertain = ui.data.city?.id === "valencia" && (r.check_failed ||
-    (r.badge === "menu" ? !recent(r.menu_updated_at, 7 * 24) : ["shop", "checkin"].includes(r.badge) && !freshRow(r)));
+  const age = ageBadge(r);
+  const stale = age === "old" || age === "check";
   const checked = r.check_failed && r.badge === "menu" && parseTime(r.checked_at);
   const lastOk = checked ? t("place.ok", { when: yerevan(checked).dm, hm: yerevan(checked).hm }) : null;
-  const kids = uncertain ? [iconSpan("⚠️"), dot([label, lastOk, r.check_failed ? t("place.fail") : t("fresh.check")])]
-    : [SOURCE_ICON[r.badge] ? iconSpan(SOURCE_ICON[r.badge]) : null, label];
-  const cls = uncertain ? "chip chip-source uncertain" : "chip chip-source";
+  const note = age === "old" ? t("fresh.old") : stale ? t("fresh.check")
+    : age === "seen" ? t("fresh.recent") : age === "current" && r.source === "untappd_menu" ? t("fresh.current") : null;
+  const kids = [!age && SOURCE_ICON[r.badge] ? iconSpan(SOURCE_ICON[r.badge]) : null,
+    dot([label, lastOk, r.check_failed ? t("place.fail") : null, note])];
+  const cls = stale ? "chip chip-source uncertain" : "chip chip-source";
   const shop = safeUrl(r.shop_url);
-  // An unmatched Valencia beer can have several shops but only one link in its heading.
   return r.badge === "shop" && shop && (shop !== r.url || ui.data.city?.id === "valencia")
-    ? el("a", { class: cls, href: shop, target: "_blank", rel: "noopener noreferrer" }, ...kids)
-    : el("span", { class: cls }, ...kids);
+    ? el("a", { class: cls, "data-age": age, href: shop, target: "_blank", rel: "noopener noreferrer" }, ...kids)
+    : el("span", { class: cls, "data-age": age }, ...kids);
 }
 function seenNote(r) {   // a check-in has no price: what it says instead is when it was seen, and how it was poured
   const at = parseTime(r.checkin_at);
-  if (at) return el("span", { class: "chip chip-note" }, iconSpan("👀"),
+  if (at) return el("span", { class: "chip chip-note", "data-age": r.badge === "menu" && recent(r.checkin_at, 168) ? "seen" : null }, iconSpan("👀"),
     dot([r.badge === "checkin" ? servingLabel(r.serving) : null, t("fresh.seen", yerevan(at))]));
   if (r.badge !== "checkin") return null;
   const seen = r.seen_days_ago == null ? t("badge.seen") : t("badge.seen.ago", { ago: ago(r.seen_days_ago) });
@@ -1340,9 +1513,12 @@ function placeBlock(r, name, cheapest, withServings = true) {   // one place a b
   return el("div", { class: "place-block" },
     el("div", { class: "pb-head" }, logoNode(place.name, place.logo, 20),
       el("span", { class: "pb-name" }, placeNameNode(place), mapPinNode(place)), sourceBadge(r)),
-    chipsNode([...(withServings ? servingChips(r, cheapest) : []), seenNote(r)].filter(Boolean)),
+    chipsNode([...(withServings ? servingChips(r, cheapest) : []), seenNote(r), reportButton(place, reportName(r))].filter(Boolean)),
     purchase ? smallNode(dot([t("purchase.at", { shop: place.name, dm: sinceText(r.purchase_checkin_date) }),
       t("fresh.check")])) : null,
+    parseTime(r.rating_at) && r.rating != null && safeUrl(r.rating_url)
+      ? el("a", { class: "meta", href: r.rating_url, target: "_blank", rel: "noopener noreferrer" },
+          dot([t("rating.title"), yerevan(parseTime(r.rating_at)).ymd.split("-").reverse().join(".")])) : null,
     shopNameLine(r, name));
 }
 function heartIcon(saved) {
@@ -1554,6 +1730,8 @@ function renderFavBar() {
         "aria-pressed": String(ui.place === pid) }, dot([placeObj(pid).name, String(n)]));
       button.addEventListener("click", () => {
         ui.place = ui.place === pid ? null : pid;
+        ui.source = null;
+        updatePlaceUrl();
         renderPlaces();
         renderFavBar();
         render();
@@ -1572,7 +1750,7 @@ function renderFavBar() {
   }
 }
 function showPurchases() {
-  return !ui.onlyFavs && !$("only-new").checked && !$("only-fresh").checked && !activeFilterEntries().length;
+  return !ui.source && !ui.onlyFavs && !$("only-new").checked && !$("only-fresh").checked && !activeFilterEntries().length;
 }
 function recentPurchase(day) {
   const now = new Date(Math.max(Date.now(), parseTime(ui.data.generated_at)?.getTime() || 0));
@@ -1730,13 +1908,157 @@ function placeStatus(p, now) {
   }
   return lines;
 }
+// Usual hours checked on 2026-12-31. No holiday or "open now" claims.
+const HOURS = {
+  "valhalla-valencia": { url: "https://valhalla.beer/", text: () => t("hours.valhalla.valencia") },
+  "olhops-craft-beer-house": { url: "https://olhops.com/", text: () => t("hours.olhops.craft.beer.house") },
+  "bukowski-craft-beer-bar": { url: "https://bukowskicraftbeer.com/", text: () => t("hours.bukowski.craft.beer.bar") },
+  "the-market-craft-beer": { url: "https://somoscerveza.com/es-es/i/4239-the-market-craft-beer/", text: () => t("hours.the.market.craft.beer") },
+  ruzanuvol: { url: "https://ruzanuvol.com/", text: () => t("hours.ruzanuvol") },
+  "beers-travels": { url: "https://somoscerveza.com/es-es/i/3197-beers-and-travels-bar/", text: () => t("hours.beers.travels") },
+  "las-cervezas-del-mercado": { url: "https://mercadocolon.es/comercio/las-cervezas-del-mercado/", daily: "09:00-00:30" },
+};
+// Only public venue information goes into shared links or an optional draft.
+function updatePlaceUrl() {
+  const url = new URL(location.href);
+  if (ui.place) url.searchParams.set("place", ui.place);
+  else url.searchParams.delete("place");
+  history.replaceState(null, "", url);
+}
+async function sharePlace(p, button) {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set("place", p.id);
+  url.searchParams.set("lang", ui.lang);
+  if (navigator.share) {
+    try { await navigator.share({ title: p.name, url: url.href }); return; }
+    catch (err) { if (err.name === "AbortError") return; }
+  }
+  let copied = false;
+  try { await navigator.clipboard.writeText(url.href); copied = true; }
+  catch { copied = legacyCopyText(url.href); }
+  button.textContent = t(copied ? "fav.copied" : "fav.copy_failed");
+  if (!copied && !button.parentElement.querySelector(".manual-share")) button.after(el("a", { class: "manual-share", href: url.href }, url.href));
+}
+function guideLink(label, href) {
+  return el("a", { class: "fav-action", href, target: "_blank", rel: "noopener noreferrer" }, label);
+}
+function reportButton(p, beer = "") {
+  const button = el("button", { type: "button", class: beer ? "report-link" : "fav-action",
+    "aria-label": beer ? t("report.beerChange", { place: p.name, beer }) : null },
+    beer ? t("guide.fix") : t("guide.report"));
+  button.addEventListener("click", () => openReport(p, beer));
+  return button;
+}
+function openReport(p, beer) {
+  const dialog = $("report");
+  const close = el("button", { type: "button", class: "fav-action" }, t("guide.close"));
+  close.addEventListener("click", () => dialog.close());
+  const draft = (key, name) => {
+    const url = new URL("https://t.me/oleg_sorokin");
+    url.searchParams.set("text", dot([t("title"), p.name, t(key), name]));
+    return url.href;
+  };
+  const choices = el("div", { class: "report-choices" });
+  if (beer) choices.append(guideLink(t("report.missing"), draft("report.missing", beer)));
+  choices.append(guideLink(t("report.photo"), draft("report.photo")),
+    guideLink(t("report.new"), draft("report.new")));
+  if (!beer) {
+    const names = [...new Set(ui.data.rows.filter((r) => r.place_id === p.id).map(reportName))].sort((a,b) => a.localeCompare(b, ui.lang));
+    if (names.length) {
+      const list = el("select", { "aria-label": t("report.beer") }, el("option", { value: "" }, t("report.beer")),
+        ...names.map((name) => el("option", { value: name }, name)));
+      const missing = guideLink(t("report.missing"), null);
+      missing.setAttribute("aria-disabled", "true");
+      list.addEventListener("change", () => {
+        missing.setAttribute("aria-disabled", String(!list.value));
+        if (list.value) missing.href = draft("report.missing", list.value);
+        else missing.removeAttribute("href");
+      });
+      choices.append(list, missing);
+    }
+  }
+  dialog.replaceChildren(el("h2", { id: "report-title" }, p.name), beer ? el("p", null, beer) : null,
+    el("p", { class: "meta" }, t("report.info")), choices, close);
+  dialog.showModal();
+}
+function reportName(r) { return dot([r.name, r.brewery]); }
+function sourceType(r) {
+  if (r.board_date) return "board";
+  if (r.source === "buyam") return "delivery";
+  return r.badge === "checkin" ? "seen" : r.badge;
+}
+function placeGuide() {
+  const box = $("place-guide"), p = ui.places.get(ui.place);
+  box.hidden = !p || ui.section === "venues";
+  if (box.hidden) return;
+  const rows = ui.data.rows.filter((r) => r.place_id === p.id);
+  const board = rows.find((r) => r.board_date);
+  const info = el("div", { class: "guide-info" }, el("h2", { id: "guide-title" }, placeNameNode(p)), mapLinkNode(p));
+  const head = el("div", { class: "guide-top" }, logoNode(p.name, p.logo, 48), info);
+  const map = mapUrl(p);
+  const hours = Object.hasOwn(HOURS, p.id) ? HOURS[p.id] : null;
+  if (hours) info.append(el("div", { class: "meta" }, el("a", { href: hours.url, target: "_blank", rel: "noopener noreferrer" },
+    t("guide.usual", { hours: hours.daily || hours.text() }))));
+  else if (map && p.section === "bars") info.append(el("div", { class: "meta" },
+    el("a", { href: map, target: "_blank", rel: "noopener noreferrer" }, t("guide.hours"))));
+  for (const line of placeStatus(p, new Date())) {
+    if (line.text !== p.address) info.append(el("div", { class: "meta" }, line.warn ? iconSpan("⚠️") : null, line.text));
+  }
+  if (board) info.append(el("div", { class: "meta" }, sourceLabel(board)));
+  const sources = el("div", { class: "guide-sources" });
+  const labels = { board: t("guide.board"), menu: t("guide.menu"), shop: t("guide.shop"),
+    delivery: t("guide.delivery"), manual: t("guide.manual"), seen: t("guide.seen") };
+  for (const [type, label] of Object.entries(labels)) {
+    const count = rows.filter((r) => sourceType(r) === type).length;
+    if (!count) continue;
+    const button = el("button", { type: "button", class: "fav-action", "aria-pressed": String(ui.source === type) },
+      el("b", null, String(count)), label);
+    button.addEventListener("click", () => {
+      ui.source = ui.source === type ? null : type;
+      for (const child of sources.children) child.setAttribute("aria-pressed", String(child === button && !!ui.source));
+      render();
+    });
+    sources.append(button);
+  }
+  box.replaceChildren(head, sources);
+  if (!rows.length) box.append(el("div", { class: "meta" }, t("guide.none")));
+  if (rows.some((r) => r.badge === "checkin")) box.append(el("div", { class: "meta" }, t("guide.unconfirmed")));
+  if (p.section === "bars" && (p.menu_changes?.length || rows.some((r) => r.badge === "menu"))) {
+    const changes = el("details", null, el("summary", null, t("guide.changes")));
+    if (!p.menu_changes?.length) changes.append(t("guide.pending"));
+    for (const change of p.menu_changes || []) {
+      changes.append(el("div", { class: "guide-change" },
+        el("b", null, dot([sinceText(change.date), change.kind === "added" ? t("guide.add") : t("guide.drop")])), " · ", change.name));
+    }
+    box.append(changes);
+  }
+  const share = el("button", { type: "button", class: "fav-action" }, t("guide.share"));
+  share.addEventListener("click", () => sharePlace(p, share));
+  const actions = el("div", { class: "guide-actions" });
+  if (map) {
+    let route;
+    if (currentCityId() === "valencia" && p.address) {
+      route = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.name + ", " + p.address + ", Valencia, Spain");
+    } else if (currentCityId() === "yerevan" && p.address && !p.address.includes(",") && /\d/.test(p.address)) {
+      route = "https://yandex.com/maps/?rtt=pd&rtext=~" + encodeURIComponent("Yerevan, " + p.address);
+    }
+    const link = guideLink(route ? t("guide.route") : t("map.link"), route || map);
+    link.classList.add("fav-action-accent");
+    actions.append(link);
+  }
+  actions.append(share, reportButton(p));
+  box.append(actions);
+}
 function renderPlaces() {
   if (!ui.data) return;
+  placeGuide();
   const now = new Date();
   const chip = (id, ...kids) => {
     const button = el("button", { type: "button", class: "place chip", "aria-pressed": String(ui.place === id) }, ...kids);
     button.addEventListener("click", () => {
       ui.place = ui.place === id ? null : id;
+      ui.source = null;
+      updatePlaceUrl();
       renderPlaces();
       renderFavBar();
       render();
@@ -1790,9 +2112,12 @@ function renderHeader() {
   if (started) $("legend-star").textContent = t("legend.star.since", { dm: yerevan(started).dm });
   if (ui.data.hot_rating != null) $("legend-hot").textContent = t("legend.hot.from", { rating: ui.data.hot_rating });
 }
-function setSection(section) {
+function setSection(section, place = null) {
   ui.section = section;
-  ui.place = null;
+  ui.place = place;
+  ui.source = null;
+  $("place-guide").hidden = true;
+  if (ui.data) updatePlaceUrl();
   for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-pressed", String(b.dataset.section === section));
   const isVenues = section === "venues";
   $("controls").hidden = isVenues;
@@ -1809,7 +2134,6 @@ function setSection(section) {
 
 function applyCity() {
   const city = ui.data && ui.data.city;
-  $("fresh-toggle").hidden = city?.id !== "valencia";
   $("fresh-help").hidden = $("fresh-toggle").hidden || !$("only-fresh").checked;
   if (city) {
     if (city.timezone) {
@@ -1853,6 +2177,7 @@ async function load() {
     const data = await res.json();
     if (!data || !Array.isArray(data.rows) || !Array.isArray(data.places)) throw new Error("bad data.json");
     ui.data = data;
+    ui.generated = parseTime(data.generated_at)?.getTime() || 0;
     ui.places = new Map(data.places.map((p) => [p.id, p]));
     // ?style=/?country= may name values that turned out not to exist in the data; drop them now that we know
     const styles = new Set(data.rows.map((r) => r.style_group).filter(Boolean));
@@ -1867,9 +2192,12 @@ async function load() {
   }
   applyCity();
   renderHeader();
-  renderPlaces();
-  render();
-  setSection(ui.section);   // renders the venues tab too, if it was clicked before data.json loaded
+  const requested = ui.places.get(new URLSearchParams(location.search).get("place"));
+  if (requested && ui.section === "all") {
+    setSection(requested.section, requested.id);
+    $("place-guide").scrollIntoView({ block: "start" });
+  }
+  else setSection(ui.section);   // renders the venues tab too, if it was clicked before data.json loaded
 }
 
 ui.lang = initialLang();
