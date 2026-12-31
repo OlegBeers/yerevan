@@ -1493,6 +1493,9 @@ function sourceBadge(r) {
 }
 function seenNote(r) {   // a check-in has no price: what it says instead is when it was seen, and how it was poured
   const at = parseTime(r.checkin_at);
+  // Older date-only feed entries have a synthetic midnight UTC. Show only the date in that case.
+  if (at && at.getTime() % 864e5 === 0) return el("span", { class: "chip chip-note" }, iconSpan("👀"),
+    dot([r.badge === "checkin" ? servingLabel(r.serving) : null, t("badge.checkin"), yerevan(at).dm]));
   if (at) return el("span", { class: "chip chip-note", "data-age": r.badge === "menu" && recent(r.checkin_at, 168) ? "seen" : null }, iconSpan("👀"),
     dot([r.badge === "checkin" ? servingLabel(r.serving) : null, t("fresh.seen", yerevan(at))]));
   if (r.badge !== "checkin") return null;
@@ -1982,7 +1985,7 @@ function openReport(p, beer) {
       choices.append(list, missing);
     }
   }
-  dialog.replaceChildren(el("h2", { id: "report-title" }, p.name), beer ? el("p", null, beer) : null,
+  dialog.replaceChildren(el("h2", { id: "report-title" }, p.name), ...(beer ? [el("p", null, beer)] : []),
     el("p", { class: "meta" }, t("report.info")), choices, close);
   dialog.showModal();
 }

@@ -236,7 +236,10 @@ def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: 
         if row["style"]:
             row["style_inferred"] = True
     row["style_group"] = style_family(row["style"]) if row["style"] else None
-    if info.get("servings"):   # only a beer with several servings: the fields above are its first one
+    if kind == "checkin":
+        # Only the reported serving belongs to a check-in. Manual prices and pours stay in their own source.
+        row.update(container=None, price_amd=None, volume_ml=None)
+    elif info.get("servings"):
         row["servings"] = info["servings"]
     row["brewery"] = info.get("u_brewery") or info.get("brewery")
     row["beer_logo"] = info.get("logo")

@@ -1386,6 +1386,7 @@ def test_reports_prepare_only_public_venue_and_beer_in_a_telegram_draft(open_pag
     page.keyboard.press("Escape")
     assert not dialog.is_visible()
     page.locator("#place-guide .guide-actions button").last.click()
+    assert "null" not in dialog.inner_text()
     assert not dialog.locator("a").last.get_attribute("href")
     dialog.locator("select").select_option(index=1)
     assert "text=" in dialog.locator("a").last.get_attribute("href")
@@ -1447,3 +1448,12 @@ def test_recent_manual_report_and_delivery_have_distinct_evidence(open_page):
     page.check("#only-fresh")
     assert set(page.locator(".beer").all_text_contents()) == {"Test IPA", "Friend Sour"}
     assert page.locator('[data-age="dated"]').count() == 1 and not problems
+
+
+def test_date_only_checkin_does_not_claim_a_one_am_visit(open_page):
+    data = make_data()
+    data["city"] = {"id": "valencia", "timezone": "Europe/Madrid", "languages": ["ru", "en", "es"]}
+    data["rows"] = [dict(data["rows"][1], checkin_at="2026-12-30T00:00:00+00:00")]
+    page, problems = open_page(data, query="?lang=es", spanish_city=True)
+    note = text(page, ".chip-note")
+    assert "30.12" in note and "01:00" not in note and not problems

@@ -738,3 +738,14 @@ def test_recent_checkin_does_not_mask_failed_menu_or_replace_its_date():
     rows = {r["beer_key"]: r for r in data["rows"]}
     assert rows["u:1"]["menu_updated_at"] == ago(32)
     assert "menu_updated_at" not in rows["u:2"]
+
+
+def test_checkin_does_not_confirm_a_previous_manual_price_or_pour():
+    st = state({"dors": {"u:9": pair("untappd_checkins", info={
+        "checkin_at": ago(0.1), "serving": "Bottle", "manual_date": ago(9)[:10],
+        "price_amd": 1200, "container": "draft", "volume_ml": 500,
+        "servings": [{"container": "draft", "price_amd": 1200}]})}})
+    row, = build(st)["rows"]
+    assert row["serving"] == "Bottle" and "servings" not in row
+    assert row["price_amd"] is row["container"] is row["volume_ml"] is None
+    assert st.pair("dors", "u:9").info["price_amd"] == 1200
