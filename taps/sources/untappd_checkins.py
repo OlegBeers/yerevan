@@ -345,18 +345,24 @@ def fetch_venue_checkins(client: UntappdClient, place: Place, config: Config, no
         except FetchError as e:
             result.error = e.kind
             return result
-        checkins = parse_checkins(html) or parse_compact_checkins(html, v["venue_id"], place.name, url)
+        feed = html
+        shop_page = False
+        if config.city.id == "valencia" and place.kind == "shop":
+            # A redirected compact feed would otherwise inherit the requested shop's id.
+            pages = BeautifulSoup(html, "html.parser").select("div.venue-page[data-venue-id]")
+            if pages:
+                if len(pages) != 1 or pages[0]["data-venue-id"] != str(v["venue_id"]):
+                    result.error = "bad_response"
+                    return result
+                feed = str(pages[0])
+                shop_page = True
+        checkins = parse_checkins(feed) or parse_compact_checkins(feed, v["venue_id"], place.name, url)
         if not checkins:
             result.error = "empty"
             return result
         if all(c.venue_id != v["venue_id"] for c in checkins):
-            if config.city.id == "valencia" and place.kind == "shop":
-                # A purchase alone doesn't identify a page after a redirect. Require the shop's own
-                # page id too, and never turn a purchase-only feed into visits or activity counters.
-                pages = BeautifulSoup(html, "html.parser").select("div.venue-page[data-venue-id]")
-                if (len(pages) == 1 and pages[0]["data-venue-id"] == str(v["venue_id"])
-                        and parse_purchases(html, {v["venue_id"]})):
-                    continue
+            if shop_page and parse_purchases(feed, {v["venue_id"]}):
+                continue   # purchase-only shop feed: no visits or activity counters
             result.error = "bad_response"   # e.g. Untappd merged the venue and redirected to a new id
             return result
         all_checkins += checkins

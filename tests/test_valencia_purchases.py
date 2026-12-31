@@ -174,6 +174,21 @@ def test_purchases_do_not_validate_wrong_shop_page(page_id, body):
     assert fetch_venue_checkins(Client(), SHOP, CFG, NOW, {}).error == "bad_response"
 
 
+@pytest.mark.parametrize("case", ["sibling", "compact-redirect", "ambiguous"])
+def test_own_shop_container_is_required_when_present(case):
+    empty = '<div class="venue-page" data-venue-id="11095619"></div>'
+    html = {"sibling": empty + HOME, "compact-redirect": fixture_text("untappd/gargoyle_verified_main.html"),
+            "ambiguous": empty + empty + HOME}[case]
+
+    class Client:
+        def get(self, url):
+            return html
+
+    result = fetch_venue_checkins(Client(), SHOP, CFG, NOW, {})
+    assert not result.ok and result.error == ("empty" if case == "sibling" else "bad_response")
+    assert not result.checkins and not result.sightings and not result.venue_checkins
+
+
 def test_beer_page_uses_existing_budget_and_does_not_depend_on_optional_parser(monkeypatch, caplog):
     state = empty_state(NOW)
     calls = []
