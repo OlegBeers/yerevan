@@ -43,6 +43,14 @@ def merge_results(state: State, results: Sequence[SourceResult], config: Config,
     merger = _Merger(state, config, corrections, now)
     merger.apply_hide()
     for result in results:
+        if result.ok and result.source == "untappd_menu":
+            # A vanished selector can otherwise look like a successful single-tab read.
+            previous = state.sources.get(result.key)
+            tabs = set(result.menu_tab_updates)
+            if config.city.id != "valencia":
+                tabs.update(s.menu_id for s in result.sightings if s.menu_id)
+            if not result.full or (previous and set(previous.seen_menu_ids) - tabs):
+                result = replace(result, ok=False, error="incomplete")
         verdict = evaluate(result, state, now)
         if verdict.action == "discard":
             target = merger.out.tripped if verdict.reason in TRIP_REASONS else merger.out.failed
@@ -87,6 +95,7 @@ def _refresh_board_servings(rec: PairRec, s: Sighting) -> None:
 def _drop(rec: PairRec) -> None:
     """Hidden or filtered: not shown on the site and never an event, even after the hide is lifted."""
     rec.info["hidden"] = True
+    rec.info.pop("menu_changes", None)
     if rec.notified_at is None:
         rec.notified_at = "suppressed"
 
@@ -131,6 +140,8 @@ class _Merger:
         previous_read_at = rec.last_ok   # before this merge overwrites it below
         if result.source == "untappd_brewery_list":
             self._brewery_list(result, rec, baseline)
+        elif result.source == "untappd_menu" and result.place_id in self.config.places:
+            self._menu(result, rec, baseline)
         else:
             self._sightings(result, rec, baseline)
         if SOURCE_KINDS.get(result.source) == "checkin" and result.checkins:
@@ -141,6 +152,27 @@ class _Merger:
             rec.last_full = self.stamp
         rec.seen_menu_ids = sorted({s.menu_id for s in result.sightings if s.menu_id})
         rec.menu_updated_at = iso(result.menu_updated_at) if result.menu_updated_at else None
+
+    def _menu(self, result: SourceResult, rec: SourceRec, baseline: bool) -> None:
+        """Diff actual menu membership, independent of check-in ownership and digest events."""
+        place = self.config.places[result.place_id]
+        pairs = self.state.pairs.get(place.id, {})
+        previous = {k for k, p in pairs.items() if p.last_in_result and p.info.get("source") == result.source}
+        hidden = {k for k, p in pairs.items() if p.info.get("hidden")}
+        tabs = set(result.menu_tab_updates) | {s.menu_id for s in result.sightings if s.menu_id}
+        comparable = (not baseline and place.kind != "shop" and rec.last_full and rec.last_full == rec.last_ok
+                      and parse_iso(rec.last_full) < self.now and len(previous) == rec.last_count > 0
+                      and tabs == set(rec.seen_menu_ids))
+        self._sightings(result, rec, baseline)
+        today = to_local(self.now, self.config.city.tz).date()
+        for key, pair in pairs.items():
+            info = pair.info
+            changes = [c for c in info.get("menu_changes", ()) if 0 <= (today - date.fromisoformat(c["date"])).days < 7]
+            listed = pair.last_in_result and info.get("source") == result.source
+            if (comparable and listed != (key in previous) and key not in hidden
+                    and not info.get("hidden") and info.get("name")):
+                changes.append(dict(name=info["name"], date=today.isoformat(), kind="added" if listed else "removed"))
+            _set_list(info, "menu_changes", changes)
 
     def _update_checkin_schedule(self, rec: SourceRec, checkins: Sequence, previous_read_at: str | None) -> None:
         """Phase 2 budget-aware coverage, per check-in source (spec):
@@ -176,6 +208,10 @@ class _Merger:
             silent = (baseline
                       or (s.menu_id is not None and s.menu_id not in tabs)
                       or (place.id in self.new_places and s.source not in place.sources and s.kind != "manual"))
+            if partial_shop:
+                old = self.state.pair(place.id, key)
+                if old and (not old.last_in_result or old.in_stock is False):
+                    old.info["partial_only"] = True
             self._pair(s, place, key, silent, first=(place.id, key) not in touched, refresh=trusted(s),
                        table=table, base=base)
             touched.add((place.id, key))
@@ -184,6 +220,8 @@ class _Merger:
         elif result.full and result.place_id is not None:
             for key, pair in self.state.pairs.get(result.place_id, {}).items():
                 if pair.info.get("source") == result.source:
+                    if result.source == "beercity":
+                        pair.info.pop("partial_only", None)
                     present = (result.place_id, key) in touched
                     if result.source == "untappd_menu" and not present:
                         self._remove_from_menu(pair, result, rec.last_ok)
@@ -246,6 +284,9 @@ class _Merger:
             known = {f: getattr(s, f) if getattr(s, f) is not None else prev.get(f) for f in SERVING_FIELDS}
             if s.source in ("cervezasonline", "estucerveza"):
                 known["shop_url"] = s.shop_url
+            if s.price_amd is None and known["price_amd"] is not None:
+                # A carried price has no confirmation in this catalogue.
+                known["unverified_price"] = True
             table[s.shop_item_id] = {**known, "in_stock": s.in_stock}
         live = {i: e for i, e in table.items() if e["in_stock"]} or table
         order = sorted(live, key=lambda i: (live[i]["volume_ml"] is None, live[i]["volume_ml"] or 0,
@@ -282,7 +323,12 @@ class _Merger:
                 menu = self.state.sources.get(f"untappd_menu:{place.id}")
                 removed_at = menu.last_ok if menu else None
             return not removed_at or s.seen_at <= parse_iso(removed_at)
-        return bool(place.menu_is_authoritative and rec and rec.info.get("kind") == "menu" and rec.last_in_result)
+        listed = bool(place.menu_is_authoritative and rec and rec.info.get("kind") == "menu" and rec.last_in_result)
+        if listed and s.seen_at <= self.now:
+            previous = rec.info.get("menu_checkin_at")
+            if not previous or s.seen_at > parse_iso(previous):
+                rec.info["menu_checkin_at"] = iso(s.seen_at)
+        return listed
 
     def _key(self, s: Sighting) -> str:
         key = resolve_alias(s.beer_key, self.corrections.aliases)
@@ -322,7 +368,7 @@ class _Merger:
         removed = s.kind == "checkin" and rec.info.get("source") == "untappd_menu" and not rec.last_in_result
         if removed:
             for name in (*SERVING_FIELDS, "servings", "menu_id", "menu_updated_at", "serving", "checkin_at",
-                         "menu_removed_at"):
+                         "menu_removed_at", "menu_checkin_at"):
                 rec.info.pop(name, None)
         if removed or owner is None or _rank(s.kind) >= _rank(owner):
             self._update_info(rec, s, key, refresh, table, base)
@@ -347,6 +393,8 @@ class _Merger:
             return
         old_checkin = rec.info.get("checkin_at")
         if s.source == "untappd_menu":
+            if old_checkin and parse_iso(old_checkin) <= self.now:
+                rec.info["menu_checkin_at"] = old_checkin
             # A complete menu replaces its pours. Never attach yesterday's pint price to today's bottle.
             for field_name in (*SERVING_FIELDS, "menu_id", "serving", "checkin_at", "menu_removed_at"):
                 rec.info.pop(field_name, None)
@@ -356,6 +404,12 @@ class _Merger:
                 rec.info["menu_updated_at"] = iso(s.menu_updated_at)
         rec.info.update({f: getattr(s, f) for f in INFO_FIELDS
                          if getattr(s, f) is not None and (base or f not in ITEM_BASE_FIELDS)})
+        if s.kind == "shop" or s.source == "buyam":
+            # The first serving can also inherit a price when a shop changes its product ID.
+            if s.price_amd is None and rec.info.get("price_amd") is not None:
+                rec.info["unverified_price"] = True
+            else:
+                rec.info.pop("unverified_price", None)
         if table is not None:
             rec.info["items"] = table
         rec.info.update(source=s.source, kind=s.kind)

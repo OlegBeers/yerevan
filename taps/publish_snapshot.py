@@ -23,7 +23,7 @@ def publish_snapshot(repo: Path) -> None:
                           rules.corrections.hide_users, now, tz=config.city.tz, excluded=state.excluded_checkins)
     stats = build_stats_data(state, config, log, now)
     data = build_site_data(state, config, now, review_year=(stats["year"] or {}).get("year"),
-                           corrections=rules.corrections, published_at=published_at)
+                           corrections=rules.corrections, published_at=published_at, checkin_log=log)
     if not log or not data["rows"]:
         raise ValueError("Пустой журнал или список пива")
     write_stats_data(repo / "site/stats.json", stats)

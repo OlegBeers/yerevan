@@ -160,6 +160,7 @@ def test_row_carries_display_fields():
         "price_amd": 2300, "volume_ml": 330, "container": "bottle",
         "url": "https://untappd.com/b/ayinger-celebrator/4280", "serving": None, "shop_url": None, "beer_logo": None,
         "country": None,
+        "checked_at": None, "check_failed": False,
         "badge": "menu", "source": "untappd_menu", "since": "2026-09-25",  # 01:30 next day in Yerevan
         "since_at": "2026-09-24T21:30:00+00:00",
         "seen_days_ago": None, "new": False, "star": False, "by": None, "match_weak": False,
@@ -310,6 +311,7 @@ def test_places_status():
     })
     places = {p["id"]: p for p in build(st)["places"]}
     assert places["gargoyle"] == {
+        "menu_changes": [],
         "id": "gargoyle", "name": "Gargoyle Bar", "kind": "bar", "section": "bars",
         "last_ok": ago(0.2), "menu_updated_at": "2026-10-08T09:00:00+00:00",
         "failing": False, "failing_days": 0,
@@ -353,11 +355,13 @@ def test_place_carries_venue_logo_and_verified_from_state():
                                          logo="https://x/logo.jpg", verified=True)})
     places = {p["id"]: p for p in build(st)["places"]}
     assert places["gargoyle"] == {
+        "menu_changes": [],
         "logo": "https://x/logo.jpg", "verified": True, "untappd_url": "https://untappd.com/v/gargoyle/1",
         "id": "gargoyle", "name": "Gargoyle Bar", "kind": "bar", "section": "bars",
         "last_ok": None, "menu_updated_at": None, "failing": False, "failing_days": 0, "address": None,
         "map_url": f"https://yandex.com/maps/?text={YEREVAN}Gargoyle%20Bar&z=16"}
     assert places["parma"] == {
+        "menu_changes": [],
         "logo": None, "verified": False, "untappd_url": None,
         "id": "parma", "name": "Парма", "kind": "shop", "section": "shops",
         "last_ok": None, "menu_updated_at": None, "failing": False, "failing_days": 0, "address": None,
@@ -734,3 +738,14 @@ def test_recent_checkin_does_not_mask_failed_menu_or_replace_its_date():
     rows = {r["beer_key"]: r for r in data["rows"]}
     assert rows["u:1"]["menu_updated_at"] == ago(32)
     assert "menu_updated_at" not in rows["u:2"]
+
+
+def test_snapshot_menu_changes_respect_current_hides_and_publication_day():
+    from taps.corrections import Corrections
+
+    event = {"name": "Old ale", "kind": "removed", "date": "2026-10-10"}
+    st = state({"gargoyle": {"u:1": pair("untappd_menu", last_in_result=False, info={"menu_changes": [event]})}})
+    assert build(st)["places"][0]["menu_changes"] == [event]
+    hidden = Corrections(hide=frozenset({("gargoyle", "u:1")}))
+    assert not build_site_data(st, CONFIG, NOW, corrections=hidden)["places"][0]["menu_changes"]
+    assert not build_site_data(st, CONFIG, NOW, published_at=NOW + timedelta(days=7))["places"][0]["menu_changes"]

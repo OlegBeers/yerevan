@@ -135,7 +135,7 @@ def open_page(browser):
                 route.fulfill(status=status, json=data if data is not None else make_data())
             elif url.netloc.startswith("fonts."):
                 route.fulfill(body="", content_type="text/css")
-            elif url.netloc == "logo.test" and url.path == "/ok.png":
+            elif (url.netloc == "logo.test" and url.path == "/ok.png") or url.path == "/ferment-2026-12-30.jpg":
                 route.fulfill(body=PNG, content_type="image/png")
             else:
                 route.abort()
@@ -1239,4 +1239,93 @@ def test_only_link_to_a_published_review_in_its_language(open_page, lang, label)
     page, problems = open_page(data, query=f"?lang={lang}", width=320, spanish_city=True)
     assert page.is_visible("#year-link") and label in text(page, "#year-link")
     assert page.get_attribute("#year-link", "href") == f"stats.html?tab=year&lang={lang}"
+    assert not problems
+
+
+@pytest.mark.parametrize("width", [320, 1280])
+def test_guide_share_keeps_only_place_and_language_and_can_switch_sources(open_page, width):
+    data = make_data()
+    data["places"][0]["menu_changes"] = [{"kind": "removed", "name": "Last <IPA>", "date": "2026-12-30"},
+                                          {"kind": "added", "name": "Test IPA", "date": "2026-12-31"}]
+    data["rows"][1]["place_id"] = "gargoyle"
+    page, problems = open_page(data, width=width, query="?place=gargoyle&lang=ru&user=private&style=IPA")
+    assert page.locator("#tab-bars").get_attribute("aria-pressed") == "true"
+    assert "Gargoyle" in text(page, "#guide-title")
+    assert "1 Test St" in text(page, "#place-guide")
+    page.locator("#place-guide summary").click()
+    assert "Last <IPA>" in text(page, "#place-guide") and not page.locator("#place-guide ipa").count()
+    page.evaluate("Object.defineProperty(navigator, 'share', {value: v => window.testShare=v})")
+    page.locator("#place-guide .guide-actions button").first.click()
+    assert parse_qs(urlsplit(page.evaluate("testShare.url")).query) == {"place": ["gargoyle"], "lang": ["ru"]}
+    page.click("#filters-reset")
+    page.locator(".guide-sources button").last.click()
+    assert "Dark Stout" in text(page, "#rows") and "Test IPA" not in text(page, "#rows")
+    page.locator("[data-lang=en]").click()
+    assert "Check-ins only" in text(page, "#place-guide") and "Test IPA" not in text(page, "#rows")
+    page.locator("#tab-shops").click()
+    assert not page.is_visible("#place-guide") and "place=" not in page.url
+    assert "Shop Pils" in text(page, "#rows")
+    assert not problems and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_reports_prepare_only_public_venue_and_beer_in_a_telegram_draft(open_page):
+    data = make_data()
+    data["rows"][0]["name"] = "One & Two + #3"
+    page, problems = open_page(data, query="?lang=ru&place=gargoyle&secret=private", width=320)
+    page.locator("#rows .report-link").first.click()
+    dialog = page.locator("#report")
+    assert dialog.is_visible() and dialog.locator("a").count() == 3
+    url = urlsplit(dialog.locator("a").first.get_attribute("href"))
+    assert (url.scheme, url.netloc, url.path) == ("https", "t.me", "/oleg_sorokin")
+    draft = parse_qs(url.query)["text"][0]
+    assert "Gargoyle Bar" in draft and "One & Two + #3" in draft and "private" not in draft
+    assert "Этого пива уже нет" in draft
+    page.keyboard.press("Escape")
+    assert not dialog.is_visible()
+    page.locator("#place-guide .guide-actions button").last.click()
+    assert not dialog.locator("a").last.get_attribute("href")
+    dialog.locator("select").select_option(index=1)
+    assert "text=" in dialog.locator("a").last.get_attribute("href")
+    assert dialog.evaluate("el => el.scrollWidth <= el.clientWidth")
+    dialog.locator("button").click()
+    assert not dialog.is_visible() and not problems
+
+
+def test_only_recent_evidence_counts_even_when_the_snapshot_is_new(open_page):
+    data = make_data()
+    now = datetime.now(timezone.utc)
+    def stamp(hours):
+        return (now - timedelta(hours=hours)).isoformat()
+    menu, recent, stale, unknown, delivery = data["rows"][:5]
+    menu.update(source="untappd_menu", menu_updated_at=stamp(24), checked_at=stamp(1))
+    recent.update(checkin_at=stamp(10))
+    stale.update(badge="menu", source="untappd_menu", menu_updated_at=stamp(800), checked_at=stamp(1))
+    unknown.update(badge="menu", source="untappd_menu", menu_updated_at=None)
+    delivery.update(badge="menu", source="buyam", checked_at=stamp(25))
+    shop, old = data["rows"][7:9]
+    shop.update(checked_at=stamp(1))
+    old.update(checked_at=None)
+    data["rows"] = [menu, recent, stale, unknown, delivery, shop, old]
+    page, problems = open_page(data, query="?lang=ru", width=320)
+    assert page.locator('[data-age="old"]').count() == 1
+    assert page.locator('[data-age="seen"]').count() == 1
+    assert page.locator('[data-age="current"]').count() == 2
+    assert page.evaluate("shopOffers(ui.data.rows).length") == 1
+    page.check("#only-fresh")
+    assert set(page.locator(".beer").all_text_contents()) == {"Test IPA", "Dark Stout", "Shop Pils"}
+    assert not problems and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_ferment_photo_is_bound_to_a_single_board_and_the_total_includes_service(open_page):
+    data = make_data()
+    row = data["rows"][5]
+    row.update(board_date="2026-12-30", service_percent=10, price_amd=1700, container="draft",
+               servings=[{"price_amd": 1700, "container": "draft"}, {"price_amd": 2200, "container": "draft"}])
+    data["rows"] = [row]
+    page, problems = open_page(data, query="?lang=ru&place=ferment", width=320)
+    assert page.get_attribute(".guide-photo", "href") == "./ferment-2026-12-30.jpg"
+    assert "1870 ֏" in text(page, "#rows") and "2420 ֏" in text(page, "#rows")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.evaluate("ui.data.rows[0].board_date='2026-12-31'; placeGuide()")
+    assert not page.locator(".guide-photo").count()
     assert not problems
