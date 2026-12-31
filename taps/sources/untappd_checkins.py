@@ -131,6 +131,36 @@ def parse_checkins(html: str) -> list[Checkin]:
     return out
 
 
+def parse_purchases(html: str, shop_ids: set[int]) -> list[tuple[int, Checkin]]:
+    """Read only explicit purchase links in a single full check-in, independently of where it was drunk."""
+    if "purchased" not in html or not any(f"/{vid}" in html for vid in shop_ids):
+        return []
+    purchases = []
+    for item in BeautifulSoup(html, "html.parser").select("div.item[data-checkin-id]"):
+        links = item.select("p.purchased a[href]")
+        if len(links) != 1 or item.select_one("div.item[data-checkin-id]"):
+            continue
+        match = VENUE_HREF_RE.fullmatch(links[0]["href"])
+        if not match or not re.fullmatch(r"[1-9][0-9]{0,18}", match[1]) or int(match[1]) not in shop_ids:
+            continue
+        cid = item["data-checkin-id"]
+        times = item.select("a.time")
+        if (not re.fullmatch(r"[1-9][0-9]{0,18}", cid) or len(times) != 1
+                or not re.fullmatch(r"(?:/user/[^/]+)?/checkin/" + cid + "/?", times[0].get("href", ""))):
+            continue
+        beers = item.select('p.text a[href^="/b/"]')
+        if (len(item.select("p.text")) != 1 or len(beers) != 1
+                or not re.fullmatch(r"/b/[^/]+/[1-9][0-9]{0,14}/?", beers[0]["href"])):
+            continue
+        try:
+            c = _parse_item(item)
+        except (ValueError, OverflowError):
+            continue
+        if c and c.beer_id > 0 and c.beer_name:
+            purchases.append((int(match[1]), c))
+    return purchases
+
+
 def parse_compact_checkins(html: str, venue_id: int, venue_name: str, venue_url: str) -> list[Checkin]:
     """Fallback for a VERIFIED venue's main page, which shows the drink menu instead of the check-in stream:
     only the compact div.venue-activity list (the 5 latest check-ins) is there. It has no venue, serving,

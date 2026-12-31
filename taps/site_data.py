@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from taps.checkin_log import CheckinLogEntry
 from taps.config import CityConfig, Config, Place
 from taps.model import SOURCE_KINDS, style_family, u_key
+from taps.purchases import recent_purchase
 from taps.sources.manual import MANUAL_KEEP_DAYS
 from taps.sources.untappd_checkins import is_target_city
 from taps.state import MARKERS, VENUE_KEEP_DAYS, PairRec, ShopMatchRec, State
@@ -283,6 +284,23 @@ def build_site_data(state: State, config: Config, now: datetime, *, review_year:
     }
     if review_year is not None:
         data["review_year"] = review_year
+    if city.id == "valencia":
+        for place_data in data["places"]:
+            if place_data["kind"] == "shop" and config.places[place_data["id"]].venue_ids:
+                place_data["tracks_purchases"] = True
+        listed = {(r["place_id"], r["group_key"]) for r in rows}
+        purchases = []
+        for rec in state.shop_purchases.values():
+            place = config.place_by_venue(rec.venue_id)
+            if not place or place.kind != "shop" or not recent_purchase(rec, config, now):
+                continue
+            key = u_key(rec.beer_id)
+            pair = state.pair(place.id, key)
+            if (place.id, key) in listed or (pair and pair.info.get("hidden")):
+                continue
+            purchases.append({"place_id": place.id, "beer_id": rec.beer_id, "name": rec.name,
+                              "brewery": rec.brewery, "checkin_date": rec.checkin_date})
+        data["purchases"] = sorted(purchases, key=lambda p: p["checkin_date"], reverse=True)
     if city.id != "yerevan":
         data["city"] = {
             "id": city.id,

@@ -5,7 +5,7 @@ import pytest
 
 from taps.model import SourceResult, VenueCheckin
 from taps.state import (
-    BeerRec, BreweryNewRec, DigestRec, DiscoveryRec, PairRec, ShopMatchRec, SourceRec, State, UntappdRec,
+    BeerRec, BreweryNewRec, DigestRec, DiscoveryRec, PairRec, PurchaseRec, ShopMatchRec, SourceRec, State, UntappdRec,
     VenueRec, apply_aliases, empty_state, load_state, merge_places, prune, record_venues, resolve_alias, save_state,
 )
 from taps.timeutil import iso
@@ -36,6 +36,7 @@ def full_state() -> State:
         brewery_id=265165, found_at=ago(1), star=True, notified_at=None,
         info={"name": "DDH NEIPA", "brewery": "Dargett", "abv": 6.5})}
     s.shop_items = {"yerevan-city": {"8811": "n:kilikia"}}
+    s.shop_purchases = {"11:22": PurchaseRec(11, 22, "Ale", "Example", "2026-09-23")}
     s.sources = {"untappd_menu:gargoyle": SourceRec(
         baseline_done=True, last_ok=ago(0), last_full=ago(0), last_count=42, fail_streak=1,
         last_error="network", trip_streak=2, last_trip_keys=["u:1", "u:2"], seen_menu_ids=["101", "102"],

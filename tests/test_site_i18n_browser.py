@@ -1275,3 +1275,50 @@ def test_valencia_freshness_uses_actual_evidence_per_venue(open_page, lang, warn
     assert all(name not in visible for name in ("Tiny Ale", "Odd Lager", "Undated", "Failed Shop"))
     assert page.locator(".chip-note").count() == 2 and page.is_visible("#fresh-help")
     assert not problems and page.evaluate("document.body.scrollWidth <= innerWidth")
+
+
+@pytest.mark.parametrize("lang,width,label,warning,empty", [
+    ("es", 320, "Comprada en Sarb", "Disponibilidad sin confirmar", "no hemos visto"),
+    ("ru", 390, "Куплено в Sarb", "Наличие не подтверждено", "не видели"),
+    ("en", 1280, "Purchased at Sarb", "Current stock is unconfirmed", "We found no"),
+])
+def test_valencia_purchases_separate_from_catalogue(open_page, lang, width, label, warning, empty):
+    from zoneinfo import ZoneInfo
+    data = make_data()
+    data["city"] = {"id": "valencia", "timezone": "Europe/Madrid", "languages": ["ru", "en", "es"]}
+    data["places"].append(dict(data["places"][-1], id="sarb", name="Sarb", tracks_purchases=True,
+                               map_url="https://www.google.com/maps/search/?api=1&query=Sarb", address="Cuba 27"))
+    today = datetime.now(ZoneInfo("Europe/Madrid")).date()
+    purchase = dict(place_id="sarb", name="Orange <b>IPA</b>", brewery="SOMA", beer_id=22, checkin_date=str(today))
+    data["purchases"] = [purchase, dict(purchase, name="Expired", checkin_date=str(today - timedelta(days=7)))]
+    page, problems = open_page(data, width=width, query=f"?lang={lang}", spanish_city=True)
+    assert not page.is_visible("#purchases")
+    page.click("#tab-shops")
+    panel = text(page, "#purchases")
+    assert label in panel and warning in panel and today.strftime("%d.%m") in panel
+    assert "Expired" not in panel and "Orange <b>IPA</b>" in panel and not page.locator("#purchases b").count()
+    assert "Orange" not in text(page, "#rows") and "€" not in panel
+    assert page.locator("#purchases .beer").get_attribute("href") == "https://untappd.com/beer/22"
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    page.fill("#search", "missing")
+    assert not page.is_visible("#purchases")
+    page.fill("#search", "soma")
+    assert page.is_visible("#purchases") and not page.is_visible(".empty")
+    page.fill("#search", "")
+    page.click("#places .place:nth-child(2)")
+    assert not page.is_visible("#purchases")
+    page.click("#places .place:last-child")
+    assert page.is_visible("#purchases") and not text(page, "#count")
+    for control in ("#only-fresh", "#only-new", "#fav-toggle"):
+        page.click(control)
+        assert not page.is_visible("#purchases")
+        page.click(control)
+    page.click("#tab-venues")
+    assert not page.is_visible("#purchases")
+    page.click("#tab-bars")
+    assert not page.is_visible("#purchases")
+    page.evaluate("ui.data.purchases = []")
+    page.click("#tab-shops")
+    page.click("#places .place:last-child")
+    assert empty in text(page, "#purchases") and not page.is_visible(".empty")
+    assert not problems

@@ -139,6 +139,15 @@ class DiscoveryRec:
 
 
 @dataclass
+class PurchaseRec:
+    venue_id: int
+    beer_id: int
+    name: str
+    brewery: str
+    checkin_date: str   # local day only, no check-in or user identifier
+
+
+@dataclass
 class State:
     started_at: str
     pairs: dict[str, dict[str, PairRec]] = field(default_factory=dict)
@@ -156,6 +165,7 @@ class State:
     shop_matches: dict[str, ShopMatchRec] = field(default_factory=dict)
     telegram_offset: int | None = None   # getUpdates offset (reply tracking), independent of any one digest
     monthly_last: str | None = None      # "YYYY-MM" of the last month the «итоги месяца» message was sent for
+    shop_purchases: dict[str, PurchaseRec] = field(default_factory=dict)
 
     def source(self, key: str) -> SourceRec:
         return self.sources.setdefault(key, SourceRec())
@@ -164,7 +174,10 @@ class State:
         return self.pairs.get(place_id, {}).get(beer_key)
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        data = asdict(self)
+        if not self.shop_purchases:
+            del data["shop_purchases"]
+        return data
 
     @classmethod
     def from_dict(cls, d: dict) -> "State":
@@ -186,6 +199,7 @@ class State:
             shop_matches={k: ShopMatchRec(**r) for k, r in d.get("shop_matches", {}).items()},
             telegram_offset=d.get("telegram_offset"),
             monthly_last=d.get("monthly_last"),
+            shop_purchases={k: PurchaseRec(**r) for k, r in d.get("shop_purchases", {}).items()},
         )
 
 

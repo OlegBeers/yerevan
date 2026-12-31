@@ -127,6 +127,7 @@ class UntappdClient:
         self.delay = delay
         self.sleep = sleep
         self.venue_cache: dict[str, str] | None = None
+        self.on_page: Callable[[str], None] | None = None
         self.blocked = False
         self.responded = False
         self.last_html: str | None = None   # last page fetched, for TAPS_DEBUG_DIR (dump_debug_html)
@@ -163,6 +164,8 @@ class UntappdClient:
         if is_cloudflare_challenge(resp.status, resp.headers, resp.text):
             self.blocked = True
         _check(resp, url)
+        if self.on_page is not None and resp.status == 200:
+            self.on_page(resp.text)
         self.last_html, self.last_url = resp.text, f"{url} -> {resp.headers['x-final-url']}" if resp.headers.get("x-final-url") else url
         if self.venue_cache is not None and url.startswith("https://untappd.com/v/") and "?" not in url:
             self.venue_cache[url] = resp.text

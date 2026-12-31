@@ -32,6 +32,7 @@ from taps.model import SourceResult
 from taps.monthly import (
     BUTTON_TEXT as MONTHLY_BUTTON, build_monthly, build_yearly, month_pending, monthly_due, previous_month,
 )
+from taps.purchases import prepare_purchases, purchase_reader
 from taps.rules import CHECKIN_KEEP_DAYS, MergeOutcome, merge_results
 from taps.site_data import UNTAPPD_BEER_RE, build_site_data, write_site_data
 from taps.stats_data import build_stats_data, write_stats_data
@@ -198,6 +199,8 @@ def collect_untappd(state: State, config: Config, corrections: Corrections, now:
         today = local_date(now, tz)
         daily_pages = config.settings.effective_daily_pages(today)   # owner's temporary boost, if active
         client = UntappdClient(state.untappd, daily_pages, now, fetch_page, sleep=deps.sleep, tz=tz)
+        if config.city.id == "valencia":
+            client.on_page = purchase_reader(state, config, corrections, now)
         if not config.city.telegram_enabled:
             # Menu and compact check-ins share a venue page. Reuse only within this collection.
             client.venue_cache = {}
@@ -327,6 +330,8 @@ def collect_untappd_topup(state: State, config: Config, corrections: Corrections
     alerter.resolve("untappd:browser")
     try:
         client = UntappdClient(state.untappd, daily_pages, now, fetch_page, sleep=deps.sleep, tz=tz)
+        if valencia:
+            client.on_page = purchase_reader(state, config, corrections, now)
         results = _valencia_evening_results(state, config, corrections, now, client) if valencia else []
         for key, place_id, job in jobs:
             result = _guard(key, place_id, lambda: job(client))
@@ -1286,6 +1291,8 @@ def run(repo: Path, now: datetime, env: Mapping[str, str], deps: Deps, dry_run: 
     if load.corrections is None:
         return fatal(load.errors[0], 2, state)
     corrections = load.corrections
+    if config.city.id == "valencia":
+        prepare_purchases(state, config, corrections, now)
     if load.raw is not None:
         state.corrections_snapshot = load.raw
 

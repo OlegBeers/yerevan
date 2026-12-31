@@ -210,6 +210,10 @@
   .tracked-badge, .chip-cheap { border-color: var(--accent); background: transparent; }
   .intro { color: var(--muted); margin: 0 0 var(--s4); max-width: 60ch; }
   .count { color: var(--muted); font-size: .85rem; margin: 0 0 var(--s2); }
+  #purchases { margin-bottom: var(--s4); overflow-wrap: anywhere; }
+  #purchases h2, #purchases p { margin: 0; }
+  #purchases h2 { font-size: 1rem; }
+  #purchases li { border-left: 2px solid var(--accent); padding-left: var(--s3); }
   .empty { text-align: center; color: var(--muted); padding: 32px var(--s4); }
   .table-wrap { --thumb: 32px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
   table { width: 100%; border-collapse: collapse; font-size: .92rem; }
@@ -342,6 +346,7 @@
     </div>
     <div id="fav-bar" class="fav-bar" hidden></div>
     <div id="places" class="places" role="group" aria-label="Места" data-i18n-aria-label="places.label"></div>
+    <section id="purchases" class="card" hidden></section>
     <p id="count" class="count" aria-live="polite"></p>
     <div id="rows"></div>
     <section id="venues-section" hidden>
@@ -414,6 +419,10 @@ const I18N = {
     "fresh.check": "уточните наличие",
     "fresh.shop": "онлайн · проверено {dm} в {hm}",
     "fresh.seen": "чекин {dm} в {hm}",
+    "purchase.title": "Где покупали пиво",
+    "purchase.note": "В Untappd указали место покупки. Дата относится к чекину, купить могли раньше. Наличие не подтверждено.",
+    "purchase.at": "Куплено в {shop} · чекин {dm}",
+    "purchase.empty": "За последние 7 дней мы не видели чекинов с покупкой в {shop}. Уточните ассортимент в магазине.",
     "filters.button": "Фильтры",
     "filters.rating": "Рейтинг",
     "filters.serving": "Подача",
@@ -557,6 +566,10 @@ const I18N = {
     "fresh.check": "check availability",
     "fresh.shop": "online · checked {dm} at {hm}",
     "fresh.seen": "check-in {dm} at {hm}",
+    "purchase.title": "Where people bought beer",
+    "purchase.note": "Untappd users listed these shops. Dates refer to check-ins. Purchases may have been earlier. Current stock is unconfirmed.",
+    "purchase.at": "Purchased at {shop} · check-in {dm}",
+    "purchase.empty": "We found no check-ins in the last 7 days listing {shop} as the place of purchase. Ask the shop about current stock.",
     "filters.button": "Filters",
     "filters.rating": "Rating",
     "filters.serving": "Serving",
@@ -700,6 +713,10 @@ const I18N = {
     "fresh.check": "consulta la disponibilidad",
     "fresh.shop": "online · consultado el {dm} a las {hm}",
     "fresh.seen": "check-in el {dm} a las {hm}",
+    "purchase.title": "Dónde se compró la cerveza",
+    "purchase.note": "Lugar de compra indicado en Untappd. La fecha es la del check-in. La compra pudo ser anterior. Disponibilidad sin confirmar.",
+    "purchase.at": "Comprada en {shop} · check-in del {dm}",
+    "purchase.empty": "En los últimos 7 días no hemos visto ningún check-in que indique una compra en {shop}. Consulta la disponibilidad en la tienda.",
     "filters.button": "Filtros",
     "filters.rating": "Nota",
     "filters.serving": "Formato",
@@ -1545,12 +1562,47 @@ function renderFavBar() {
     target.focus({ preventScroll: true });
   }
 }
+function renderPurchases(hasGroups) {
+  const panel = $("purchases");
+  panel.hidden = true;
+  panel.replaceChildren();
+  if (ui.data.city?.id !== "valencia" || !["all", "shops"].includes(ui.section)
+      || ui.onlyFavs || $("only-new").checked || $("only-fresh").checked || activeFilterEntries().length) return;
+  const q = $("search").value.trim().toLowerCase();
+  if (ui.section === "all" && !ui.place && !q) return;
+  const today = Date.parse(yerevan(new Date(Math.max(Date.now(), Date.parse(ui.data.generated_at)))).ymd);
+  const items = (ui.data.purchases || []).filter((p) => {
+    const age = (today - Date.parse(p.checkin_date)) / 864e5;
+    return age >= 0 && age < 7 && (!ui.place || p.place_id === ui.place)
+      && [p.name, p.brewery, placeObj(p.place_id).name].some((s) => s && s.toLowerCase().includes(q));
+  });
+  if (!items.length) {
+    const place = ui.places.get(ui.place);
+    if (!place?.tracks_purchases || hasGroups || q) return;
+    panel.append(el("p", null, t("purchase.empty", { shop: place.name })), mapLinkNode(place) || "");
+  } else {
+    panel.append(el("h2", null, t("purchase.title")), el("p", { class: "meta" }, t("purchase.note")),
+      el("ul", { class: "cards" }, ...items.map((p) => {
+        const place = placeObj(p.place_id);
+        return el("li", null, nameNode({ name: p.name, url: `https://untappd.com/beer/${p.beer_id}` }),
+          smallNode(p.brewery), el("div", { class: "pb-head" },
+            t("purchase.at", { shop: place.name, dm: sinceText(p.checkin_date) }), mapPinNode(place)));
+      })));
+  }
+  panel.hidden = false;
+}
 function render() {
   if (!ui.data) return;
   const groups = visibleGroups();
+  renderPurchases(groups.length > 0);
   const total = tabGroups().length;
   $("count").textContent = groups.length === total ? t("count.all", { total }) : t("count.some", { shown: groups.length, total });
   if (!groups.length) {
+    if (!$("purchases").hidden) {
+      $("rows").replaceChildren();
+      $("count").textContent = "";
+      return;
+    }
     const emptyText = ui.onlyFavs
       ? (activeFavs().size === 0 ? t("fav.empty") : t("fav.empty.filtered"))
       : (total ? t("empty.filtered") : t("empty.none"));
@@ -1727,6 +1779,7 @@ function setSection(section) {
   $("places").hidden = isVenues;
   $("count").hidden = isVenues;
   $("rows").hidden = isVenues;
+  if (isVenues) $("purchases").hidden = true;
   $("venues-section").hidden = !isVenues;
   renderFilters();
   renderFavBar();
