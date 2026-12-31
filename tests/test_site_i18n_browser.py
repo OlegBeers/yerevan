@@ -1283,6 +1283,7 @@ def test_reports_prepare_only_public_venue_and_beer_in_a_telegram_draft(open_pag
     page.keyboard.press("Escape")
     assert not dialog.is_visible()
     page.locator("#place-guide .guide-actions button").last.click()
+    assert "null" not in dialog.inner_text()
     assert not dialog.locator("a").last.get_attribute("href")
     dialog.locator("select").select_option(index=1)
     assert "text=" in dialog.locator("a").last.get_attribute("href")

@@ -236,7 +236,10 @@ def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: 
         if row["style"]:
             row["style_inferred"] = True
     row["style_group"] = style_family(row["style"]) if row["style"] else None
-    if info.get("servings"):   # only a beer with several servings: the fields above are its first one
+    if kind == "checkin":
+        # Only the reported serving belongs to a check-in. Manual prices and pours stay in their own source.
+        row.update(container=None, price_amd=None, volume_ml=None)
+    elif info.get("servings"):
         row["servings"] = info["servings"]
     row["brewery"] = info.get("u_brewery") or info.get("brewery")
     row["beer_logo"] = info.get("logo")
@@ -282,7 +285,7 @@ def _matches_order(m: dict) -> tuple:
     return (not m["weak"], MATCH_VIA_ORDER.get(m["via"], len(MATCH_VIA_ORDER)), m["place_id"], m["shop_name"])
 
 
-def _tap_rows(state: State, config: Config, now: datetime, corrections: Corrections | None) -> dict:
+def _tap_rows(state: State, config: Config, now: datetime, corrections: Corrections | None, hidden: set) -> dict:
     """A dated photo is a display layer. Never replace stored check-ins or queue a digest."""
     boards = {}
     for board in corrections.tap_boards if corrections else ():
@@ -299,7 +302,7 @@ def _tap_rows(state: State, config: Config, now: datetime, corrections: Correcti
         rows = {}
         for s in manual_result(replace(corrections, sightings=board.pours), config, now).sightings:
             key = s.beer_key
-            if (pid, key) in corrections.hide:
+            if (pid, key) in hidden:
                 continue
             info = dict(name=s.name, brewery=s.brewery, style=s.style, abv=s.abv, ibu=s.ibu,
                         url=s.url, source="manual", container=s.container, price_amd=s.price_amd,
@@ -323,8 +326,13 @@ def build_site_data(state: State, config: Config, now: datetime, *, review_year:
     tz = city.tz
     rows, matches = [], []
     board_time = published_at or now
-    boards = _tap_rows(state, config, board_time, corrections)
-    hidden = {(p, resolve_alias(k, corrections.aliases)) for p, k in corrections.hide} if corrections else set()
+    hidden = set()
+    if corrections and corrections.hide:
+        hidden = {(pid, resolve_alias(key, corrections.aliases)) for pid, key in corrections.hide}
+        # A saved snapshot may still contain keys from before the latest corrections.
+        hidden.update((pid, key) for pid in config.places for key in corrections.aliases
+                      if (pid, resolve_alias(key, corrections.aliases)) in hidden)
+    boards = _tap_rows(state, config, board_time, corrections, hidden)
     places = []
     for place in config.places.values():
         places.append({**_place(place, state, now, city),
@@ -352,12 +360,6 @@ def build_site_data(state: State, config: Config, now: datetime, *, review_year:
             if kind and _visible(place, rec, kind, state, now, tz):
                 match = _active_match(state, key, kind)
                 row = _row(place, key, rec, kind, now, match, _is_blocked(state, key), state, city)
-                # A later check-in can inherit prices from an expired manual sighting.
-                manual_day = rec.info.get("manual_date")
-                if (kind == "checkin" and manual_day
-                        and not 0 <= _days_ago(manual_day, board_time, tz) <= MANUAL_KEEP_DAYS):
-                    row.update(container=None, price_amd=None, volume_ml=None)
-                    row.pop("servings", None)
                 rows.append(row)
                 if match:
                     matches.append(_match_entry(place, key, rec, match))

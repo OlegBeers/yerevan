@@ -1914,7 +1914,7 @@ function openReport(p, beer) {
       choices.append(list, missing);
     }
   }
-  dialog.replaceChildren(el("h2", { id: "report-title" }, p.name), beer ? el("p", null, beer) : null,
+  dialog.replaceChildren(el("h2", { id: "report-title" }, p.name), ...(beer ? [el("p", null, beer)] : []),
     el("p", { class: "meta" }, t("report.info")), choices, close);
   dialog.showModal();
 }

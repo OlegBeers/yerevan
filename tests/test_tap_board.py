@@ -71,3 +71,17 @@ def test_unlinked_board_hides_matching_draft_without_assigning_a_beer_id_or_hidi
     rows = build_site_data(state, CONFIG, NOW, corrections=rules)["rows"]
     assert [r["beer_key"] for r in rows] == ["n:brewmen weizen", "u:2", "u:3", "u:4"]
     assert not rows[0]["url"] and state.pair("ferment", "u:1")
+
+
+@pytest.mark.parametrize("hidden", ["n:brewmen weizen", "u:123"])
+def test_hide_applies_to_aliases_on_the_board_and_in_the_saved_snapshot(hidden):
+    tap = dict(beer="Weizen", brewery="Brewmen", prices=[1200])
+    rules, errors = parse_corrections({"tap_boards": [dict(BOARD, taps=[tap])],
+                                      "aliases": {"n:brewmen weizen": "u:123"},
+                                      "hide": [{"place": "ferment", "beer": hidden}]}, CONFIG.places)
+    assert not errors
+    state = empty_state(NOW)
+    at = iso(NOW)
+    state.pairs["ferment"] = {"n:brewmen weizen": PairRec(at, at, info=dict(
+        kind="checkin", checkin_at=at, name="Weizen", serving="Bottle"))}
+    assert not build_site_data(state, CONFIG, NOW, corrections=rules)["rows"]

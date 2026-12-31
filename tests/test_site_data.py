@@ -749,3 +749,14 @@ def test_snapshot_menu_changes_respect_current_hides_and_publication_day():
     hidden = Corrections(hide=frozenset({("gargoyle", "u:1")}))
     assert not build_site_data(st, CONFIG, NOW, corrections=hidden)["places"][0]["menu_changes"]
     assert not build_site_data(st, CONFIG, NOW, published_at=NOW + timedelta(days=7))["places"][0]["menu_changes"]
+
+
+def test_checkin_does_not_confirm_a_previous_manual_price_or_pour():
+    st = state({"dors": {"u:9": pair("untappd_checkins", info={
+        "checkin_at": ago(0.1), "serving": "Bottle", "manual_date": ago(9)[:10],
+        "price_amd": 1200, "container": "draft", "volume_ml": 500,
+        "servings": [{"container": "draft", "price_amd": 1200}]})}})
+    row, = build(st)["rows"]
+    assert row["serving"] == "Bottle" and "servings" not in row
+    assert row["price_amd"] is row["container"] is row["volume_ml"] is None
+    assert st.pair("dors", "u:9").info["price_amd"] == 1200
