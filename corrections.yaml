@@ -29,6 +29,28 @@
 # not_craft — бренды, которые не показывать в магазинах. Сравнивается целым словом: Bud не прячет Budvar.
 #   Если в названии есть стиль (IPA, Stout, Porter…), пиво показывается всё равно.
 
+# Фото доски Ferment. Цены без обслуживания, объёмы порций не указаны.
+# Two Hills Nitro Lager здесь соответствует «Хамовники Нитро Лагер».
+# У Tomato Soul несколько версий, точный вариант по надписи определить нельзя.
+tap_boards:
+  - place: ferment
+    date: 2026-12-30
+    service_percent: 10
+    taps:
+      - {brewery: Moscow Brewing Company, beer: "Two Hills Nitro Lager (Хамовники Нитро Лагер)", untappd: 5579736, style: Nitro Lager, abv: 5.5, ibu: 25, prices: [1700, 2200]}
+      - {brewery: Ferment, beer: Dortmunder Export, untappd: 6646598, style: Dortmunder Lager, abv: 4.8, ibu: 19, prices: [1200, 1600]}
+      - {brewery: Bloom Hills, beer: Bloom Hills Spicy Cider, untappd: 7714671, style: Hot Spicy Cider, abv: 5.5, prices: [1500, 2000]}
+      - {brewery: Brewmen, beer: Харизма Passion Fruit, untappd: 3781982, style: Sour, abv: 5.5, ibu: 5, prices: [2000, 2600]}
+      - {brewery: Brewmen, beer: Tomato Soul, style: Tomato Gose, abv: 5.5, ibu: 30, prices: [1900, 2500]}
+      - {brewery: Brewmen × Крутояр, beer: TSAR, untappd: 7176336, style: Russian Imperial Stout, abv: 11, ibu: 40, prices: [2400]}
+      - {brewery: Brewmen, beer: Weizen, style: Hefeweizen, abv: 4.7, ibu: 7, prices: [1600, 2000]}
+      - {brewery: "O'Hara's Brewery", beer: "O'Hara's West Coast IPA", untappd: 4279985, style: West Coast IPA, abv: 6.2, ibu: 40, prices: [2000, 2800]}
+      - {brewery: Brouwerij De Halve Maan, beer: Straffe Hendrik Quadrupel, untappd: 41289, style: Belgian Quadrupel, abv: 11, ibu: 35, prices: [2600]}
+      - {brewery: Baladin, beer: "L'IPPA", untappd: 3679975, style: IPA, abv: 5.5, ibu: 33, prices: [2200]}
+      - {brewery: Baladin, beer: Mielika, untappd: 161258, style: Honey Beer, abv: 9, ibu: 26, prices: [2200]}
+      - {brewery: Moscow Brewing Company, beer: Ballantine Stout, untappd: 2897667, style: Nitro Stout, abv: 4.1, prices: [1700, 2200]}
+      - {brewery: Brouwerij De Halve Maan, beer: Brugse Zot, untappd: 4713, style: Blonde, abv: 6, prices: [1900]}
+
 sightings:
   # Ferment: доска кранов из Instagram-сторис бара, 08.10 (WEEKEND LINE UP), цена — меньшая порция
   - place: ferment
