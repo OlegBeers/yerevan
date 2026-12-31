@@ -207,6 +207,8 @@ def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: 
            "group_key": _group_key(key, info),
            "name": info.get("u_name") or _shop_name(info, key)}
     row.update({f: info.get(f) for f in INFO_FIELDS})
+    if kind == "manual" and info.get("manual_date"):
+        row["manual_date"] = info["manual_date"]
     if info.get("source") == "untappd_menu":
         updated = info.get("menu_oldest_at") or info.get("menu_updated_at")
         if _confirmed(updated, now):
@@ -330,6 +332,8 @@ def build_site_data(state: State, config: Config, now: datetime, *, review_year:
         board = boards.get(place.id, {})
         rows.extend(board.values())
         for key, rec in state.pairs.get(place.id, {}).items():
+            if (place.id, key) in hidden:
+                continue
             kind = _kind(rec)
             if board and kind in ("manual", "checkin"):
                 day = next(iter(board.values()))["board_date"]

@@ -150,7 +150,8 @@ class _Merger:
         if result.full:
             rec.last_count = len(result_keys(result))
             rec.last_full = self.stamp
-        rec.seen_menu_ids = sorted({s.menu_id for s in result.sightings if s.menu_id})
+        # The parser may collapse a tab whose beers also appear on another tab.
+        rec.seen_menu_ids = sorted(set(result.menu_tab_updates) | {s.menu_id for s in result.sightings if s.menu_id})
         rec.menu_updated_at = iso(result.menu_updated_at) if result.menu_updated_at else None
 
     def _menu(self, result: SourceResult, rec: SourceRec, baseline: bool) -> None:

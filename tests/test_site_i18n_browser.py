@@ -1326,6 +1326,48 @@ def test_ferment_photo_is_bound_to_a_single_board_and_the_total_includes_service
     assert page.get_attribute(".guide-photo", "href") == "./ferment-2026-12-30.jpg"
     assert "1870 ֏" in text(page, "#rows") and "2420 ֏" in text(page, "#rows")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator(".guide-photo img").dispatch_event("error")
+    assert not page.locator(".guide-photo").count()
     page.evaluate("ui.data.rows[0].board_date='2026-12-31'; placeGuide()")
     assert not page.locator(".guide-photo").count()
     assert not problems
+
+
+def test_recent_beer_checkin_cannot_confirm_an_old_menu_pour(open_page):
+    data = make_data()
+    row = data["rows"][0]
+    data["rows"] = [row]
+    row.update(source="untappd_menu", menu_updated_at=(datetime.now(timezone.utc) - timedelta(days=14)).isoformat(),
+               checkin_at=data["generated_at"])
+    page, problems = open_page(data, query="?lang=ru&serve=draft", width=375)
+    assert "Test IPA" in text(page, "#rows")
+    page.check("#only-fresh")
+    assert "Test IPA" not in text(page, "#rows")
+    page.click("#filters-reset")
+    assert "Test IPA" in text(page, "#rows") and not problems
+
+
+def test_date_only_checkin_does_not_claim_a_four_am_visit(open_page):
+    data = make_data()
+    row = data["rows"][1]
+    data["rows"] = [row]
+    row.update(checkin_at="2026-12-30T00:00:00+00:00")
+    page, problems = open_page(data, query="?lang=ru")
+    note = text(page, ".chip-note")
+    assert "30.12" in note and "04:00" not in note and not problems
+
+
+def test_recent_manual_report_and_delivery_have_distinct_evidence(open_page):
+    data = make_data()
+    delivery, recent, old = [data["rows"][i] for i in (0, 5, 6)]
+    delivery.update(source="buyam", checked_at=data["generated_at"])
+    now = datetime.now(timezone.utc)
+    recent.update(manual_date=str((now - timedelta(days=4)).date()))
+    old.update(manual_date=str((now - timedelta(days=9)).date()))
+    data["rows"] = [delivery, recent, old]
+    page, problems = open_page(data, query="?lang=ru&place=gargoyle")
+    assert page.is_visible("#place-guide") and not page.locator("#place-guide details").count()
+    page.click("#tab-all")
+    page.check("#only-fresh")
+    assert set(page.locator(".beer").all_text_contents()) == {"Test IPA", "Friend Sour"}
+    assert page.locator('[data-age="dated"]').count() == 1 and not problems

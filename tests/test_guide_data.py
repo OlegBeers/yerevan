@@ -174,3 +174,21 @@ def test_changed_shop_item_does_not_reconfirm_a_previous_price():
     collect(state, replace(shop, sightings=[changed]))
     row, = build_site_data(state, CFG, NOW)["rows"]
     assert row["checked_at"] is None and row["price_amd"] == 1000
+
+
+def test_snapshot_hide_removes_a_listed_beer_before_the_next_collection():
+    state = empty_state(NOW - DAY)
+    collect(state, menu(1, 2))
+    hide = Corrections(hide=frozenset({("bar", "u:2")}))
+    data = build_site_data(state, CFG, NOW, corrections=hide)
+    assert [row["beer_key"] for row in data["rows"]] == ["u:1"]
+
+
+def test_a_duplicate_only_tab_is_still_required_at_the_next_check():
+    state = empty_state(NOW - DAY)
+    tabs = {"tap": None, "also": None}
+    collect(state, replace(menu(1, 2), menu_tab_updates=tabs), now=NOW - DAY)
+    collect(state, replace(menu(2, 3), menu_tab_updates=tabs))
+    assert {e["name"] for e in changes(state)} == {"Ale 1", "Ale 3"}
+    collect(state, menu(1, 2), now=NOW + DAY)
+    assert state.sources["untappd_menu:bar"].fail_streak == 1

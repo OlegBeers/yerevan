@@ -301,6 +301,7 @@
   .chip-source[data-age], .chip-note[data-age] { white-space: normal; }
   [data-age]::before { content: ""; display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--dot); }
   [data-age=current] { --dot: #209464; }
+  [data-age=dated] { --dot: #7a8798; }
   [data-age=seen] { --dot: #dfa400; }
   [data-age=check] { --dot: #dc732e; }
   .chip-source[data-age=old] { --dot: #d24038; color: var(--danger); background: var(--surface); border-color: currentColor; }
@@ -398,7 +399,7 @@
   <footer>
     <h2 data-i18n="legend.title">Значки</h2>
     <ul class="legend">
-      <li data-i18n="guide.legend">Зелёная точка означает меню или доску за 3 дня либо каталог за сутки. Жёлтая отмечает недавний чекин. Оранжевая советует уточнить наличие. Красная означает, что сведениям больше 30 дней.</li>
+      <li data-i18n="guide.legend">Зелёная точка означает меню или доску за 3 дня либо каталог за сутки. Серая означает данные за 4-7 дней. Жёлтая отмечает недавний чекин. Оранжевая советует уточнить наличие. Красная означает, что сведениям больше 30 дней.</li>
       <li data-i18n="legend.menu">✅ — в меню бара (Untappd или buy.am)</li>
       <li data-i18n="legend.checkin">👀 Видели в чекинах Untappd. Наличие сейчас не подтверждено.</li>
       <li data-i18n="legend.manual">✍️ — со слов: кто-то из друзей видел сам</li>
@@ -580,7 +581,7 @@ const I18N = {
     "fresh.recent": "недавно пили",
     "fresh.current": "свежее меню",
     "fresh.unknown": "меню без точной даты",
-    "guide.legend": "Зелёная точка означает меню или доску за 3 дня либо каталог за сутки. Жёлтая отмечает недавний чекин. Оранжевая советует уточнить наличие. Красная означает, что сведениям больше 30 дней.",
+    "guide.legend": "Зелёная точка означает меню или доску за 3 дня либо каталог за сутки. Серая означает данные за 4-7 дней. Жёлтая отмечает недавний чекин. Оранжевая советует уточнить наличие. Красная означает, что сведениям больше 30 дней.",
     "guide.route": "Маршрут",
     "guide.hours": "Уточнить часы на карте",
     "guide.usual": "Обычные часы · {hours}",
@@ -758,7 +759,7 @@ const I18N = {
     "fresh.recent": "recently tried",
     "fresh.current": "recent menu",
     "fresh.unknown": "menu date unknown",
-    "guide.legend": "Green means a menu or tap board from the last 3 days or a shop checked within 24 hours. Yellow marks a recent check-in. Orange means check availability. Red marks data over 30 days old.",
+    "guide.legend": "Green means a menu or tap board from the last 3 days or a shop checked within 24 hours. Grey marks data 4-7 days old. Yellow marks a recent check-in. Orange means check availability. Red marks data over 30 days old.",
     "guide.route": "Directions",
     "guide.hours": "Check hours on the map",
     "guide.usual": "Usual hours · {hours}",
@@ -936,7 +937,7 @@ const I18N = {
     "fresh.recent": "probada hace poco",
     "fresh.current": "carta reciente",
     "fresh.unknown": "carta sin fecha exacta",
-    "guide.legend": "El punto verde indica una carta o pizarra de los últimos 3 días o una tienda consultada en las últimas 24 horas. El amarillo indica un check-in reciente. El naranja recomienda consultar la disponibilidad. El rojo marca datos de hace más de 30 días.",
+    "guide.legend": "El punto verde indica una carta o pizarra de los últimos 3 días o una tienda consultada en las últimas 24 horas. El gris indica datos de hace 4-7 días. El amarillo indica un check-in reciente. El naranja recomienda consultar la disponibilidad. El rojo marca datos de hace más de 30 días.",
     "guide.route": "Cómo llegar",
     "guide.hours": "Consultar horario en el mapa",
     "guide.usual": "Horario habitual · {hours}",
@@ -1322,12 +1323,12 @@ function recent(value, hours) {
 }
 function boardAge(r) {
   // A board is dated in the city, with no capture time.
-  return (Date.parse(yerevan(new Date(Math.max(Date.now(), ui.generated))).ymd) - Date.parse(r.board_date)) / 864e5;
+  return (Date.parse(yerevan(new Date(Math.max(Date.now(), ui.generated))).ymd) - Date.parse(r.board_date || r.manual_date)) / 864e5;
 }
 function freshRow(r) {
   if (r.check_failed) return r.badge === "menu" && recent(r.checkin_at, 168);
   if (r.badge === "shop" || r.source === "buyam") return recent(r.checked_at, 24);
-  if (r.board_date) { const age = boardAge(r); return age >= 0 && age < 7; }
+  if (r.board_date || r.manual_date) { const age = boardAge(r); return age >= 0 && age < 7; }
   return recent(r.checkin_at, 168) || (r.badge === "menu" && recent(r.menu_updated_at, 168));
 }
 function ageBadge(r) {
@@ -1335,13 +1336,14 @@ function ageBadge(r) {
   const shop = r.badge === "shop" || r.source === "buyam";
   const date = shop ? r.checked_at : r.badge === "menu" ? r.menu_updated_at : r.checkin_at;
   const at = parseTime(date);
-  if (r.board_date) {
+  if (r.board_date || r.manual_date) {
     const days = boardAge(r);
     if (!(days >= 0 && days < 7)) return "check";
-    return days < 3 ? "current" : null;
+    return days < 3 ? "current" : "dated";
   }
   if (!r.check_failed && recent(date, shop ? 24 : 72) && r.badge !== "checkin") return "current";
   if (r.badge === "checkin" && recent(date, 168)) return "seen";
+  if (!r.check_failed && !shop && r.badge === "menu" && recent(date, 168)) return "dated";
   if (at && Math.max(Date.now(), ui.generated) - at > 30 * 864e5) return "old";
   if (r.check_failed || (!at && (r.source === "untappd_menu" || (shop && "checked_at" in r)))) return "check";
   if (at && !recent(date, shop ? 24 : 168)) return "check";
@@ -1354,6 +1356,9 @@ function filteredRows() {
   return ui.data.rows.filter((r) => inSection(r)
     && (!onlyNew || r.new)
     && (!fresh || freshRow(r))
+    // A beer check-in cannot vouch for a serving from an old menu.
+    && !(fresh && ui.filters.serve.size && r.badge === "menu" && r.source !== "buyam"
+      && (r.check_failed || !recent(r.menu_updated_at, 168)))
     && (!ui.place || r.place_id === ui.place)
     && (!ui.source || sourceType(r) === ui.source)
     && matchesServe(r) && matchesStyle(r) && matchesCountry(r)
@@ -1441,7 +1446,7 @@ function sourceLabel(r) {
       return t("badge.menu.date", { date });
     }
     case "checkin": return t("badge.checkin");
-    case "manual": return r.by ? t("badge.manual.by", { by: r.by }) : t("badge.manual");
+    case "manual": return dot([r.by ? t("badge.manual.by", { by: r.by }) : t("badge.manual"), sinceText(r.manual_date)]);
     case "shop": {
       const checked = parseTime(r.checked_at);
       return checked ? t("fresh.shop", yerevan(checked)) : t("shop.in");
@@ -1468,6 +1473,9 @@ function sourceBadge(r) {
 }
 function seenNote(r) {   // a check-in has no price: what it says instead is when it was seen, and how it was poured
   const at = parseTime(r.checkin_at);
+  // Older date-only feed entries have a synthetic midnight UTC. Show only the date in that case.
+  if (at && at.getTime() % 864e5 === 0) return el("span", { class: "chip chip-note" }, iconSpan("👀"),
+    dot([r.badge === "checkin" ? servingLabel(r.serving) : null, t("badge.checkin"), yerevan(at).dm]));
   if (at) return el("span", { class: "chip chip-note", "data-age": r.badge === "menu" && recent(r.checkin_at, 168) ? "seen" : null }, iconSpan("👀"),
     dot([r.badge === "checkin" ? servingLabel(r.serving) : null, t("fresh.seen", yerevan(at))]));
   if (r.badge !== "checkin") return null;
@@ -1927,8 +1935,11 @@ function placeGuide() {
   if (p.id === "ferment" && board?.board_date === "2026-12-30") {
     const url = "./ferment-2026-12-30.jpg";
     const caption = t("guide.photo", { date: sinceText(board.board_date) });
-    head.append(el("a", { class: "guide-photo", href: url, target: "_blank", rel: "noopener noreferrer" },
-      el("img", { src: url, alt: "" }), caption));
+    const image = el("img", { alt: "" });
+    const photo = el("a", { class: "guide-photo", href: url, target: "_blank", rel: "noopener noreferrer" }, image, caption);
+    image.addEventListener("error", () => photo.remove());
+    image.src = url;
+    head.append(photo);
   }
   const map = mapUrl(p);
   const hours = Object.hasOwn(HOURS, p.id) ? HOURS[p.id] : null;
@@ -1958,7 +1969,7 @@ function placeGuide() {
   box.replaceChildren(head, sources);
   if (!rows.length) box.append(el("div", { class: "meta" }, t("guide.none")));
   if (rows.some((r) => r.badge === "checkin")) box.append(el("div", { class: "meta" }, t("guide.unconfirmed")));
-  if (p.section === "bars" && (p.menu_changes?.length || rows.some((r) => r.badge === "menu"))) {
+  if (p.section === "bars" && (p.menu_changes?.length || rows.some((r) => r.source === "untappd_menu"))) {
     const changes = el("details", null, el("summary", null, t("guide.changes")));
     if (!p.menu_changes?.length) changes.append(t("guide.pending"));
     for (const change of p.menu_changes || []) {
@@ -1974,8 +1985,6 @@ function placeGuide() {
     let route;
     if (currentCityId() === "valencia" && p.address) {
       route = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.name + ", " + p.address + ", Valencia, Spain");
-    } else if (currentCityId() === "yerevan" && p.address && !p.address.includes(",") && /\d/.test(p.address)) {
-      route = "https://yandex.com/maps/?rtt=pd&rtext=~" + encodeURIComponent("Yerevan, " + p.address);
     }
     const link = guideLink(route ? t("guide.route") : t("map.link"), route || map);
     link.classList.add("fav-action-accent");
