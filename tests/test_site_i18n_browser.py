@@ -1294,6 +1294,9 @@ def test_valencia_purchases_separate_from_catalogue(open_page, lang, width, labe
     page, problems = open_page(data, width=width, query=f"?lang={lang}", spanish_city=True)
     assert not page.is_visible("#purchases")
     page.click("#tab-shops")
+    assert not page.is_visible("#purchases li")
+    page.click("#purchases summary")
+    assert page.is_visible("#purchases li")
     panel = text(page, "#purchases")
     assert label in panel and warning in panel and today.strftime("%d.%m") in panel
     assert "Expired" not in panel and "Orange <b>IPA</b>" in panel and not page.locator("#purchases b").count()
@@ -1303,7 +1306,7 @@ def test_valencia_purchases_separate_from_catalogue(open_page, lang, width, labe
     page.fill("#search", "missing")
     assert not page.is_visible("#purchases")
     page.fill("#search", "soma")
-    assert page.is_visible("#purchases") and not page.is_visible(".empty")
+    assert page.is_visible("#purchases li") and not page.is_visible(".empty")
     page.fill("#search", "")
     page.click("#places .place:nth-child(2)")
     assert not page.is_visible("#purchases")
@@ -1311,7 +1314,8 @@ def test_valencia_purchases_separate_from_catalogue(open_page, lang, width, labe
     assert page.is_visible("#purchases") and not text(page, "#count")
     for control in ("#only-fresh", "#only-new", "#fav-toggle"):
         page.click(control)
-        assert not page.is_visible("#purchases")
+        assert page.is_visible("#purchases .meta") and not page.is_visible("#purchases li")
+        assert page.evaluate('document.querySelector("#purchases").innerText === t("purchase.filters")')
         page.click(control)
     page.click("#tab-venues")
     assert not page.is_visible("#purchases")
@@ -1319,6 +1323,9 @@ def test_valencia_purchases_separate_from_catalogue(open_page, lang, width, labe
     assert not page.is_visible("#purchases")
     page.evaluate("ui.data.purchases = []")
     page.click("#tab-shops")
+    page.fill("#search", "SARB")
+    assert empty in text(page, "#purchases")
+    page.fill("#search", "")
     page.click("#places .place:last-child")
     assert empty in text(page, "#purchases") and not page.is_visible(".empty")
     page.evaluate("""day => {
@@ -1327,6 +1334,8 @@ def test_valencia_purchases_separate_from_catalogue(open_page, lang, width, labe
         render();
     }""", str(today))
     assert label in text(page, "#rows") and not page.is_visible("#purchases")
+    page.fill("#search", "sarb")
+    assert "Same IPA" in text(page, "#rows")
     page.check("#only-fresh")
     assert label not in text(page, "#rows")
     assert not problems

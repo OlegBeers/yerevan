@@ -10,7 +10,7 @@ from taps.corrections import Corrections
 from taps.fetch import HttpResponse
 from taps.purchases import prepare_purchases, purchase_reader
 from taps.site_data import build_site_data
-from taps.sources.untappd_checkins import parse_purchases
+from taps.sources.untappd_checkins import fetch_venue_checkins, parse_purchases
 from taps.state import PairRec, State, empty_state
 from taps.timeutil import iso
 from tests.helpers import fixture_text
@@ -120,7 +120,8 @@ def test_no_duplicate_for_same_beer_in_shop_but_bar_does_not_hide_purchase():
 
 
 @pytest.mark.parametrize("evening", [False, True])
-def test_run_reads_purchases_from_existing_pages_only(tmp_path, evening):
+@pytest.mark.parametrize("only_purchases", [False, True])
+def test_run_reads_purchases_from_existing_pages_only(tmp_path, evening, only_purchases):
     (tmp_path / "places.yaml").write_text("""city:
   id: valencia
   timezone: Europe/Madrid
@@ -144,6 +145,9 @@ places:
 
     def get(url):
         calls.append(url)
+        if only_purchases:
+            items = "".join(HOME.replace("1528967315", str(100 + i)) for i in range(5))
+            return HttpResponse(200, {}, f'<div class="venue-page" data-venue-id="11095619">{items}</div>')
         return HttpResponse(200, {}, old_visit + HOME)
     deps = run.Deps(untappd_fetcher=lambda: (get, lambda: None), sleep=lambda _: None,
                     pull=lambda _: None, push=lambda *args: True, send=lambda *args: pytest.fail("Telegram"))
@@ -151,11 +155,23 @@ places:
     assert calls == ["https://untappd.com/v/sarb/11095619"]
     data = json.loads((tmp_path / run.SITE_DATA).read_text())
     assert data["purchases"] == [EXPECTED] and not data["rows"]
-    assert [e.id for e in run.load_checkin_log(tmp_path / run.CHECKINS_FILE)] == [1528967316]
+    assert [e.id for e in run.load_checkin_log(tmp_path / run.CHECKINS_FILE)] == ([] if only_purchases else [1528967316])
     saved = run.load_state(tmp_path / "state.json", when)
     assert saved.untappd.pages_today == (40 if evening else 1)
     assert saved.shop_purchases and saved.sources["untappd_checkins:sarb"].last_ok == iso(when)
     assert "9917985" not in saved.venues
+    if only_purchases:
+        assert not saved.venues and not saved.pairs and saved.sources["untappd_checkins:sarb"].last_checkin_id is None
+
+
+@pytest.mark.parametrize("page_id,body", [("12", HOME), ("", HOME), ("11095619", HOME.replace("11095619", "12"))],
+                         ids=["redirect", "unknown-page", "other-shop"])
+def test_purchases_do_not_validate_wrong_shop_page(page_id, body):
+    class Client:
+        def get(self, url):
+            return f'<div class="venue-page" data-venue-id="{page_id}">{body}</div>'
+
+    assert fetch_venue_checkins(Client(), SHOP, CFG, NOW, {}).error == "bad_response"
 
 
 def test_beer_page_uses_existing_budget_and_does_not_depend_on_optional_parser(monkeypatch, caplog):

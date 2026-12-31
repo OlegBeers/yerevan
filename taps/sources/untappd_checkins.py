@@ -350,6 +350,13 @@ def fetch_venue_checkins(client: UntappdClient, place: Place, config: Config, no
             result.error = "empty"
             return result
         if all(c.venue_id != v["venue_id"] for c in checkins):
+            if config.city.id == "valencia" and place.kind == "shop":
+                # A purchase alone doesn't identify a page after a redirect. Require the shop's own
+                # page id too, and never turn a purchase-only feed into visits or activity counters.
+                pages = BeautifulSoup(html, "html.parser").select("div.venue-page[data-venue-id]")
+                if (len(pages) == 1 and pages[0]["data-venue-id"] == str(v["venue_id"])
+                        and parse_purchases(html, {v["venue_id"]})):
+                    continue
             result.error = "bad_response"   # e.g. Untappd merged the venue and redirected to a new id
             return result
         all_checkins += checkins
