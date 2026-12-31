@@ -286,6 +286,8 @@ class _Merger:
             prev = old.get(s.shop_item_id, {})
             known = {f: getattr(s, f) if getattr(s, f) is not None else prev.get(f) for f in SERVING_FIELDS}
             if s.source in ("cervezasonline", "estucerveza"):
+                # Spanish feeds describe the current package on every full listing.
+                known = {f: getattr(s, f) for f in SERVING_FIELDS}
                 known["shop_url"] = s.shop_url
             if s.price_amd is None and known["price_amd"] is not None:
                 # A carried price has no confirmation in this catalogue.
@@ -398,6 +400,9 @@ class _Merger:
         if not refresh:   # a partial Beer City resighting of a known item: seen again, but not re-trusted
             return
         old_checkin = rec.info.get("checkin_at")
+        if s.source in ("cervezasonline", "estucerveza"):
+            for field_name in SERVING_FIELDS:
+                rec.info.pop(field_name, None)
         if s.source == "untappd_menu":
             rec.info.pop("menu_oldest_at", None)
             if s.menu_oldest_at and self.config.city.id == "valencia":

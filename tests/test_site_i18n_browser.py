@@ -1312,6 +1312,10 @@ def test_valencia_purchases_separate_from_catalogue(open_page, lang, width, labe
     assert not page.is_visible("#purchases")
     page.click("#places .place:last-child")
     assert page.is_visible("#purchases") and not text(page, "#count")
+    assert page.is_visible("#place-guide")
+    assert page.evaluate('document.querySelector("#place-guide").getBoundingClientRect().bottom <= '
+                         'document.querySelector("#purchases").getBoundingClientRect().top')
+    assert page.evaluate('!document.querySelector("#place-guide").innerText.includes(t("guide.none"))')
     for control in ("#only-fresh", "#only-new", "#fav-toggle"):
         page.click(control)
         assert page.is_visible("#purchases .meta") and not page.is_visible("#purchases li")
@@ -1413,3 +1417,33 @@ def test_only_recent_evidence_counts_even_when_the_snapshot_is_new(open_page):
     page.check("#only-fresh")
     assert set(page.locator(".beer").all_text_contents()) == {"Test IPA", "Dark Stout", "Shop Pils"}
     assert not problems and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_recent_beer_checkin_cannot_confirm_an_old_menu_pour(open_page):
+    data = make_data()
+    row = data["rows"][0]
+    data["rows"] = [row]
+    row.update(source="untappd_menu", menu_updated_at=(datetime.now(timezone.utc) - timedelta(days=14)).isoformat(),
+               checkin_at=data["generated_at"])
+    page, problems = open_page(data, query="?lang=ru&serve=draft", width=375)
+    assert "Test IPA" in text(page, "#rows")
+    page.check("#only-fresh")
+    assert "Test IPA" not in text(page, "#rows")
+    page.click("#filters-reset")
+    assert "Test IPA" in text(page, "#rows") and not problems
+
+
+def test_recent_manual_report_and_delivery_have_distinct_evidence(open_page):
+    data = make_data()
+    delivery, recent, old = [data["rows"][i] for i in (0, 5, 6)]
+    delivery.update(source="buyam", checked_at=data["generated_at"])
+    now = datetime.now(timezone.utc)
+    recent.update(manual_date=str((now - timedelta(days=4)).date()))
+    old.update(manual_date=str((now - timedelta(days=9)).date()))
+    data["rows"] = [delivery, recent, old]
+    page, problems = open_page(data, query="?lang=ru&place=gargoyle")
+    assert page.is_visible("#place-guide") and not page.locator("#place-guide details").count()
+    page.click("#tab-all")
+    page.check("#only-fresh")
+    assert set(page.locator(".beer").all_text_contents()) == {"Test IPA", "Friend Sour"}
+    assert page.locator('[data-age="dated"]').count() == 1 and not problems

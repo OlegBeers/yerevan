@@ -207,6 +207,8 @@ def _row(place: Place, key: str, rec: PairRec, kind: str, now: datetime, match: 
            "group_key": _group_key(key, info),
            "name": info.get("u_name") or _shop_name(info, key)}
     row.update({f: info.get(f) for f in INFO_FIELDS})
+    if kind == "manual" and info.get("manual_date"):
+        row["manual_date"] = info["manual_date"]
     if info.get("source") == "untappd_menu":
         updated = info.get("menu_oldest_at") or info.get("menu_updated_at")
         if _confirmed(updated, now):

@@ -174,3 +174,15 @@ def test_changed_shop_item_does_not_reconfirm_a_previous_price():
     collect(state, replace(shop, sightings=[changed]))
     row, = build_site_data(state, CFG, NOW)["rows"]
     assert row["checked_at"] is None and row["price_amd"] == 1000
+
+
+def test_spanish_package_does_not_inherit_a_different_volume_or_container():
+    state = empty_state(NOW - DAY)
+    cfg = Config({"shop": Place("shop", "Shop", "shop", {"cervezasonline": {}})}, (), Settings())
+    first = Sighting("shop", "cervezasonline", "n:orval", "Orval", "Orval", NOW, shop_item_id="1246",
+                     in_stock=True, price_amd=3.0, volume_ml=330, container="bottle", shop_url="https://shop.test/orval")
+    source = SourceResult("cervezasonline:shop", "cervezasonline", True, [first], place_id="shop")
+    collect(state, source, now=NOW - DAY, cfg=cfg)
+    collect(state, replace(source, sightings=[replace(first, volume_ml=None, container=None)]), cfg=cfg)
+    row, = build_site_data(state, cfg, NOW)["rows"]
+    assert row["volume_ml"] is None and row["container"] is None
