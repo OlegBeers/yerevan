@@ -1321,4 +1321,12 @@ def test_valencia_purchases_separate_from_catalogue(open_page, lang, width, labe
     page.click("#tab-shops")
     page.click("#places .place:last-child")
     assert empty in text(page, "#purchases") and not page.is_visible(".empty")
+    page.evaluate("""day => {
+        ui.data.rows.push({...ui.data.rows[7], name:"Same IPA", place_id:"sarb", badge:"checkin", price_amd:null,
+                           beer_key:"u:22", purchase_checkin_date:day});
+        render();
+    }""", str(today))
+    assert label in text(page, "#rows") and not page.is_visible("#purchases")
+    page.check("#only-fresh")
+    assert label not in text(page, "#rows")
     assert not problems

@@ -33,6 +33,29 @@ def test_real_brewery_markup_keeps_home_separate():
                for shop, c in results)
 
 
+def test_author_mismatch_must_not_bypass_opt_out():
+    state = empty_state(NOW)
+    read = purchase_reader(state, CFG, Corrections(hide_users=frozenset({"user1"})), NOW)
+    read(HOME.replace("/user/user1", "/user/other", 1))
+    assert not state.shop_purchases
+    assert parse_purchases(HOME.replace("/user/user1", "/user/USER1", 1), {11095619})
+
+
+def test_aliased_sort_appears_once_with_its_original_link():
+    state = empty_state(NOW)
+    rules = Corrections(aliases={"u:1518439": "u:15"})
+    state.corrections_snapshot = {"aliases": rules.aliases}
+    read = purchase_reader(state, CFG, rules, NOW)
+    read(HOME.replace("1518439", "15").replace("30 Dec", "29 Dec"))
+    read(HOME)
+    assert build_site_data(state, CFG, NOW)["purchases"] == [EXPECTED]
+    pair = PairRec(iso(NOW), iso(NOW), info={"kind": "checkin", "checkin_at": iso(NOW),
+                                            "url": "https://untappd.com/beer/15"})
+    state.pairs["sarb"] = {"u:15": pair}
+    data = build_site_data(state, CFG, NOW)
+    assert not data["purchases"] and data["rows"][0]["purchase_checkin_date"] == "2026-12-31"
+
+
 @pytest.mark.parametrize("html", [
     HOME.replace("purchased", "comment"), HOME.replace("11095619", "12"),
     HOME.replace("11095619", "110956190"), HOME.replace("/v/sarb/", "https://other.example/v/sarb/"),

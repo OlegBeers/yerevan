@@ -8,11 +8,12 @@ from zoneinfo import ZoneInfo
 
 from taps.checkin_log import CheckinLogEntry
 from taps.config import CityConfig, Config, Place
+from taps.corrections import parse_corrections
 from taps.model import SOURCE_KINDS, style_family, u_key
 from taps.purchases import recent_purchase
 from taps.sources.manual import MANUAL_KEEP_DAYS
 from taps.sources.untappd_checkins import is_target_city
-from taps.state import MARKERS, VENUE_KEEP_DAYS, PairRec, ShopMatchRec, State
+from taps.state import MARKERS, VENUE_KEEP_DAYS, PairRec, ShopMatchRec, State, resolve_alias
 from taps.style_guess import guess_style
 from taps.timeutil import YEREVAN, age_days, iso, local_date, parse_iso, to_local
 
@@ -288,19 +289,26 @@ def build_site_data(state: State, config: Config, now: datetime, *, review_year:
         for place_data in data["places"]:
             if place_data["kind"] == "shop" and config.places[place_data["id"]].venue_ids:
                 place_data["tracks_purchases"] = True
-        listed = {(r["place_id"], r["group_key"]) for r in rows}
+        rules, _ = parse_corrections({"aliases": (state.corrections_snapshot or {}).get("aliases")}, config.places)
+        listed = {(r["place_id"], resolve_alias(r[k], rules.aliases)): r
+                  for r in rows for k in ("group_key", "beer_key")}
         purchases = []
-        for rec in state.shop_purchases.values():
+        seen = set()
+        for rec in sorted(state.shop_purchases.values(), key=lambda p: p.checkin_date, reverse=True):
             place = config.place_by_venue(rec.venue_id)
             if not place or place.kind != "shop" or not recent_purchase(rec, config, now):
                 continue
-            key = u_key(rec.beer_id)
+            key = resolve_alias(u_key(rec.beer_id), rules.aliases)
             pair = state.pair(place.id, key)
-            if (place.id, key) in listed or (pair and pair.info.get("hidden")):
+            if (place.id, key) in seen or (pair and pair.info.get("hidden")):
+                continue
+            seen.add((place.id, key))
+            if (place.id, key) in listed:
+                listed[(place.id, key)]["purchase_checkin_date"] = rec.checkin_date
                 continue
             purchases.append({"place_id": place.id, "beer_id": rec.beer_id, "name": rec.name,
                               "brewery": rec.brewery, "checkin_date": rec.checkin_date})
-        data["purchases"] = sorted(purchases, key=lambda p: p["checkin_date"], reverse=True)
+        data["purchases"] = purchases
     if city.id != "yerevan":
         data["city"] = {
             "id": city.id,

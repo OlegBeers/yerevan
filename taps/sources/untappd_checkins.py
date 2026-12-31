@@ -145,8 +145,10 @@ def parse_purchases(html: str, shop_ids: set[int]) -> list[tuple[int, Checkin]]:
             continue
         cid = item["data-checkin-id"]
         times = item.select("a.time")
-        if (not re.fullmatch(r"[1-9][0-9]{0,18}", cid) or len(times) != 1
-                or not re.fullmatch(r"(?:/user/[^/]+)?/checkin/" + cid + "/?", times[0].get("href", ""))):
+        if not re.fullmatch(r"[1-9][0-9]{0,18}", cid) or len(times) != 1:
+            continue
+        link = re.fullmatch(r"(?:/user/([^/]+))?/checkin/" + cid + "/?", times[0].get("href", ""))
+        if not link or len(item.select('p.text a[href^="/user/"]')) > 1:
             continue
         beers = item.select('p.text a[href^="/b/"]')
         if (len(item.select("p.text")) != 1 or len(beers) != 1
@@ -155,6 +157,8 @@ def parse_purchases(html: str, shop_ids: set[int]) -> list[tuple[int, Checkin]]:
         try:
             c = _parse_item(item)
         except (ValueError, OverflowError):
+            continue
+        if c and c.username and link[1] and c.username.casefold() != link[1].casefold():
             continue
         if c and c.beer_id > 0 and c.beer_name:
             purchases.append((int(match[1]), c))

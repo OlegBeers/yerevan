@@ -1330,10 +1330,13 @@ function servingChips(r, cheapest) {   // the cheapest litre among the shops get
 const chipsNode = (chips) => (chips.length ? el("div", { class: "chips" }, ...chips) : null);
 function placeBlock(r, name, cheapest, withServings = true) {   // one place a beer is at: who and from where, what it costs and how it is served, where it is
   const place = placeObj(r.place_id);
+  const purchase = r.purchase_checkin_date && showPurchases() && recentPurchase(r.purchase_checkin_date);
   return el("div", { class: "place-block" },
     el("div", { class: "pb-head" }, logoNode(place.name, place.logo, 20),
       el("span", { class: "pb-name" }, placeNameNode(place), mapPinNode(place)), sourceBadge(r)),
     chipsNode([...(withServings ? servingChips(r, cheapest) : []), seenNote(r)].filter(Boolean)),
+    purchase ? smallNode(dot([t("purchase.at", { shop: place.name, dm: sinceText(r.purchase_checkin_date) }),
+      t("fresh.check")])) : null,
     shopNameLine(r, name));
 }
 function heartIcon(saved) {
@@ -1562,20 +1565,25 @@ function renderFavBar() {
     target.focus({ preventScroll: true });
   }
 }
+function showPurchases() {
+  return ui.data.city?.id === "valencia" && ["all", "shops"].includes(ui.section)
+    && !ui.onlyFavs && !$("only-new").checked && !$("only-fresh").checked && !activeFilterEntries().length;
+}
+function recentPurchase(day) {
+  const now = new Date(Math.max(Date.now(), parseTime(ui.data.generated_at)?.getTime() || 0));
+  const age = (Date.parse(yerevan(now).ymd) - Date.parse(day)) / 864e5;
+  return age >= 0 && age < 7;
+}
 function renderPurchases(hasGroups) {
   const panel = $("purchases");
   panel.hidden = true;
   panel.replaceChildren();
-  if (ui.data.city?.id !== "valencia" || !["all", "shops"].includes(ui.section)
-      || ui.onlyFavs || $("only-new").checked || $("only-fresh").checked || activeFilterEntries().length) return;
+  if (!showPurchases()) return;
   const q = $("search").value.trim().toLowerCase();
   if (ui.section === "all" && !ui.place && !q) return;
-  const today = Date.parse(yerevan(new Date(Math.max(Date.now(), Date.parse(ui.data.generated_at)))).ymd);
-  const items = (ui.data.purchases || []).filter((p) => {
-    const age = (today - Date.parse(p.checkin_date)) / 864e5;
-    return age >= 0 && age < 7 && (!ui.place || p.place_id === ui.place)
-      && [p.name, p.brewery, placeObj(p.place_id).name].some((s) => s && s.toLowerCase().includes(q));
-  });
+  const items = (ui.data.purchases || []).filter((p) => recentPurchase(p.checkin_date)
+    && (!ui.place || p.place_id === ui.place)
+    && [p.name, p.brewery, placeObj(p.place_id).name].some((s) => s && s.toLowerCase().includes(q)));
   if (!items.length) {
     const place = ui.places.get(ui.place);
     if (!place?.tracks_purchases || hasGroups || q) return;
